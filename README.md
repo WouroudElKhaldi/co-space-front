@@ -1,18 +1,22 @@
-# CoSpace: the website
+# CoSpace
 
-A website to find, rate and book coworking spaces, with a dashboard to manage them. It was my final project at the Codi bootcamp (2024), presented at the Codi Talent Expo. The API is in [CoSpace_Backend](https://github.com/WouroudElKhaldi/CoSpace_Backend).
+Find, rate and book coworking spaces: desks, private offices and meeting rooms. English and Arabic.
 
-**Built with:** Next.js 14, React, MUI, Tailwind CSS, Zustand, Framer Motion, Firebase sign-in, Google Maps.
+The first version (2024, Codi bootcamp final project) is kept under the `v1` tag. This is the rebuild.
 
-## What's inside
-- Spaces by city, each with its photos, amenities, rules, events and ratings
-- Sign up, sign in and account verification
-- A dashboard for managing the content
+**Built with:** Next.js 16, React 19, TypeScript, Tailwind 4, next-intl, Vitest.
 
 ## Run it
-It needs the CoSpace API running.
-
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+docker compose up -d     # Postgres
+cp .env.example .env.local
+npm run dev              # http://localhost:3000
+```
+
+## Checks
+```bash
+npm run typecheck
+npm run lint
+npm test
 ```
