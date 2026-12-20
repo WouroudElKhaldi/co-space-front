@@ -644,5 +644,53 @@
       "answerFailed": "Could not send your answer. Try again.",
       "howFull": "How full you were, last 14 days"
     }
+  },
+  "admin": {
+    "title": "Team desk",
+    "tabs": {
+      "spaces": "Spaces",
+      "enquiries": "Messages"
+    },
+    "spaces": {
+      "status": {
+        "pending": "Waiting",
+        "approved": "Live",
+        "rejected": "Turned down",
+        "archived": "Archived"
+      },
+      "empty": "Nothing here.",
+      "rooms": "{n} rooms",
+      "note": "Note",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Turn down",
+      "archive": "Take down",
+      "why": "Why? The owner will read this.",
+      "sendNo": "Send",
+      "more": "Show more",
+      "loadFailed": "We could not load the spaces.",
+      "failed": "That did not work. Try again.",
+      "blocked": "There are bookings coming up, so it cannot be taken down yet."
+    },
+    "enquiries": {
+      "status": {
+        "new": "New",
+        "answered": "Answered",
+        "closed": "Closed"
+      },
+      "topic": {
+        "booking": "A booking",
+        "listing": "Listing a space",
+        "event": "An event",
+        "other": "Something else"
+      },
+      "empty": "Nothing here.",
+      "answered": "Mark answered",
+      "close": "Close",
+      "reopen": "Reopen",
+      "more": "Show more",
+      "loadFailed": "We could not load the messages.",
+      "failed": "That did not work. Try again."
+    }
   }
 }
