@@ -4,6 +4,7 @@ import { createBookingBody, decisionBody as bookingDecisionBody, listBookingsQue
 import { contactBody, listEnquiriesQuery, updateEnquiryBody } from "@/features/enquiries/schema";
 import { calendarQuery, createEventBody, listEventsQuery, updateEventBody } from "@/features/events/schema";
 import { saveFloorBody } from "@/features/floorplan/schema";
+import { deleteMeBody, updateMeBody } from "@/features/account/service";
 import { createSpaceBody, updateSpaceBody } from "@/features/listing/schema";
 import { listNotificationsQuery, readBody } from "@/features/notifications/service";
 import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
@@ -52,6 +53,9 @@ export const operations: Op[] = [
   { method: "post", path: "/contact", summary: "Send a message (5 an hour per address)", who: "anyone", body: contactBody, status: 201 },
   { method: "patch", path: "/enquiries/{id}", summary: "Mark an enquiry new, answered or closed", who: "space owner or admin", body: updateEnquiryBody },
 
+  { method: "get", path: "/me", summary: "My account", who: "signed in" },
+  { method: "patch", path: "/me", summary: "Change my name or language", who: "signed in", body: updateMeBody },
+  { method: "delete", path: "/me", summary: "Delete my account (needs the password)", who: "signed in", body: deleteMeBody },
   { method: "get", path: "/me/spaces", summary: "Spaces I listed, any status", who: "signed in" },
   { method: "get", path: "/me/saved", summary: "My saved spaces as cards", who: "signed in", query: listSpacesQuery },
   { method: "get", path: "/me/saved/slugs", summary: "Slugs of my saved spaces", who: "signed in" },
