@@ -8,9 +8,17 @@ try {
   // no local env file
 }
 
+// Tests use their own database next to the real one: same server, name + "_test".
+if (process.env.DATABASE_URL) {
+  const url = new URL(process.env.DATABASE_URL);
+  if (!url.pathname.endsWith("_test")) url.pathname += "_test";
+  process.env.DATABASE_URL = url.toString();
+}
+
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
+    globalSetup: ["./tests/global-setup.ts"],
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
     // Database tests share one database, so test files run one at a time.
     fileParallelism: false,
