@@ -30,3 +30,18 @@
 @media(max-width:720px){.p-account .row{grid-template-columns:minmax(0,1fr)}.p-account .side{justify-content:flex-start}}
 .top .bell{position:relative}
 .top .bell .dotn{position:absolute;top:.2rem;inset-inline-end:.15rem;min-width:1.1rem;height:1.1rem;padding:0 .25rem;border-radius:99rem;background:var(--hot);color:var(--on-hot);font-size:.7rem;font-weight:800;display:grid;place-items:center;line-height:1}
+/* the listing form */
+.p-account .sform{display:grid;gap:2rem;max-width:44rem}
+.p-account .sform fieldset{border:0;padding:0;margin:0;display:grid;gap:1rem}
+.p-account .sform legend{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.4rem;padding:0}
+.p-account .sform label{display:grid;gap:.4rem;font-weight:700}
+.p-account .sform :is(input:not([type=checkbox],[type=radio]),select,textarea){border:1.5px solid var(--line);border-radius:1rem;padding:.8rem 1rem;background:var(--bg);color:var(--ink);font:inherit;font-weight:500;min-height:3rem}
+.p-account .sform .hint{color:var(--muted);margin:0}
+.p-account .sform .map-box{position:relative;inset:auto;height:20rem;border-radius:var(--r);overflow:hidden}
+.p-account .sform .hrs{display:grid;gap:.5rem}
+.p-account .sform .hr{display:grid;grid-template-columns:minmax(7rem,1fr) 7.5rem 7.5rem;gap:.6rem;align-items:center}
+.p-account .sform .hr .on{display:flex;align-items:center;gap:.6rem}
+.p-account .sform .radio{display:flex;gap:.8rem;align-items:flex-start;font-weight:500}
+.p-account .sform .radio b{display:block}
+.p-account .sform input[type=checkbox],.p-account .sform input[type=radio]{width:1.25rem;height:1.25rem;accent-color:var(--hot);margin-top:.2rem}
+.p-account .st.pending{background:#fbe5c4;color:#5a3a06}.p-account .st.approved{background:#dfe8d6;color:#23401e}.p-account .st.rejected{background:#f6d5d1;color:#7a1e16}.p-account .st.archived{color:var(--muted)}
