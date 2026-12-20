@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "note": "Words for the owner welcome and the dashboard tour. Option values and step ids are stable; change the words freely. Anchors are data-tour attribute names.",
+  "anchors": [
+    "help-button", "bell", "account-link",
+    "studio-list", "studio-card-status", "studio-card-note", "studio-open-button", "studio-draw-button", "studio-resubmit", "studio-new-button",
+    "new-basics", "new-name", "new-description", "new-city", "new-address", "new-pin", "new-contact", "new-hours", "new-mode", "new-submit",
+    "studio-back", "studio-tabs", "studio-tiles", "studio-queue", "studio-queue-yes", "studio-queue-no", "studio-daynav", "studio-today-button", "studio-day-list", "studio-checkin-code", "studio-howfull",
+    "plan-floors", "plan-add-floor", "plan-remove-floor", "plan-canvas", "plan-add-room", "plan-room-name", "plan-room-people", "plan-booking-unit", "plan-price", "plan-size", "plan-save",
+    "account-details", "account-language", "account-delete"
+  ],
+  "questions": [
+    {
+      "id": "experience", "type": "single", "answerKey": "experience",
+      "titleEn": "Have you rented out workspace before?", "titleAr": "هل سبق أن أجّرت مساحة عمل؟",
+      "options": [
+        { "value": "first-time", "en": "No, this is my first time", "ar": "لا، هذه أول مرة" },
+        { "value": "some", "en": "A little, informally", "ar": "قليلاً، بشكل غير رسمي" },
+        { "value": "experienced", "en": "Yes, I run a coworking or office space", "ar": "نعم، أدير مساحة عمل مشتركة أو مكاتب" }
+      ]
+    },
+    {
+      "id": "spaceTypes", "type": "multi", "answerKey": "spaceTypes", "max": 8,
+      "titleEn": "What do you have to offer?", "titleAr": "ماذا يوجد عندك لتقدّمه؟",
+      "helpEn": "Pick everything that applies. You can change it later.", "helpAr": "اختر كل ما ينطبق. يمكنك التعديل لاحقاً.",
+      "options": [
+        { "value": "desks", "en": "Desks in a shared room", "ar": "مكاتب في غرفة مشتركة" },
+        { "value": "lounge", "en": "A lounge or café corner", "ar": "صالة أو زاوية مقهى" },
+        { "value": "private-office", "en": "A private office", "ar": "مكتب خاص" },
+        { "value": "meeting-room", "en": "Meeting rooms", "ar": "غرف اجتماعات" },
+        { "value": "pods", "en": "Phone or Zoom pods", "ar": "كبائن للمكالمات" },
+        { "value": "workshop", "en": "A workshop or training room", "ar": "غرفة ورش أو تدريب" },
+        { "value": "event-hall", "en": "A hall for events", "ar": "قاعة للفعاليات" }
+      ]
+    },
+    {
+      "id": "seats", "type": "number", "answerKey": "seats", "min": 0, "max": 1000,
+      "titleEn": "Roughly how many people can work there at once?", "titleAr": "تقريباً، كم شخصاً يستطيع العمل عندك في الوقت نفسه؟",
+      "helpEn": "A rough number is fine.", "helpAr": "يكفي رقم تقريبي."
+    },
+    {
+      "id": "openingPlan", "type": "single", "answerKey": "openingPlan",
+      "titleEn": "When will you be open?", "titleAr": "متى ستكون مفتوحاً؟",
+      "options": [
+        { "value": "weekdays", "en": "Weekdays, office hours", "ar": "أيام الأسبوع، في ساعات الدوام" },
+        { "value": "weekdays-evenings", "en": "Weekdays, with evenings", "ar": "أيام الأسبوع مع المساء" },
+        { "value": "seven-days", "en": "Every day of the week", "ar": "كل أيام الأسبوع" },
+        { "value": "not-sure", "en": "I have not decided yet", "ar": "لم أقرر بعد" }
+      ]
+    },
+    {
+      "id": "bookingStyle", "type": "single", "answerKey": "bookingStyle",
+      "titleEn": "How would you like bookings to work?", "titleAr": "كيف تفضّل أن تتم الحجوزات؟",
+      "helpEn": "Instant: a free place is booked at once. Ask first: each booking waits for your yes.", "helpAr": "فوري: يُحجز أي مكان شاغر مباشرة. بموافقتك: ينتظر كل حجز ردّك.",
+      "options": [
+        { "value": "instant", "en": "Instant, the fewer clicks the better", "ar": "فوري، كلما قلّت الخطوات كان أفضل" },
+        { "value": "approval", "en": "I want to say yes first", "ar": "أريد أن أوافق أولاً" },
+        { "value": "unsure", "en": "Not sure, show me both", "ar": "لست متأكداً، اشرح لي الخيارين" }
+      ]
+    },
+    {
+      "id": "goals", "type": "multi", "answerKey": "goals", "max": 6,
+      "titleEn": "What do you want from CoSpace?", "titleAr": "ماذا تريد من CoSpace؟",
+      "options": [
+        { "value": "fill-empty", "en": "Fill empty desks and rooms", "ar": "ملء المكاتب والغرف الفارغة" },
+        { "value": "new-people", "en": "Meet new people and clients", "ar": "التعرّف على أشخاص وزبائن جدد" },
+        { "value": "events", "en": "Host events and workshops", "ar": "استضافة فعاليات وورش" },
+        { "value": "less-admin", "en": "Spend less time on messages and paperwork", "ar": "تقليل الوقت على الرسائل والأوراق" },
+        { "value": "extra-income", "en": "Extra income from a space I already pay for", "ar": "دخل إضافي من مكان أدفع كلفته أصلاً" }
+      ]
+    },
+    {
+      "id": "heardFrom", "type": "single", "answerKey": "heardFrom",
+      "titleEn": "How did you hear about us?", "titleAr": "كيف سمعت عنا؟",
+      "options": [
+        { "value": "friend", "en": "A friend or colleague", "ar": "صديق أو زميل" },
+        { "value": "social", "en": "Social media", "ar": "وسائل التواصل الاجتماعي" },
+        { "value": "search", "en": "A web search", "ar": "بحث على الإنترنت" },
+        { "value": "event", "en": "An event", "ar": "إحدى الفعاليات" },
+        { "value": "other", "en": "Somewhere else", "ar": "مكان آخر" }
+      ]
+    },
+    {
+      "id": "notes", "type": "text", "answerKey": "notes", "max": 500, "optional": true,
+      "titleEn": "Anything you want us to know?", "titleAr": "هل من شيء تريدنا أن نعرفه؟",
+      "helpEn": "Optional. Questions, worries, ideas.", "helpAr": "اختياري. أسئلة، مخاوف، أفكار."
+    }
+  ],
+  "infoCards": [
+    {
+      "id": "what-is-cospace",
+      "titleEn": "What CoSpace is", "titleAr": "ما هي CoSpace",
+      "bodyEn": "CoSpace helps people in Lebanon find a place to work for an hour, a day or a month: a desk, a lounge seat, a meeting room, a quiet room. It is for work only. It is not a hotel and nobody stays overnight.",
+      "bodyAr": "تساعد CoSpace الناس في لبنان على إيجاد مكان للعمل لساعة أو ليوم أو لشهر: مكتب، مقعد في صالة، غرفة اجتماعات، أو غرفة هادئة. هي للعمل فقط، وليست فندقاً ولا مكاناً للمبيت."
+    },
+    {
+      "id": "how-booking-works",
+      "titleEn": "How a booking works", "titleAr": "كيف يتم الحجز",
+      "bodyEn": "A member picks a room, a day and a time, and, in a lounge or open area, the exact seats. Two people can never get the same seat at the same time. Members can book up to 90 days ahead. Each confirmed booking gets a 4-digit check-in code.",
+      "bodyAr": "يختار العضو الغرفة واليوم والوقت، وفي الصالات والمساحات المفتوحة يختار المقاعد بالتحديد. لا يمكن أن يحصل شخصان على المقعد نفسه في الوقت نفسه. يستطيع العضو الحجز حتى ٩٠ يوماً مسبقاً، ويحصل كل حجز مؤكَّد على رمز دخول من ٤ أرقام."
+    },
+    {
+      "id": "how-approval-works",
+      "titleEn": "Instant or ask first", "titleAr": "فوري أو بموافقتك",
+      "bodyEn": "With instant booking, a free place is booked at once. When you ask first, the request waits for your answer for up to 24 hours, and the places stay held meanwhile. Say yes and it is confirmed. Say no, or let the time run out, and the places are free again. Members are told either way.",
+      "bodyAr": "في الحجز الفوري يُحجز المكان الشاغر مباشرة. وعندما تشترط موافقتك ينتظر الطلب ردّك حتى ٢٤ ساعة، وتبقى الأماكن محجوزة خلال ذلك. إذا وافقت يتأكد الحجز، وإذا رفضت أو انتهت المهلة تعود الأماكن شاغرة. ويُبلَّغ العضو في الحالتين."
+    },
+    {
+      "id": "pay-at-the-space",
+      "titleEn": "Paying", "titleAr": "الدفع",
+      "bodyEn": "Nothing is paid on the website. Members pay you at the space, so you decide how: cash, transfer, whatever you already use. The price you set is what members see when they book.",
+      "bodyAr": "لا يتم أي دفع على الموقع. يدفع العضو لك في المكان، وأنت تقرر الطريقة: نقداً أو تحويلاً أو ما تعتمده أصلاً. السعر الذي تحدده هو ما يراه العضو عند الحجز."
+    },
+    {
+      "id": "review-before-live",
+      "titleEn": "Before you go live", "titleAr": "قبل أن يظهر مكانك",
+      "bodyEn": "We look at every new space before it appears on the site, usually within a few days, and email you. While you wait you can already draw your floor plan. If we need something changed, we write you a short note and you can send it again.",
+      "bodyAr": "نراجع كل مكان جديد قبل ظهوره على الموقع، وعادةً خلال أيام قليلة، ونراسلك بالنتيجة. وأثناء الانتظار تستطيع رسم مخطط المكان. وإذا احتجنا إلى تعديل نكتب لك ملاحظة قصيرة وتعيد الإرسال."
+    },
+    {
+      "id": "how-events-work",
+      "titleEn": "Events", "titleAr": "الفعاليات",
+      "bodyEn": "Events such as meetups, workshops and quiet-work mornings appear on the Events page and bring new people through your door. An event in a room holds that room, so nobody can book it at the same time. For now, tell us what you plan on the contact page and we will help you set it up.",
+      "bodyAr": "الفعاليات، مثل اللقاءات والورش وصباحات العمل الهادئ، تظهر في صفحة الفعاليات وتجلب إلى مكانك أشخاصاً جدداً. والفعالية في غرفة معينة تحجز الغرفة، فلا يستطيع أحد حجزها في الوقت نفسه. حالياً أخبرنا بما تخطط له من صفحة التواصل وسنساعدك في إعداده."
+    },
+    {
+      "id": "photos",
+      "titleEn": "Photos", "titleAr": "الصور",
+      "bodyEn": "Good photos fill rooms. Photo upload is coming soon. Until then, send your photos from the contact page and we will add them to your space.",
+      "bodyAr": "الصور الجيدة تملأ الغرف. رفع الصور سيتوفر قريباً. وحتى ذلك الحين أرسل صورك من صفحة التواصل وسنضيفها إلى مكانك."
+    }
+  ],
+  "steps": [
+    {
+      "id": "welcome", "page": "/studio", "anchor": "studio-list", "section": "studio-list",
+      "titleEn": "Welcome to your studio", "titleAr": "أهلاً بك في الاستوديو",
+      "bodyEn": "This is where you run your spaces. In a few short steps we will show you every part of it. You can leave at any time and come back with the Help button.",
+      "bodyAr": "من هنا تدير أماكنك. سنعرّفك على كل جزء فيه في خطوات قصيرة. تستطيع الخروج في أي وقت والعودة بزر المساعدة."
+    },
+    {
+      "id": "list-cards", "page": "/studio", "anchor": "studio-list", "section": "studio-list",
+      "titleEn": "Your spaces", "titleAr": "أماكنك",
+      "bodyEn": "Each card is a space you listed, with its city and how it stands right now.",
+      "bodyAr": "كل بطاقة هي مكان أضفته، مع مدينته وحالته الآن."
+    },
+    {
+      "id": "list-status", "page": "/studio", "anchor": "studio-card-status", "section": "studio-list",
+      "titleEn": "The status chip", "titleAr": "شارة الحالة",
+      "bodyEn": "“Being checked” means we are reviewing it. “Live” means members can find and book it. “Needs changes” means we asked for something. “Archived” means it is hidden from the site.",
+      "bodyAr": "«قيد المراجعة» يعني أننا نراجعه. «ظاهر» يعني أن الأعضاء يستطيعون إيجاده وحجزه. «يحتاج تعديلات» يعني أننا طلبنا منك شيئاً. «مؤرشف» يعني أنه مخفي عن الموقع.",
+      "tip": { "en": "Only live spaces show up in search and can be booked.", "ar": "الأماكن الظاهرة فقط تظهر في البحث ويمكن حجزها." }
+    },
+    {
+      "id": "list-note", "page": "/studio", "anchor": "studio-card-note", "section": "studio-list",
+      "titleEn": "Our note", "titleAr": "ملاحظتنا",
+      "bodyEn": "If a space needs changes, our note says what to fix. It also arrives by email.",
+      "bodyAr": "إذا كان المكان يحتاج تعديلات، تقول ملاحظتنا ما الذي يجب إصلاحه. وتصلك أيضاً بالبريد الإلكتروني."
+    },
+    {
+      "id": "list-resubmit", "page": "/studio", "anchor": "studio-resubmit", "section": "studio-list",
+      "titleEn": "Send it again", "titleAr": "إعادة الإرسال",
+      "bodyEn": "After you fix what we asked for, press this and the space goes back to us for another look.",
+      "bodyAr": "بعد أن تصلح ما طلبناه، اضغط هنا ليعود المكان إلينا لمراجعة جديدة."
+    },
+    {
+      "id": "list-open", "page": "/studio", "anchor": "studio-open-button", "section": "studio-list",
+      "titleEn": "Open studio", "titleAr": "فتح الاستوديو",
+      "bodyEn": "Opens one space: today’s bookings, the requests waiting for you, and the floor plan.",
+      "bodyAr": "يفتح مكاناً واحداً: حجوزات اليوم والطلبات التي تنتظر ردّك والمخطط."
+    },
+    {
+      "id": "list-draw", "page": "/studio", "anchor": "studio-draw-button", "section": "studio-list",
+      "titleEn": "Draw the floor plan", "titleAr": "رسم المخطط",
+      "bodyEn": "Takes you straight to the floor plan editor, so you can draw while we check your space.",
+      "bodyAr": "يأخذك مباشرة إلى محرر المخطط لترسم بينما نراجع مكانك."
+    },
+    {
+      "id": "list-new", "page": "/studio", "anchor": "studio-new-button", "section": "studio-list",
+      "titleEn": "List another space", "titleAr": "أضف مكاناً آخر",
+      "bodyEn": "Have a second location? List it here. Each space is checked on its own.",
+      "bodyAr": "هل عندك فرع آخر؟ أضفه من هنا. يُراجع كل مكان على حدة."
+    },
+
+    {
+      "id": "new-intro", "page": "/studio/new", "anchor": "new-basics", "section": "studio-new",
+      "titleEn": "Tell us about your place", "titleAr": "حدّثنا عن مكانك",
+      "bodyEn": "This form is what members see on your page. It takes about five minutes. Nothing goes live until we have checked it.",
+      "bodyAr": "هذا النموذج هو ما سيراه الأعضاء في صفحة مكانك. يستغرق نحو خمس دقائق، ولا يظهر شيء قبل أن نراجعه."
+    },
+    {
+      "id": "new-name", "page": "/studio/new", "anchor": "new-name", "section": "studio-new",
+      "titleEn": "Name", "titleAr": "الاسم",
+      "bodyEn": "The name people will search for. Add the Arabic name too if you have one, so Arabic readers see it in their own language.",
+      "bodyAr": "الاسم الذي سيبحث عنه الناس. أضف الاسم العربي أيضاً إن وُجد ليراه القرّاء بلغتهم."
+    },
+    {
+      "id": "new-description", "page": "/studio/new", "anchor": "new-description", "section": "studio-new",
+      "titleEn": "What is it like?", "titleAr": "كيف هو المكان؟",
+      "bodyEn": "Two or three honest sentences: the light, the noise, who works there, what makes it yours.",
+      "bodyAr": "جملتان أو ثلاث بصدق: الإضاءة، مستوى الضجيج، من يعمل هناك، وما الذي يميّز مكانك."
+    },
+    {
+      "id": "new-city", "page": "/studio/new", "anchor": "new-city", "section": "studio-new",
+      "titleEn": "City", "titleAr": "المدينة",
+      "bodyEn": "Members filter by city, so choose the closest one.",
+      "bodyAr": "يفلتر الأعضاء حسب المدينة، فاختر الأقرب."
+    },
+    {
+      "id": "new-address", "page": "/studio/new", "anchor": "new-address", "section": "studio-new",
+      "titleEn": "Street and building", "titleAr": "الشارع والبناية",
+      "bodyEn": "Write it the way you would give directions to a friend.",
+      "bodyAr": "اكتبه كما تشرح الطريق لصديق."
+    },
+    {
+      "id": "new-pin", "page": "/studio/new", "anchor": "new-pin", "section": "studio-new",
+      "titleEn": "Mark your door on the map", "titleAr": "حدّد بابك على الخريطة",
+      "bodyEn": "Click the map or drag the pin. Members use it to find you, so zoom in and put it on your entrance.",
+      "bodyAr": "اضغط على الخريطة أو اسحب الدبوس. يستخدمه الأعضاء للوصول إليك، فقرّب الخريطة وضعه على مدخلك."
+    },
+    {
+      "id": "new-contact", "page": "/studio/new", "anchor": "new-contact", "section": "studio-new",
+      "titleEn": "How guests reach you", "titleAr": "كيف يتواصل معك الضيوف",
+      "bodyEn": "A phone number and an email are both optional. Add what you actually answer.",
+      "bodyAr": "رقم الهاتف والبريد الإلكتروني اختياريان. أضف ما تردّ عليه فعلاً."
+    },
+    {
+      "id": "new-hours", "page": "/studio/new", "anchor": "new-hours", "section": "studio-new",
+      "titleEn": "Opening hours", "titleAr": "ساعات العمل",
+      "bodyEn": "Members can only book inside these hours. Set the days you open and when you open and close.",
+      "bodyAr": "لا يستطيع الأعضاء الحجز إلا ضمن هذه الساعات. حدد أيام الفتح ووقت الفتح والإغلاق."
+    },
+    {
+      "id": "new-mode", "page": "/studio/new", "anchor": "new-mode", "section": "studio-new",
+      "titleEn": "How do bookings work?", "titleAr": "كيف تتم الحجوزات؟",
+      "bodyEn": "“Instant” books a free place at once. “You say yes first” holds each request for your answer, for up to 24 hours.",
+      "bodyAr": "«فوري» يحجز المكان الشاغر مباشرة. «توافق أنت أولاً» يُبقي كل طلب بانتظار ردّك مدة تصل إلى ٢٤ ساعة.",
+      "tip": { "en": "Not sure? Start with “You say yes first” while you learn how it feels.", "ar": "لست متأكداً؟ ابدأ بخيار «توافق أنت أولاً» حتى تعتاد على الأمر." }
+    },
+    {
+      "id": "new-submit", "page": "/studio/new", "anchor": "new-submit", "section": "studio-new",
+      "titleEn": "Send for review", "titleAr": "إرسال للمراجعة",
+      "bodyEn": "We look at it within a few days and email you. Your space then appears in your studio as “Being checked”.",
+      "bodyAr": "نراجعه خلال أيام قليلة ونراسلك. ثم يظهر مكانك في الاستوديو بحالة «قيد المراجعة»."
+    },
+
+    {
+      "id": "bookings-back", "page": "/studio/[slug]", "anchor": "studio-back", "section": "studio-bookings",
+      "titleEn": "Back to your spaces", "titleAr": "العودة إلى أماكنك",
+      "bodyEn": "This link takes you back to the list of your spaces, in case you run more than one.",
+      "bodyAr": "يعيدك هذا الرابط إلى قائمة أماكنك إن كنت تدير أكثر من مكان."
+    },
+    {
+      "id": "bookings-intro", "page": "/studio/[slug]", "anchor": "studio-tabs", "section": "studio-bookings",
+      "titleEn": "Bookings and Floor plan", "titleAr": "الحجوزات والمخطط",
+      "bodyEn": "Every space has two tabs. “Bookings” is your day-to-day. “Floor plan” is where you draw your rooms and set prices.",
+      "bodyAr": "لكل مكان تبويبان. «الحجوزات» لعملك اليومي، و«المخطط» حيث ترسم غرفك وتحدد الأسعار."
+    },
+    {
+      "id": "bookings-tiles", "page": "/studio/[slug]", "anchor": "studio-tiles", "section": "studio-bookings",
+      "titleEn": "The day at a glance", "titleAr": "اليوم بنظرة",
+      "bodyEn": "Waiting: requests for the next 30 days. Confirmed, places booked and how full are for the day you are looking at. Next arrival shows who comes next, and when.",
+      "bodyAr": "بانتظار الرد: الطلبات خلال الثلاثين يوماً القادمة. أما المؤكَّد والأماكن المحجوزة ونسبة الامتلاء فهي لليوم الذي تعرضه. ويُظهر «الوصول التالي» من سيصل ومتى.",
+      "tip": { "en": "The numbers refresh by themselves every half minute.", "ar": "تتحدث الأرقام تلقائياً كل نصف دقيقة." }
+    },
+    {
+      "id": "bookings-queue", "page": "/studio/[slug]", "anchor": "studio-queue", "section": "studio-bookings",
+      "titleEn": "Waiting for your answer", "titleAr": "بانتظار ردّك",
+      "bodyEn": "Requests for the next 30 days, soonest first. Each shows who asked, which room, how many places and the time. The places stay held for up to 24 hours. After that, with no answer, the request expires and the places are free again.",
+      "bodyAr": "الطلبات خلال الثلاثين يوماً القادمة، الأقرب أولاً. يظهر في كل طلب من طلب، وأي غرفة، وكم مكاناً، والوقت. تبقى الأماكن محجوزة حتى ٢٤ ساعة، وبعدها إن لم تردّ ينتهي الطلب وتعود الأماكن شاغرة."
+    },
+    {
+      "id": "bookings-yes", "page": "/studio/[slug]", "anchor": "studio-queue-yes", "section": "studio-bookings",
+      "titleEn": "Say yes", "titleAr": "الموافقة",
+      "bodyEn": "Confirms the booking. The member gets a message with their check-in code.",
+      "bodyAr": "يؤكد الحجز، ويصل العضو إشعار برمز الدخول الخاص به."
+    },
+    {
+      "id": "bookings-no", "page": "/studio/[slug]", "anchor": "studio-queue-no", "section": "studio-bookings",
+      "titleEn": "Not this time", "titleAr": "ليس هذه المرة",
+      "bodyEn": "Declines the request politely. The places become free for others and the member is told. This cannot be undone, but they can always ask for another time.",
+      "bodyAr": "يرفض الطلب بلطف. تصبح الأماكن متاحة لغيره ويُبلَّغ العضو. لا يمكن التراجع عن ذلك، لكن يستطيع العضو طلب وقت آخر."
+    },
+    {
+      "id": "bookings-days", "page": "/studio/[slug]", "anchor": "studio-daynav", "section": "studio-bookings",
+      "titleEn": "Move between days", "titleAr": "التنقل بين الأيام",
+      "bodyEn": "Use the arrows to see the day before or after. Dates follow your space’s own clock, not your phone’s.",
+      "bodyAr": "استخدم السهمين لعرض اليوم السابق أو التالي. التواريخ حسب توقيت مكانك، لا توقيت هاتفك."
+    },
+    {
+      "id": "bookings-today", "page": "/studio/[slug]", "anchor": "studio-today-button", "section": "studio-bookings",
+      "titleEn": "Today", "titleAr": "اليوم",
+      "bodyEn": "Jumps back to today from wherever you are.",
+      "bodyAr": "يعيدك إلى اليوم من أي مكان كنت فيه."
+    },
+    {
+      "id": "bookings-list", "page": "/studio/[slug]", "anchor": "studio-day-list", "section": "studio-bookings",
+      "titleEn": "The day’s bookings", "titleAr": "حجوزات اليوم",
+      "bodyEn": "Everyone coming that day in time order, with their room, number of places and any note they left.",
+      "bodyAr": "كل من سيأتي في ذلك اليوم بترتيب الوقت، مع الغرفة وعدد الأماكن وأي ملاحظة تركها."
+    },
+    {
+      "id": "bookings-code", "page": "/studio/[slug]", "anchor": "studio-checkin-code", "section": "studio-bookings",
+      "titleEn": "Check-in code", "titleAr": "رمز الدخول",
+      "bodyEn": "Each confirmed booking has a 4-digit code. The member shows it at the door, you compare it with this list, and they are in. Payment happens at your space, not on the site.",
+      "bodyAr": "لكل حجز مؤكَّد رمز من ٤ أرقام. يُريه العضو عند الباب، وتطابقه مع هذه القائمة ثم يدخل. والدفع يتم في مكانك لا على الموقع."
+    },
+    {
+      "id": "bookings-howfull", "page": "/studio/[slug]", "anchor": "studio-howfull", "section": "studio-bookings",
+      "titleEn": "How full you are", "titleAr": "نسبة امتلاء مكانك",
+      "bodyEn": "Two weeks back and two weeks ahead. Full height means every place was booked for the whole opening day. The darker bars are the days already gone, the lighter ones are booked ahead.",
+      "bodyAr": "أسبوعان إلى الوراء وأسبوعان إلى الأمام. الارتفاع الكامل يعني أن كل الأماكن كانت محجوزة طوال يوم العمل. الأعمدة الداكنة أيام مضت، والفاتحة حجوزات قادمة."
+    },
+
+    {
+      "id": "plan-intro", "page": "/studio/[slug]#plan", "anchor": "plan-canvas", "section": "studio-plan",
+      "titleEn": "Draw your place", "titleAr": "ارسم مكانك",
+      "bodyEn": "Draw each floor to scale, in metres. Members see this plan when they book and click the exact seat they want.",
+      "bodyAr": "ارسم كل طابق بالمقياس الحقيقي بالأمتار. يرى الأعضاء هذا المخطط عند الحجز ويضغطون على المقعد الذي يريدونه بالتحديد."
+    },
+    {
+      "id": "plan-floors", "page": "/studio/[slug]#plan", "anchor": "plan-floors", "section": "studio-plan",
+      "titleEn": "Floors", "titleAr": "الطوابق",
+      "bodyEn": "Switch between your floors here.",
+      "bodyAr": "تنقّل بين طوابقك من هنا."
+    },
+    {
+      "id": "plan-add-floor", "page": "/studio/[slug]#plan", "anchor": "plan-add-floor", "section": "studio-plan",
+      "titleEn": "Add a floor", "titleAr": "إضافة طابق",
+      "bodyEn": "Add another floor, then draw its rooms the same way.",
+      "bodyAr": "أضف طابقاً آخر، ثم ارسم غرفه بالطريقة نفسها."
+    },
+    {
+      "id": "plan-remove-floor", "page": "/studio/[slug]#plan", "anchor": "plan-remove-floor", "section": "studio-plan",
+      "titleEn": "Remove a floor", "titleAr": "حذف طابق",
+      "bodyEn": "Removes a floor you no longer need. A floor that has ever had bookings cannot be removed, so members’ history stays whole.",
+      "bodyAr": "يحذف طابقاً لم تعد تحتاجه. لا يمكن حذف طابق سبق أن حُجز فيه، حتى يبقى سجل الأعضاء كاملاً."
+    },
+    {
+      "id": "plan-add-room", "page": "/studio/[slug]#plan", "anchor": "plan-add-room", "section": "studio-plan",
+      "titleEn": "Add a room", "titleAr": "إضافة غرفة",
+      "bodyEn": "Choose a kind: open desks, lounge, private lounge, Zoom pod, meeting room, workshop room, event hall or quiet single room. Each comes with sensible size, places and price that you can change.",
+      "bodyAr": "اختر النوع: مكاتب مفتوحة، صالة، صالة خاصة، كبينة للمكالمات، غرفة اجتماعات، غرفة ورش، قاعة فعاليات، أو غرفة فردية هادئة. لكل نوع حجم وعدد أماكن وسعر مقترح تستطيع تعديله."
+    },
+    {
+      "id": "plan-drag", "page": "/studio/[slug]#plan", "anchor": "plan-size", "section": "studio-plan",
+      "titleEn": "Move and resize", "titleAr": "تحريك الغرفة وتغيير حجمها",
+      "bodyEn": "Drag a room to move it. Pull its corner to resize. Rooms cannot overlap or leave the floor, and one that does not fit goes back to where it was.",
+      "bodyAr": "اسحب الغرفة لتحريكها، واسحب زاويتها لتغيير حجمها. لا يمكن أن تتداخل الغرف أو تخرج عن الطابق، والغرفة التي لا تتسع تعود إلى مكانها."
+    },
+    {
+      "id": "plan-name", "page": "/studio/[slug]#plan", "anchor": "plan-room-name", "section": "studio-plan",
+      "titleEn": "Name the room", "titleAr": "اسم الغرفة",
+      "bodyEn": "Give it the name you use, like “Balcony room”. Members see it on their booking.",
+      "bodyAr": "أعطها الاسم الذي تستخدمه، مثل «غرفة الشرفة». يراه الأعضاء في حجزهم."
+    },
+    {
+      "id": "plan-people", "page": "/studio/[slug]#plan", "anchor": "plan-room-people", "section": "studio-plan",
+      "titleEn": "How many people?", "titleAr": "كم شخصاً؟",
+      "bodyEn": "The number of places in the room. In a seat-by-seat room this is how many seats get drawn. A bigger room fits more people.",
+      "bodyAr": "عدد الأماكن في الغرفة. في الغرفة المحجوزة مقعداً مقعداً يساوي عدد المقاعد المرسومة. والغرفة الأكبر تتسع لعدد أكبر."
+    },
+    {
+      "id": "plan-unit", "page": "/studio/[slug]#plan", "anchor": "plan-booking-unit", "section": "studio-plan",
+      "titleEn": "Seat by seat, or the whole room", "titleAr": "مقعد بمقعد أو الغرفة كاملة",
+      "bodyEn": "Seat by seat: members book individual seats, good for desks and lounges. The whole room: one booking takes the room, good for meeting rooms, pods and halls.",
+      "bodyAr": "مقعد بمقعد: يحجز الأعضاء مقاعد فردية، مناسب للمكاتب والصالات. الغرفة كاملة: حجز واحد يأخذ الغرفة، مناسب لغرف الاجتماعات والكبائن والقاعات."
+    },
+    {
+      "id": "plan-price", "page": "/studio/[slug]#plan", "anchor": "plan-price", "section": "studio-plan",
+      "titleEn": "Price an hour", "titleAr": "السعر في الساعة",
+      "bodyEn": "What one hour costs: per seat in a seat-by-seat room, for the whole room otherwise. Members see it before they book and pay you at the space.",
+      "bodyAr": "كلفة الساعة الواحدة: للمقعد الواحد في الغرف المحجوزة مقعداً مقعداً، وللغرفة كاملة في غيرها. يراه الأعضاء قبل الحجز ويدفعون لك في المكان."
+    },
+    {
+      "id": "plan-save", "page": "/studio/[slug]#plan", "anchor": "plan-save", "section": "studio-plan",
+      "titleEn": "Save this floor", "titleAr": "حفظ هذا الطابق",
+      "bodyEn": "Nothing is saved until you press this, and each floor saves on its own. If someone else changed the floor while you were editing, you will be asked to reload and redo your change, so nobody’s work is overwritten.",
+      "bodyAr": "لا يُحفظ شيء قبل أن تضغط هذا الزر، ويُحفظ كل طابق على حدة. وإن غيّر شخص آخر الطابق أثناء تعديلك، سيُطلب منك إعادة تحميل الصفحة وتكرار تعديلك حتى لا يضيع عمل أحد."
+    },
+
+    {
+      "id": "bell", "page": "any", "anchor": "bell", "section": "global",
+      "titleEn": "Notifications", "titleAr": "الإشعارات",
+      "bodyEn": "The bell tells you when someone asks to book, cancels, or reviews your space, and when we approve a space. It checks for news by itself.",
+      "bodyAr": "ينبّهك الجرس عندما يطلب أحد الحجز أو يلغيه أو يقيّم مكانك، وعندما نوافق على مكان. ويتحقق من الجديد تلقائياً."
+    },
+    {
+      "id": "account-menu", "page": "any", "anchor": "account-link", "section": "global",
+      "titleEn": "Your account menu", "titleAr": "قائمة حسابك",
+      "bodyEn": "Your bookings, notifications, studio and account are one tap away from here.",
+      "bodyAr": "حجوزاتك وإشعاراتك واستوديو أماكنك وحسابك على بعد نقرة من هنا."
+    },
+    {
+      "id": "account", "page": "/account", "anchor": "account-details", "section": "account",
+      "titleEn": "Your account", "titleAr": "حسابك",
+      "bodyEn": "Your name and email. You can change the name here. The email is how you sign in.",
+      "bodyAr": "اسمك وبريدك الإلكتروني. تستطيع تغيير الاسم هنا. والبريد هو ما تدخل به."
+    },
+    {
+      "id": "account-language", "page": "/account", "anchor": "account-language", "section": "account",
+      "titleEn": "Language for emails", "titleAr": "لغة الرسائل",
+      "bodyEn": "We write your emails in this language: new requests, approvals and reminders.",
+      "bodyAr": "نكتب رسائلك الإلكترونية بهذه اللغة: الطلبات الجديدة والموافقات والتنبيهات."
+    },
+    {
+      "id": "account-delete", "page": "/account", "anchor": "account-delete", "section": "account",
+      "titleEn": "Deleting your account", "titleAr": "حذف الحساب",
+      "bodyEn": "You can delete your account with your password. Archive your spaces first: while a space is listed, the account stays. Past bookings and reviews remain under “Deleted user”.",
+      "bodyAr": "تستطيع حذف حسابك بكلمة المرور. أرشف أماكنك أولاً: ما دام لديك مكان معروض يبقى الحساب. وتبقى الحجوزات والتقييمات السابقة باسم «مستخدم محذوف»."
+    },
+    {
+      "id": "help", "page": "any", "anchor": "help-button", "section": "global",
+      "titleEn": "That is the tour", "titleAr": "هذه نهاية الجولة",
+      "bodyEn": "Press Help at any time to see this tour again. Questions we have not answered? Write to us from the contact page.",
+      "bodyAr": "اضغط «مساعدة» في أي وقت لتعيد هذه الجولة. وإن بقيت لديك أسئلة فراسلنا من صفحة التواصل."
+    }
+  ]
+}
