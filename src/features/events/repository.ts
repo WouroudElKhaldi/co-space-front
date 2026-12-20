@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 
@@ -46,22 +46,45 @@ export async function findEvent(ex: Executor, id: string, locale = "en") {
   return row ?? null;
 }
 
-export function listUpcoming(ex: Executor, f: { locale: string; spaceSlug?: string; city?: string; kind?: (typeof s.eventKindEnum.enumValues)[number]; now: Date; limit: number; after?: { startsAt: string; id: string } }) {
+// Days are Beirut days, whatever the time zone of the space.
+export const EVENT_TZ = "Asia/Beirut";
+const dayOf = sql<string>`to_char(${s.events.startsAt} at time zone 'Asia/Beirut', 'YYYY-MM-DD')`;
+
+type Filters = { spaceSlug?: string; city?: string; kind?: (typeof s.eventKindEnum.enumValues)[number]; from: Date; to?: Date };
+
+const where = (f: Filters) =>
+  and(
+    eq(s.spaces.status, "approved"),
+    isNull(s.events.cancelledAt),
+    gte(s.events.startsAt, f.from),
+    f.to ? lt(s.events.startsAt, f.to) : undefined,
+    f.spaceSlug ? eq(s.spaces.slug, f.spaceSlug) : undefined,
+    f.city ? eq(s.cities.slug, f.city) : undefined,
+    f.kind ? eq(s.events.kind, f.kind) : undefined,
+  );
+
+/** Events in start order, from `from` (and before `to`), one page at a time. */
+export function listEventsBetween(ex: Executor, f: Filters & { locale: string; limit: number; after?: { startsAt: string; id: string } }) {
   return base(ex, f.locale)
-    .where(
-      and(
-        eq(s.spaces.status, "approved"),
-        isNull(s.events.cancelledAt),
-        gt(s.events.startsAt, f.now),
-        f.spaceSlug ? eq(s.spaces.slug, f.spaceSlug) : undefined,
-        f.city ? eq(s.cities.slug, f.city) : undefined,
-        f.kind ? eq(s.events.kind, f.kind) : undefined,
-        f.after ? sql`(${s.events.startsAt}, ${s.events.id}) > (${new Date(f.after.startsAt)}, ${f.after.id})` : undefined,
-      ),
-    )
+    .where(and(where(f), f.after ? sql`(${s.events.startsAt}, ${s.events.id}) > (${new Date(f.after.startsAt)}, ${f.after.id})` : undefined))
     .orderBy(asc(s.events.startsAt), asc(s.events.id))
     .limit(f.limit + 1);
 }
+
+/** How many events start on each Beirut day, under the same filters. */
+export async function countByDay(ex: Executor, f: Filters) {
+  const rows = await ex
+    .select({ date: dayOf, n: sql<number>`count(*)::int` })
+    .from(s.events)
+    .innerJoin(s.spaces, eq(s.spaces.id, s.events.spaceId))
+    .innerJoin(s.cities, eq(s.cities.id, s.spaces.cityId))
+    .where(where(f))
+    .groupBy(dayOf)
+    .orderBy(dayOf);
+  return rows;
+}
+
+export const dayOfStart = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
 /** Serialises everyone taking a place at this event, so the last place cannot be given twice. */
 export const lockEvent = (tx: Tx, id: string) => tx.select({ id: s.events.id, capacity: s.events.capacity, startsAt: s.events.startsAt, cancelledAt: s.events.cancelledAt }).from(s.events).where(eq(s.events.id, id)).for("update");
@@ -106,3 +129,7 @@ export const spaceBySlug = async (ex: Executor, slug: string) => {
   const [row] = await ex.select({ id: s.spaces.id, ownerId: s.spaces.ownerId, status: s.spaces.status }).from(s.spaces).where(eq(s.spaces.slug, slug));
   return row ?? null;
 };
+
+/** Frees the places an event was holding. */
+export const releaseEventPlaces = (tx: Tx, eventId: string) =>
+  tx.update(s.occupancy).set({ active: false }).where(and(eq(s.occupancy.eventId, eventId), eq(s.occupancy.active, true)));

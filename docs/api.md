@@ -33,9 +33,12 @@ Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. S
 `GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking.
 
 ## Events (public, and owner side)
-- `GET /events?spaceSlug=&city=&kind=social|learn|talk|quiet&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, kind, coverUrl, hostName, schedule [{time:"HH:MM",textEn,textAr}], city {slug,nameEn,nameAr}, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
+- `GET /events?spaceSlug=&city=&kind=social|learn|talk|quiet&from=YYYY-MM-DD&to=YYYY-MM-DD&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, kind, coverUrl, hostName, schedule [{time:"HH:MM",textEn,textAr}], city {slug,nameEn,nameAr}, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
+  Many events can happen on one day, in one space or across spaces. Sorted by start time. `from`/`to` are Beirut days, both included (past days too, max a year); without `from` it is what is still to come. Each item has `day` (its Beirut day) and the response has `dayTotals: { "YYYY-MM-DD": n }` for the days on the page: how many events that whole day has under the same filters, so a page cut in the middle of a day says so. To see the rest of a day, ask again with `from` and `to` set to that day. An event belongs to the day it starts on.
+- `GET /events/calendar?month=YYYY-MM&city=&kind=&spaceSlug=` `{ month, timezone, days: [{ date, count }] }`, every day of the month listed, count 0 when empty.
 - `GET /events/:id` the same, plus `myRsvp` (`going` | `cancelled` | `null`) when signed in.
 - `POST /events/:id/rsvp` takes a place (repeating it is fine; 409 when full, started or cancelled). `DELETE /events/:id/rsvp` gives it back.
+- An event with a `roomId` takes every place of that room for its time, like a booking: two events cannot overlap in one room (409), bookings of the room are refused and its availability shows it full while the event lasts, an event cannot be put over an existing booking (409 with the bookings in `details`). Cancelling, moving, or removing the room (`roomId: null`) frees it. Events without a room never conflict.
 - Owner or admin: `POST /spaces/:slug/events`, `PATCH /events/:id`, `POST /events/:id/cancel`, `GET /events/:id/attendees`.
 
 ## Studio: the floor plan (space owner or admin)

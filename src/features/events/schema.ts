@@ -3,10 +3,22 @@ import { pageQuery } from "@/lib/http";
 
 export const eventKinds = ["social", "learn", "talk", "quiet"] as const;
 
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+
+export const calendarQuery = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM"),
+  spaceSlug: z.string().max(100).optional(),
+  city: z.string().max(60).optional(),
+  kind: z.enum(eventKinds).optional(),
+});
+
 export const listEventsQuery = pageQuery.extend({
   spaceSlug: z.string().max(100).optional(),
   city: z.string().max(60).optional(),
   kind: z.enum(eventKinds).optional(),
+  // Beirut days, both included. Without them the list is what is still to come.
+  from: day.optional(),
+  to: day.optional(),
   locale: z.enum(["en", "ar"]).default("en"),
 });
 
@@ -27,7 +39,7 @@ export const createEventBody = z
     startsAt: z.coerce.date(),
     endsAt: z.coerce.date(),
     capacity: z.number().int().min(1).max(2000),
-    roomId: z.string().uuid().optional(),
+    roomId: z.string().uuid().nullish(),
     kind: z.enum(eventKinds).nullish(),
     coverUrl: httpsUrl.nullish(),
     hostName: text(80).min(1).nullish(),
