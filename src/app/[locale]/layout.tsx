@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Reveal } from "@/components/ui/reveal";
+import { env } from "@/lib/env";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -22,7 +23,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: { default: t("title"), template: "%s · CoSpace" }, description: t("description") };
+  return {
+    metadataBase: new URL(env.BETTER_AUTH_URL),
+    title: { default: t("title"), template: "%s · CoSpace" },
+    description: t("description"),
+    openGraph: { siteName: "CoSpace", type: "website", locale: locale === "ar" ? "ar_LB" : "en_US", title: t("title"), description: t("description") },
+    alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])) },
+  };
 }
 
 export default async function LocaleLayout({
