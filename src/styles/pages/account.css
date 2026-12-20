@@ -59,3 +59,5 @@
 .p-account .bar span{font-size:.8rem;color:var(--muted)}
 .p-account .savebar{display:flex;align-items:center;gap:1rem;margin:0 0 1rem;flex-wrap:wrap}
 .p-account .stu .note{padding:0}
+.p-account .row.adm .msg{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.p-account .row.adm .what a{color:inherit}

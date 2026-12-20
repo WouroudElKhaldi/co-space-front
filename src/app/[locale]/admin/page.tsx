@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AdminDesk } from "@/features/admin/components/admin-desk";
+import "@/styles/pages/account.css";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "admin" });
+  return { title: t("title"), robots: { index: false } };
+}
+
+export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("admin");
+  return (
+    <main id="main" className="p-account wide">
+      <h1 className="xl">{t("title")}</h1>
+      <AdminDesk />
+    </main>
+  );
+}
