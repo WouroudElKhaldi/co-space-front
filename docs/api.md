@@ -13,7 +13,8 @@ A booking rule refusal is a 400 with `details.rule` (`in_the_past`, `too_far_ahe
 A thing you may not see is a 404, not a 403.
 
 ## Spaces (public)
-- `GET /spaces?city=&q=&roomType=&locale=en|ar&limit=20&cursor=` returns `{ items, nextCursor }`. Each item: slug, name, description (in the locale), address, lat, lng, bookingMode, city, fromPriceCents, currency, roomTypes, rating {average,count}, cover.
+- `GET /spaces?city=&q=&roomType=&locale=en|ar&limit=20&cursor=` returns `{ items, nextCursor }`. Each item: slug, name, description (in the locale), address, lat, lng, bookingMode, city, fromPriceCents, currency, roomTypes, rating {average,count}, cover (the first photo), photos (up to 4, gallery first: url, altEn, altAr, roomId), busyToday (one entry per opening hour of today in the space timezone: `[{ hour, busy }]`, busy from 0 to 1; empty when closed).
+- `GET /spaces/:slug/photos?limit=60&cursor=&roomId=` every photo, gallery first then by room: `{ items: [{ id, url, altEn, altAr, roomId, roomNameEn, roomNameAr, roomType }], nextCursor }`. roomId is null for the main gallery.
 - `GET /spaces/:slug` returns the whole space: translations (en, ar), amenities, houseRules, openingHours, gallery, floors[] with fixtures and rooms[] (type, nameEn/nameAr, x, y, width, depth in metres, capacity, bookingUnit seat|whole, bookingMode override, amenities, rates, images, resources[] with x, y, rotation, zone and their own rates), offers, rating. An unapproved space is only visible to its owner and admins.
 - `GET /spaces/:slug/rooms/:roomId/availability?date=YYYY-MM-DD&seats=1&durationMinutes=` returns the start times of that local day: `{ date, timezone, durationMinutes, seats, totalPlaces, slots: [{ startsAt, endsAt, free, bookable, reason }] }`. `reason` is null, `full`, or a booking rule code. A slot with `bookable: true` will not be refused for the rules.
 
@@ -32,7 +33,7 @@ Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. S
 `GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking.
 
 ## Events (public, and owner side)
-- `GET /events?spaceSlug=&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
+- `GET /events?spaceSlug=&city=&kind=social|learn|talk|quiet&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, kind, coverUrl, hostName, schedule [{time:"HH:MM",textEn,textAr}], city {slug,nameEn,nameAr}, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
 - `GET /events/:id` the same, plus `myRsvp` (`going` | `cancelled` | `null`) when signed in.
 - `POST /events/:id/rsvp` takes a place (repeating it is fine; 409 when full, started or cancelled). `DELETE /events/:id/rsvp` gives it back.
 - Owner or admin: `POST /spaces/:slug/events`, `PATCH /events/:id`, `POST /events/:id/cancel`, `GET /events/:id/attendees`.
