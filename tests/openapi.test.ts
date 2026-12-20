@@ -7,6 +7,7 @@ import { buildOpenApi, operations } from "@/lib/openapi";
 function routeFiles() {
   const found: string[] = [];
   for (const file of globSync("src/app/api/v1/**/route.ts")) {
+    if (file.includes("[...path]")) continue; // the JSON 404 for unknown paths is not an endpoint
     const path = file.replace(/\\/g, "/").replace("src/app/api/v1", "").replace("/route.ts", "").replace(/\[(\w+)\]/g, "{$1}") || "/";
     for (const m of readFileSync(file, "utf8").matchAll(/^export const (GET|POST|PUT|PATCH|DELETE)\b/gm)) found.push(`${m[1]!.toLowerCase()} ${path}`);
   }
