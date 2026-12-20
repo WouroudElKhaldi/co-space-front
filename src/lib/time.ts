@@ -47,3 +47,9 @@ export function zonedInstant(date: string, minutes: number, timeZone: string): D
   const seenAsUtc = Date.UTC(Number(seen.date.slice(0, 4)), Number(seen.date.slice(5, 7)) - 1, Number(seen.date.slice(8, 10)), 0, seen.minutes);
   return new Date(guess - (seenAsUtc - guess));
 }
+
+/** The date n days after a YYYY-MM-DD date (n can be negative). */
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}

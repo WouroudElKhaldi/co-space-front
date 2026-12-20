@@ -54,7 +54,8 @@ export const busyRanges = (ex: Executor, roomId: string, from: Date, to: Date, n
         eq(s.occupancy.active, true),
         lt(s.occupancy.startsAt, to),
         gt(s.occupancy.endsAt, from),
-        sql`not (${s.bookings.status} = 'held' and ${s.bookings.holdExpiresAt} <= ${now})`,
+        // A closure has no booking, so the test is NULL for it: treat NULL as "not an expired hold".
+        sql`not coalesce(${s.bookings.status} = 'held' and ${s.bookings.holdExpiresAt} <= ${now}, false)`,
       ),
     );
 
@@ -62,7 +63,7 @@ export const busyRanges = (ex: Executor, roomId: string, from: Date, to: Date, n
 export const lockRoom = (ex: Tx, roomId: string) => ex.select({ id: s.rooms.id }).from(s.rooms).where(eq(s.rooms.id, roomId)).for("update");
 
 /** Turns holds that ran out into expired bookings and frees their places. Returns the bookings it expired. */
-export async function expireHolds(ex: Executor, now: Date, roomId?: string) {
+export async function expireHolds(ex: Executor, now: Date, scope: { roomId?: string; spaceId?: string } = {}) {
   const expired = await ex
     .update(s.bookings)
     .set({ status: "expired", updatedAt: now })
@@ -70,7 +71,8 @@ export async function expireHolds(ex: Executor, now: Date, roomId?: string) {
       and(
         eq(s.bookings.status, "held"),
         lt(s.bookings.holdExpiresAt, now),
-        roomId ? eq(s.bookings.roomId, roomId) : undefined,
+        scope.roomId ? eq(s.bookings.roomId, scope.roomId) : undefined,
+        scope.spaceId ? eq(s.bookings.spaceId, scope.spaceId) : undefined,
       ),
     )
     .returning({ id: s.bookings.id });
