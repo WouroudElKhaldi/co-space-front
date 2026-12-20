@@ -1,1 +1,39 @@
-{ "home": { "title": "CoSpace" } }
+{
+  "meta": {
+    "title": "CoSpace: coworking in Lebanon",
+    "description": "Find a desk, a quiet corner or a whole room in Lebanon's coworking spaces. See the floor plan, pick your seat, pay when you arrive."
+  },
+  "nav": {
+    "main": "Main",
+    "skip": "Skip to content",
+    "spaces": "Spaces",
+    "events": "Events",
+    "owners": "For owners",
+    "about": "About",
+    "contact": "Contact",
+    "signIn": "Sign in",
+    "menu": "Menu",
+    "close": "Close",
+    "theme": "Switch between light and dark",
+    "otherLanguage": "عربي",
+    "otherLanguageLong": "بالعربي"
+  },
+  "cities": {
+    "all": "All of Lebanon",
+    "beirut": "Beirut",
+    "tripoli": "Tripoli",
+    "byblos": "Byblos",
+    "batroun": "Batroun"
+  },
+  "footer": {
+    "tagline": "Made in Tripoli, Lebanon, at a desk that wobbles a little.",
+    "find": "Find a desk",
+    "help": "Help",
+    "questions": "Questions",
+    "privacy": "Privacy",
+    "legal": "© {year} CoSpace. Coworking spaces in Lebanon."
+  },
+  "home": {
+    "title": "CoSpace"
+  }
+}
