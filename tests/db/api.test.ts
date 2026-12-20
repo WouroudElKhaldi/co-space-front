@@ -3,6 +3,8 @@ import { GET as cron } from "@/app/api/cron/expire-holds/route";
 import { POST as createBookingRoute, GET as listBookingsRoute } from "@/app/api/v1/bookings/route";
 import { GET as spacesRoute } from "@/app/api/v1/spaces/route";
 import { GET as spaceRoute } from "@/app/api/v1/spaces/[slug]/route";
+import { POST as rsvpRoute } from "@/app/api/v1/events/[id]/rsvp/route";
+import { GET as eventsRoute } from "@/app/api/v1/events/route";
 import { POST as decisionRoute } from "@/app/api/v1/bookings/[id]/decision/route";
 
 // The HTTP layer: status codes and the standard error shape, with no session.
@@ -39,6 +41,12 @@ describe("HTTP", () => {
     expect((await createBookingRoute(new Request(url("/api/v1/bookings"), body({})), {})).status).toBe(401);
     const id = "00000000-0000-4000-8000-000000000000";
     expect((await decisionRoute(new Request(url(`/api/v1/bookings/${id}/decision`), body({ action: "confirm" })), params({ id }))).status).toBe(401);
+  });
+
+  it("lists events for anyone and asks for sign-in to take a place", async () => {
+    expect((await eventsRoute(new Request(url("/api/v1/events")), {})).status).toBe(200);
+    const id = "00000000-0000-4000-8000-000000000000";
+    expect((await rsvpRoute(new Request(url(`/api/v1/events/${id}/rsvp`), body({})), params({ id }))).status).toBe(401);
   });
 
   it("refuses a booking request that comes from another site", async () => {
