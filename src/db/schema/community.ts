@@ -1,4 +1,4 @@
-import { check, index, integer, smallint, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, smallint, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
 import { bookings } from "./bookings";
@@ -142,3 +142,17 @@ export const enquiries = pgTable(
   },
   (t) => [index("enquiries_space_idx").on(t.spaceId, t.status), index("enquiries_created_idx").on(t.createdAt)],
 );
+
+// What an owner told us when they started, and how far they got in the guided tour. One row per person.
+export const ownerProfiles = pgTable("owner_profiles", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  onboardingDone: boolean("onboarding_done").notNull().default(false),
+  // Checked by src/features/onboarding/service.ts: free answers, but only the known keys and sizes.
+  answers: jsonb("answers").$type<Record<string, unknown>>().notNull().default({}),
+  tourStatus: text("tour_status").notNull().default("new"),
+  tourStep: integer("tour_step"),
+  tourSections: jsonb("tour_sections").$type<string[]>().notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

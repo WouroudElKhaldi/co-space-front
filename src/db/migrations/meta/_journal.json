@@ -71,6 +71,13 @@
       "when": 1797765227547,
       "tag": "0009_list_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797772715371,
+      "tag": "0010_owner_onboarding",
+      "breakpoints": true
     }
   ]
 }
