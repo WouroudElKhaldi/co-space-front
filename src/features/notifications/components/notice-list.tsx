@@ -1,8 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { usePaged } from "@/components/ui/use-paged";
+import { Link } from "@/i18n/navigation";
 
 type Notice = { id: string; type: string; title: string; body: string | null; data: { spaceSlug?: string; bookingId?: string; eventId?: string } | null; read: boolean; createdAt: string };
 const KNOWN = ["booking.requested", "booking.cancelled", "booking.confirmed", "booking.declined", "event.cancelled", "review.added", "space.approved", "space.rejected", "space.archived"];
@@ -11,36 +11,14 @@ const KNOWN = ["booking.requested", "booking.cancelled", "booking.confirmed", "b
 export function NoticeList() {
   const t = useTranslations("account.notices");
   const locale = useLocale();
-  const router = useRouter();
-  const [items, setItems] = useState<Notice[] | null>(null);
-  const [more, setMore] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  type Page = { items: Notice[]; nextCursor: string | null };
-  const fetchPage = useCallback(async (cursor?: string): Promise<Page | "auth" | null> => {
-    const res = await fetch(`/api/v1/me/notifications?limit=30${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`).catch(() => null);
-    if (res?.status === 401) return "auth";
-    return res?.ok ? ((await res.json()) as Page) : null;
-  }, []);
-  const show = useCallback(
-    (page: Page | "auth" | null, add: boolean) => {
-      if (page === "auth") return router.replace("/sign-in?next=/notifications");
-      if (!page) return setFailed(true);
-      setItems((old) => (add ? [...(old ?? []), ...page.items] : page.items));
-      setMore(page.nextCursor);
-      if (!add && page.items.some((n) => !n.read)) {
+  const { items, more, failed, loadMore } = usePaged<Notice>("/api/v1/me/notifications", {
+    next: "/notifications",
+    onPage: (page, first) => {
+      if (first && page.items.some((n) => !n.read)) {
         void fetch("/api/v1/me/notifications/read", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).then(() => dispatchEvent(new Event("notices-read")));
       }
     },
-    [router],
-  );
-  useEffect(() => {
-    let live = true;
-    void fetchPage().then((page) => live && show(page, false));
-    return () => {
-      live = false;
-    };
-  }, [fetchPage, show]);
+  });
 
   const when = (iso: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
   const target = (n: Notice) => (n.data?.bookingId ? "/bookings" : n.data?.eventId ? "/events" : n.data?.spaceSlug ? `/spaces/${n.data.spaceSlug}` : null);
@@ -67,7 +45,7 @@ export function NoticeList() {
           );
         })}
       </ul>
-      {more && <button className="btn soft more" onClick={() => void fetchPage(more).then((page) => show(page, true))}>{t("more")}</button>}
+      {more && <button className="btn soft more" onClick={() => void loadMore()}>{t("more")}</button>}
     </>
   );
 }

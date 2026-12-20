@@ -1,13 +1,13 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useEffect, useState } from "react";
+import { usePaged } from "@/components/ui/use-paged";
+import { Link } from "@/i18n/navigation";
 
 type Status = "pending" | "approved" | "rejected" | "archived";
 type AdminSpace = { slug: string; name: string; status: Status; reviewNote: string | null; createdAt: string; address: string; city: { nameEn: string }; ownerName: string; ownerEmail: string; rooms: number };
 type Enquiry = { id: string; topic: string; name: string; email: string; message: string; extra: string | null; status: "new" | "answered" | "closed"; createdAt: string };
-type Page<T> = { items: T[]; nextCursor: string | null; waiting?: number };
 
 /** The team's desk: spaces waiting for a yes, and the messages people sent. Only an admin gets answers from the server. */
 export function AdminDesk() {
@@ -48,43 +48,10 @@ export function AdminDesk() {
   );
 }
 
-/** Loads a page and keeps what has been loaded. Sends a person who is not an admin back home. */
-function usePaged<T>(url: string, onWaiting?: (n: number) => void, tick = 0) {
-  const router = useRouter();
-  const [items, setItems] = useState<T[] | null>(null);
-  const [more, setMore] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const fetchPage = useCallback((cursor?: string) => fetch(`${url}${url.includes("?") ? "&" : "?"}limit=30${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`), [url]);
-  const apply = useCallback(
-    async (res: Response | null, add: boolean) => {
-      if (res && (res.status === 401 || res.status === 404)) return router.replace(res.status === 401 ? "/sign-in?next=/admin" : "/");
-      if (!res?.ok) return setFailed(true);
-      const page = (await res.json()) as Page<T>;
-      setItems((old) => (add ? [...(old ?? []), ...page.items] : page.items));
-      setMore(page.nextCursor);
-      setFailed(false);
-      if (typeof page.waiting === "number") onWaiting?.(page.waiting);
-    },
-    [router, onWaiting],
-  );
-  const reload = useCallback(() => fetchPage().then((r) => apply(r, false)).catch(() => setFailed(true)), [fetchPage, apply]);
-  useEffect(() => {
-    let live = true;
-    fetchPage()
-      .then((r) => (live ? apply(r, false) : undefined))
-      .catch(() => live && setFailed(true));
-    return () => {
-      live = false;
-    };
-  }, [fetchPage, apply, tick]);
-  const loadMore = () => (more ? fetchPage(more).then((r) => apply(r, true)).catch(() => setFailed(true)) : undefined);
-  return { items, setItems, more, failed, loadMore, reload };
-}
-
 function Spaces({ onWaiting, tick }: { onWaiting: (n: number) => void; tick: number }) {
   const t = useTranslations("admin.spaces");
   const [status, setStatus] = useState<Status>("pending");
-  const { items, more, failed, loadMore, reload } = usePaged<AdminSpace>(`/api/v1/admin/spaces?status=${status}`, onWaiting, tick);
+  const { items, more, failed, loadMore, reload } = usePaged<AdminSpace>(`/api/v1/admin/spaces?status=${status}`, { next: "/admin", homeOn404: true, tick, onPage: (page) => typeof page.waiting === "number" && onWaiting(page.waiting) });
   const [reject, setReject] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -144,7 +111,7 @@ function Enquiries({ tick }: { tick: number }) {
   const t = useTranslations("admin.enquiries");
   const locale = useLocale();
   const [status, setStatus] = useState<"new" | "answered" | "closed">("new");
-  const { items, setItems, more, failed, loadMore } = usePaged<Enquiry>(`/api/v1/admin/enquiries?status=${status}`, undefined, tick);
+  const { items, setItems, more, failed, loadMore } = usePaged<Enquiry>(`/api/v1/admin/enquiries?status=${status}`, { next: "/admin", homeOn404: true, tick });
   const [error, setError] = useState("");
 
   const mark = async (id: string, next: Enquiry["status"]) => {

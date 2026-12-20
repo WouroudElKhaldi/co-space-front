@@ -1,8 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useState } from "react";
+import { usePaged } from "@/components/ui/use-paged";
+import { Link } from "@/i18n/navigation";
 
 type Booking = {
   id: string;
@@ -28,40 +29,13 @@ const money = (cents: number, currency: string) => new Intl.NumberFormat("en-US"
 export function MyBookings() {
   const t = useTranslations("account.bookings");
   const locale = useLocale();
-  const router = useRouter();
-  const [items, setItems] = useState<Booking[] | null>(null);
-  const [more, setMore] = useState<string | null>(null);
   const [tab, setTab] = useState<"next" | "past">("next");
   const [busy, setBusy] = useState<string | null>(null);
   const [review, setReview] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [now] = useState(() => Date.now());
 
-  type Page = { items: Booking[]; nextCursor: string | null };
-  const fetchPage = useCallback(
-    async (cursor?: string): Promise<Page | "auth" | null> => {
-      const res = await fetch(`/api/v1/bookings?limit=30${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`).catch(() => null);
-      if (res?.status === 401) return "auth";
-      return res?.ok ? ((await res.json()) as Page) : null;
-    },
-    [],
-  );
-  const show = useCallback(
-    (page: Page | "auth" | null, add: boolean) => {
-      if (page === "auth") return router.replace("/sign-in?next=/bookings");
-      if (!page) return setError(t("loadFailed"));
-      setItems((old) => (add ? [...(old ?? []), ...page.items] : page.items));
-      setMore(page.nextCursor);
-    },
-    [router, t],
-  );
-  useEffect(() => {
-    let live = true;
-    void fetchPage().then((page) => live && show(page, false));
-    return () => {
-      live = false;
-    };
-  }, [fetchPage, show]);
+  const { items, setItems, more, failed, loadMore } = usePaged<Booking>("/api/v1/bookings", { next: "/bookings" });
 
   const cancel = async (id: string) => {
     setBusy(id);
@@ -92,8 +66,8 @@ export function MyBookings() {
           </button>
         ))}
       </div>
-      {error && <p className="note bad" role="alert">{error}</p>}
-      {items === null && !error && <p className="note">{t("loading")}</p>}
+      {(error || failed) && <p className="note bad" role="alert">{error || t("loadFailed")}</p>}
+      {items === null && !error && !failed && <p className="note">{t("loading")}</p>}
       {items && shown.length === 0 && (
         <div className="empty">
           <p>{t(tab === "next" ? "emptyNext" : "emptyPast")}</p>
@@ -150,7 +124,7 @@ export function MyBookings() {
         })}
       </ul>
       {more && (
-        <button className="btn soft more" onClick={() => void fetchPage(more).then((page) => show(page, true))}>
+        <button className="btn soft more" onClick={() => void loadMore()}>
           {t("more")}
         </button>
       )}
