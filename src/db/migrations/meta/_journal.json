@@ -78,6 +78,13 @@
       "when": 1797772715371,
       "tag": "0010_owner_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797773085272,
+      "tag": "0011_site_settings",
+      "breakpoints": true
     }
   ]
 }
