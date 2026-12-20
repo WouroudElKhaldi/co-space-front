@@ -1,1 +1,8 @@
-@import "tailwindcss";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "../styles/tokens.css" layer(base);
+@import "../styles/base.css" layer(base);
+@import "../styles/chrome.css" layer(components);
+@import "../styles/plan.css" layer(components);
+@import "../styles/people-events.css" layer(components);
