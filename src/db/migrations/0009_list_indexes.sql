@@ -1,0 +1,2 @@
+CREATE INDEX "enquiries_created_idx" ON "enquiries" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "events_start_idx" ON "events" USING btree ("starts_at") WHERE "events"."cancelled_at" is null;

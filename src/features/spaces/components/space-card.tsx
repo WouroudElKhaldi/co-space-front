@@ -1,0 +1,102 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { KIND_INFO, ROOM_KINDS, kindFromDb } from "@/components/floor-plan/room-kinds";
+import { Icon } from "@/components/ui/icon";
+import { Photo } from "@/components/ui/photo";
+import { Link } from "@/i18n/navigation";
+import { altOf, money, type SpaceItem } from "./types";
+
+const level = (b: number) => (b > 0.66 ? 2 : b > 0.33 ? 1 : 0);
+
+type Props = { space: SpaceItem; saved: boolean; onSave: (slug: string) => void; onHover: (slug: string | null) => void; hot: boolean };
+
+export function SpaceCard({ space, saved, onSave, onHover, hot }: Props) {
+  const t = useTranslations("spaces");
+  const tp = useTranslations("plan");
+  const locale = useLocale();
+  const [at, setAt] = useState(0);
+  const photos = space.photos.length ? space.photos : space.cover ? [space.cover] : [];
+  const step = (d: number) => setAt((at + d + photos.length) % photos.length);
+  const kinds = [...new Set(space.roomTypes.map(kindFromDb))].sort((a, b) => ROOM_KINDS.indexOf(a) - ROOM_KINDS.indexOf(b));
+  const hours = space.busyToday;
+
+  return (
+    <article className={`sp ${hot ? "hot" : ""}`} onMouseEnter={() => onHover(space.slug)} onMouseLeave={() => onHover(null)}>
+      <div className="car">
+        {photos.map((p, j) => (
+          <Photo key={`${p.url}-${j}`} src={p.url} alt={j === at ? altOf(p, locale) : ""} className={j === at ? "on" : ""} priority={j === 0} sizes="(max-width: 1180px) 100vw, 28rem" />
+        ))}
+        {photos.length > 1 && (
+          <>
+            <button className="nx pv" aria-label={t("prevPhoto")} onClick={() => step(-1)}>
+              <Icon name="left" flip />
+            </button>
+            <button className="nx" aria-label={t("nextPhoto")} onClick={() => step(1)}>
+              <Icon name="right" flip />
+            </button>
+            <span className="ct num">
+              {at + 1} / {photos.length}
+            </span>
+          </>
+        )}
+        <button className="sv" aria-pressed={saved} aria-label={t("save", { name: space.name })} onClick={() => onSave(space.slug)}>
+          <Icon name="heart" />
+        </button>
+      </div>
+      <div className="in">
+        <h2 className="md">
+          <Link href={`/spaces/${space.slug}`}>{space.name}</Link>
+        </h2>
+        <p className="w">
+          {space.address}. {space.description}
+        </p>
+        <div>
+          {hours.length ? (
+            <>
+              <div className="day" role="img" aria-label={t("busyToday")}>
+                {hours.map((h) => (
+                  <i key={h.hour} className={`b${level(h.busy)}`} />
+                ))}
+              </div>
+              <div className="dl">
+                <span className="num">{String(hours[0]!.hour).padStart(2, "0")}:00</span>
+                <span>{t("busyToday")}</span>
+                <span className="num">{String(hours.at(-1)!.hour + 1).padStart(2, "0")}:00</span>
+              </div>
+            </>
+          ) : (
+            <p className="dl">{t("closedToday")}</p>
+          )}
+        </div>
+        <ul className="rt">
+          {kinds.slice(0, 4).map((k) => (
+            <li key={k} className={KIND_INFO[k].dark ? "dk" : ""} style={{ background: `var(${KIND_INFO[k].fill})` }}>
+              {tp(`kinds.${k}`)}
+            </li>
+          ))}
+          {kinds.length > 4 && <li style={{ background: "var(--soft)" }}>+{kinds.length - 4}</li>}
+        </ul>
+        <div className="bt">
+          <span>
+            {space.fromPriceCents != null && (
+              <>
+                {t("from")} <strong className="num">{money(space.fromPriceCents, space.currency, locale)}</strong> {t("anHour")}
+              </>
+            )}
+            {space.rating.count > 0 && (
+              <>
+                <br />
+                <span className="num">{space.rating.average.toFixed(1)}</span> ({space.rating.count})
+              </>
+            )}
+          </span>
+          <Link className="btn" href={`/spaces/${space.slug}`}>
+            {t("lookInside")}
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

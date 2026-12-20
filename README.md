@@ -1,18 +1,44 @@
-# CoSpace: the website
+# CoSpace
 
-A website to find, rate and book coworking spaces, with a dashboard to manage them. It was my final project at the Codi bootcamp (2024), presented at the Codi Talent Expo. The API is in [CoSpace_Backend](https://github.com/WouroudElKhaldi/CoSpace_Backend).
+Find, rate and book coworking spaces: desks, private offices and meeting rooms. English and Arabic.
 
-**Built with:** Next.js 14, React, MUI, Tailwind CSS, Zustand, Framer Motion, Firebase sign-in, Google Maps.
+The first version (2024, Codi bootcamp final project) is kept under the `v1` tag. This is the rebuild.
 
-## What's inside
-- Spaces by city, each with its photos, amenities, rules, events and ratings
-- Sign up, sign in and account verification
-- A dashboard for managing the content
+**Built with:** Next.js 16, React 19, TypeScript, Tailwind 4, next-intl, Vitest.
 
 ## Run it
-It needs the CoSpace API running.
-
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+cp .env.example .env.local   # then set DATABASE_URL
+npm run db:start            # Postgres without Docker (port 5433), leave it running
+# or: docker compose up -d  (port 5432)
+npm run db:migrate
+npm run db:seed             # sample data
+npm run dev                 # http://localhost:3000
 ```
+
+## Checks
+```bash
+npm run typecheck
+npm run lint
+npm test
+```
+
+The tests run in their own database, `<name>_test` on the same server. It is created and migrated automatically, so the sample data is never touched.
+
+## Settings
+Copy `.env.example`; the comments say what each value is for. Nothing is needed to develop except `DATABASE_URL`: without a Resend key, emails (sign-up links, booking notices) are printed in the terminal. Production needs `BETTER_AUTH_SECRET` and `RESEND_API_KEY`, and the app refuses to start without them.
+
+## Useful commands
+| Command | What it does |
+| --- | --- |
+| `npm run db:generate -- --name x` | Writes a migration after a change in `src/db/schema` |
+| `npm run db:reset` | Empties the local database (then run `db:migrate` and `db:seed`) |
+| `npm run admin:make -- email` | Makes an existing user an admin |
+| `npm run openapi` | Rebuilds `docs/openapi.json` after a route or schema change (a test fails when it is stale) |
+
+## How it is laid out
+- `src/app/api/v1` the routes: thin, they check who is asking and call a service.
+- `src/features/<name>` `service.ts` (the rules), `repository.ts` (database queries), `policy.ts` (who may do what), `schema.ts` (what a request may contain).
+- `src/db` the tables and migrations. Double bookings are refused by the database itself (an exclusion constraint on `occupancy`), not only by the code.
+- `docs/api.md` every endpoint in words, `docs/openapi.json` the same as a machine-readable file.

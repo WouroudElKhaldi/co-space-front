@@ -1,0 +1,122 @@
+{
+  "en": {
+    "title": "Privacy",
+    "updated": "Last updated: 20 December 2026",
+    "intro": "CoSpace helps people find and book places to work. This page says what we keep about you and why. We keep as little as we can.",
+    "sections": [
+      {
+        "h": "What we keep",
+        "items": [
+          "Your account: your name, your email address, and your password (we never see it; we only store a scrambled form of it). If you sign in with Google, we receive your name and email from Google.",
+          "Your bookings: the place, the room, the seats, the time, the price, and the check-in code.",
+          "Your events: which events you took a place at.",
+          "Your saved spaces and your reviews.",
+          "Messages you send us through the contact form: your name, your email and your message.",
+          "If you own a space: the details of your space, and a record of changes made to it and to its bookings.",
+          "Technical records: a short-lived count of requests from your network address, used only to stop abuse, and a sign-in cookie."
+        ]
+      },
+      {
+        "h": "What we use it for",
+        "items": [
+          "To run your account, take your bookings and send you the emails about them (confirmation, a request waiting for the owner, a decision, a reset link).",
+          "To pass your booking to the owner of the space you booked: they see your name, your email, the time, the seats and your note.",
+          "To answer your messages.",
+          "To keep the service safe."
+        ]
+      },
+      {
+        "h": "What we do not do",
+        "items": [
+          "We do not sell your data.",
+          "We do not show you ads and we do not track you across other sites.",
+          "We only use the cookie that keeps you signed in. We do not use advertising or analytics cookies."
+        ]
+      },
+      {
+        "h": "Who else sees it",
+        "items": [
+          "The owner of a space sees the bookings and messages made for their space.",
+          "The services that run CoSpace for us: the host of the site and its database, and the service that sends our emails. They handle your data only to do that job."
+        ]
+      },
+      {
+        "h": "How long we keep it",
+        "items": [
+          "We keep your account and bookings while your account exists. Request counts used against abuse are removed within a day or two. Records of changes are kept so that disputes about a booking can be settled."
+        ]
+      },
+      {
+        "h": "Your choices",
+        "items": [
+          "You can ask to see what we hold about you, to correct it, or to delete your account. Deleting your account removes your name, email, saved spaces and sign-in. Bookings that already took place may be kept without your name where the owner needs them for their records.",
+          "Write to us at hello@cospace.example."
+        ]
+      },
+      {
+        "h": "Changes",
+        "text": "If this page changes in a way that matters, we will say so on the site."
+      }
+    ]
+  },
+  "ar": {
+    "title": "الخصوصية",
+    "updated": "آخر تحديث: 20 كانون الأول 2026",
+    "intro": "يساعد كوسبيس الناس على إيجاد أماكن للعمل وحجزها. توضح هذه الصفحة ما نحتفظ به عنك ولماذا. نحتفظ بأقل ما يمكن.",
+    "sections": [
+      {
+        "h": "ما نحتفظ به",
+        "items": [
+          "حسابك: اسمك وبريدك الإلكتروني وكلمة مرورك (لا نراها أبداً، نحفظ صيغة مشفّرة منها فقط). وإذا سجّلت الدخول بحساب غوغل نستلم اسمك وبريدك منه.",
+          "حجوزاتك: المكان والغرفة والمقاعد والوقت والسعر ورمز الوصول.",
+          "فعالياتك: الفعاليات التي حجزت مكاناً فيها.",
+          "المساحات التي حفظتها وتقييماتك.",
+          "الرسائل التي ترسلها عبر نموذج التواصل: اسمك وبريدك ورسالتك.",
+          "إن كنت تملك مساحة: بيانات مساحتك وسجلّ بالتغييرات التي جرت عليها وعلى حجوزاتها.",
+          "سجلات تقنية: عدّاد قصير الأمد لعدد الطلبات من عنوان شبكتك، يُستخدم فقط لمنع إساءة الاستخدام، وملف تعريف ارتباط لتسجيل الدخول."
+        ]
+      },
+      {
+        "h": "فيمَ نستخدمها",
+        "items": [
+          "لتشغيل حسابك واستلام حجوزاتك وإرسال الرسائل المتعلقة بها (التأكيد، وطلب ينتظر المالك، والقرار، ورابط إعادة التعيين).",
+          "لإيصال حجزك إلى مالك المساحة التي حجزتها: يرى اسمك وبريدك والوقت والمقاعد وملاحظتك.",
+          "للرد على رسائلك.",
+          "للحفاظ على أمان الخدمة."
+        ]
+      },
+      {
+        "h": "ما لا نفعله",
+        "items": [
+          "لا نبيع بياناتك.",
+          "لا نعرض عليك إعلانات ولا نتتبعك عبر مواقع أخرى.",
+          "لا نستخدم إلا ملف تعريف الارتباط الذي يبقيك مسجّلاً للدخول، ولا نستخدم ملفات إعلانية أو تحليلية."
+        ]
+      },
+      {
+        "h": "من يطّلع عليها أيضاً",
+        "items": [
+          "مالك المساحة يرى الحجوزات والرسائل الخاصة بمساحته.",
+          "الخدمات التي تشغّل كوسبيس لأجلنا: مستضيف الموقع وقاعدة بياناته، والخدمة التي ترسل رسائلنا. تتعامل مع بياناتك لأداء هذه المهمة فقط."
+        ]
+      },
+      {
+        "h": "مدة الاحتفاظ",
+        "items": [
+          "نحتفظ بحسابك وحجوزاتك ما دام حسابك قائماً. تُحذف عدّادات الطلبات المستخدمة ضد إساءة الاستخدام خلال يوم أو يومين. نحتفظ بسجلّ التغييرات لنتمكّن من حل أي خلاف حول حجز."
+        ]
+      },
+      {
+        "h": "خياراتك",
+        "items": [
+          "يمكنك أن تطلب الاطلاع على ما نحتفظ به عنك، أو تصحيحه، أو حذف حسابك. حذف الحساب يزيل اسمك وبريدك والمساحات المحفوظة وتسجيل دخولك. قد تبقى الحجوزات التي جرت فعلاً من دون اسمك حيث يحتاجها المالك لسجلاته.",
+          "راسلنا على hello@cospace.example."
+        ]
+      },
+      {
+        "h": "التغييرات",
+        "text": "إذا تغيّرت هذه الصفحة بشكل مهم فسنُعلن ذلك على الموقع."
+      }
+    ]
+  }
+}
