@@ -21,7 +21,9 @@
     "bookings": "My bookings",
     "bell": "Notifications",
     "bellUnread": "Notifications, {n} new",
-    "studio": "Studio"
+    "studio": "Studio",
+    "admin": "Admin",
+    "account": "Account"
   },
   "cities": {
     "all": "All of Lebanon",
@@ -574,6 +576,27 @@
         "space_rejected": "Your space needs changes",
         "space_archived": "Your space was archived"
       }
+    },
+    "me": {
+      "title": "Your account",
+      "loading": "Loading…",
+      "details": "Your details",
+      "name": "Name",
+      "email": "Email",
+      "language": "Language for emails",
+      "languageHint": "We write your emails in this language.",
+      "save": "Save",
+      "saved": "Saved.",
+      "failed": "That did not work. Try again.",
+      "deleteTitle": "Delete your account",
+      "deleteText": "We remove your sign-in, saved spaces and notifications, and cancel your coming bookings. Past bookings and reviews stay, under the name \"Deleted user\". This cannot be undone.",
+      "deleteStart": "Delete my account",
+      "password": "Your password",
+      "deleteConfirm": "Delete for good",
+      "keep": "Keep my account",
+      "wrongPassword": "That password is not right.",
+      "hasSpaces": "You still have a space listed. Ask us to archive it first, from the contact page.",
+      "noPassword": "This account signs in with Google, so there is no password to type. Contact us to delete it."
     }
   },
   "studio": {
