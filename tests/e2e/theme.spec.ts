@@ -12,7 +12,10 @@ test("an admin picks a theme and a signed-out visitor sees it", async ({ page, b
     const visitor = await browser.newContext();
     const tab = await visitor.newPage();
     await tab.goto("/en");
-    await expect(tab.locator("html")).toHaveAttribute("data-palette", "ocean");
+    // The page keeps the setting for a few seconds (in dev the page and the API are separate bundles), so reload until it shows.
+    await expect
+      .poll(async () => (await tab.reload(), await tab.locator("html").getAttribute("data-palette")), { timeout: 20_000, intervals: [500, 1000, 2000] })
+      .toBe("ocean");
     await visitor.close();
   } finally {
     // Put the site back to its normal colours.
