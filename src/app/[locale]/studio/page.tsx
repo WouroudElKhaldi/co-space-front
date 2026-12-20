@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { guard } from "@/components/site/guard";
 import { MySpaces } from "@/features/studio/components/my-spaces";
 import "@/styles/pages/account.css";
 
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function StudioPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  await guard(locale, "/studio");
   const t = await getTranslations("studio.list");
   return (
     <main id="main" className="p-account">

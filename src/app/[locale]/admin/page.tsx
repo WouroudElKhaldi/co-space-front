@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { guard } from "@/components/site/guard";
 import { AdminDesk } from "@/features/admin/components/admin-desk";
 import "@/styles/pages/account.css";
 
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  await guard(locale, "/admin", ["admin"]);
   const t = await getTranslations("admin");
   return (
     <main id="main" className="p-account wide">

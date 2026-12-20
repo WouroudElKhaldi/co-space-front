@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { guard } from "@/components/site/guard";
 import { NewSpaceForm } from "@/features/studio/components/new-space-form";
 import "@/styles/pages/account.css";
 
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function NewSpacePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  await guard(locale, "/studio/new");
   const t = await getTranslations("studio.new");
   return (
     <main id="main" className="p-account">
