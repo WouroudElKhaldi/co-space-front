@@ -16,7 +16,14 @@
     "close": "Close",
     "theme": "Switch between light and dark",
     "otherLanguage": "عربي",
-    "otherLanguageLong": "بالعربي"
+    "otherLanguageLong": "بالعربي",
+    "signOut": "Sign out",
+    "bookings": "My bookings",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {n} new",
+    "studio": "Studio",
+    "admin": "Admin",
+    "account": "Account"
   },
   "cities": {
     "all": "All of Lebanon",
@@ -34,7 +41,61 @@
     "legal": "© {year} CoSpace. Coworking spaces in Lebanon."
   },
   "home": {
-    "title": "CoSpace"
+    "title": "CoSpace",
+    "hero": {
+      "title": "Pick a desk. Any desk.",
+      "lead": "Desks, lounges, meeting rooms and whole halls across Lebanon. See the floor plan, choose your spot, pay when you arrive."
+    },
+    "find": {
+      "where": "Where",
+      "what": "What",
+      "any": "Anything",
+      "search": "Search"
+    },
+    "window": {
+      "title": "By the window, or near the coffee.",
+      "lead": "Go on, tap someone. They have opinions."
+    },
+    "lamps": {
+      "title": "Stay till the lamps come on.",
+      "lead": "An hour, a day or a month. No membership.",
+      "cta": "See the spaces"
+    },
+    "deskFree": "Desk {id} is free",
+    "coffee": "Coffee is on",
+    "cat": "Zaatar was asleep. Was.",
+    "says": [
+      "Thesis. Chapter four. Send coffee.",
+      "I only came for an hour. That was yesterday.",
+      "Shh, I finally understood it.",
+      "My kitchen table is jealous.",
+      "Two more emails, then lunch.",
+      "The cat approved my design.",
+      "First client call today!"
+    ],
+    "today": {
+      "title": "Where are you working today?",
+      "all": "All spaces"
+    },
+    "fromPrice": "From {price} an hour",
+    "kinds": {
+      "title": "What kind of room do you need?",
+      "lead": "One seat, one pod, or the whole hall."
+    },
+    "inside": {
+      "title": "Know the place before you walk in.",
+      "lead": "Every owner draws their real floor plan: each floor, each room, each seat. No more hunting for the Zoom pod one minute before the call.",
+      "cta": "Look inside Shubbak"
+    },
+    "planLabel": "Floor plan of Shubbak",
+    "tips": {
+      "title": "Good to know before you go.",
+      "lead": "The house rules of Shubbak, in the owner's words."
+    },
+    "events": {
+      "title": "Stick around after work.",
+      "all": "All events"
+    }
   },
   "plan": {
     "kinds": {
@@ -314,6 +375,345 @@
       "code": "Check-in code",
       "hostAnswers": "The host answers within a day. Nothing to pay until then.",
       "another": "Book another"
+    },
+    "reviews": {
+      "title": "What is it like to work here?",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "internet": "Internet",
+      "quiet": "Quiet",
+      "daylight": "Daylight",
+      "coffee": "Coffee"
+    }
+  },
+  "auth": {
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "hint": "At least 10 characters.",
+    "sending": "One moment…",
+    "google": "Continue with Google",
+    "or": "or",
+    "signIn": {
+      "title": "Sign in",
+      "lead": "Welcome back. Your bookings are waiting.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "new": "New here?"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "lead": "Book a desk in a minute. No card needed.",
+      "submit": "Create account",
+      "have": "Already have an account?",
+      "doneTitle": "Check your email.",
+      "done": "We sent a link to {email}. Click it to confirm your address and you are in."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lead": "Tell us your email and we will send you a link.",
+      "submit": "Send the link",
+      "doneTitle": "Check your email.",
+      "done": "If {email} has an account, a link is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "lead": "Pick something you have not used before.",
+      "submit": "Save password",
+      "doneTitle": "Password saved.",
+      "done": "You can sign in with it now.",
+      "badTitle": "That link did not work.",
+      "bad": "It may have expired or been used already. Ask for a new one."
+    },
+    "errors": {
+      "empty": "This one is empty.",
+      "email": "That does not look like an email.",
+      "short": "Use at least 10 characters.",
+      "wrong": "The email or password is not right.",
+      "unverified": "Please confirm your email first. We sent you a new link.",
+      "exists": "There is already an account with this email.",
+      "tooMany": "Too many tries. Please wait a little.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "owners": {
+    "meta": "For owners",
+    "hero": {
+      "title": "Fill every chair.",
+      "lead": "Put your space online the way it really looks, take bookings, and get paid at the door.",
+      "draw": "Draw your floor plan",
+      "talk": "Talk to us"
+    },
+    "draw": {
+      "title": "Draw your place the way it is.",
+      "lead": "No two spaces look alike. Add your floors and rooms, and choose how each one is booked. Try it now, no account needed."
+    },
+    "editor": {
+      "ground": "Ground floor",
+      "floorN": "Floor {n}",
+      "addFloor": "Add a floor",
+      "removeFloor": "Remove this floor",
+      "floors": "floors",
+      "rooms": "rooms",
+      "people": "people",
+      "planLabel": "Floor plan editor",
+      "addRoom": "Add a room",
+      "orTap": "Or tap a room to change it.",
+      "nameIt": "What do you call it?",
+      "howMany": "How many people?",
+      "fewer": "Fewer",
+      "more": "More",
+      "bookedBy": "How is it booked?",
+      "bySeat": "Seat by seat",
+      "byRoom": "The whole room",
+      "price": "Price an hour",
+      "size": "{w} × {h} metres. Drag it, or pull the corner.",
+      "done": "Done",
+      "remove": "Remove",
+      "noSpace": "No room left on this floor. Make something smaller, or add a floor.",
+      "wentBack": "That spot is taken, so it went back.",
+      "full": "It is full at this size. Pull the corner to make it bigger.",
+      "loading": "Loading your floors…",
+      "loadFailed": "We could not load your floor plan.",
+      "save": "Save this floor",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveHint": "Changes are not saved until you press save.",
+      "saveFailed": "Could not save. Try again.",
+      "stale": "Someone changed this floor while you were editing. Reload the page, then make your changes again.",
+      "problems": "Two rooms overlap, or one is outside the floor. Fix it and save again.",
+      "floorHasBookings": "This floor has had bookings, so it cannot be removed."
+    },
+    "day": {
+      "title": "Then run the day from one page.",
+      "lead": "Who is coming, when, and where they'll sit.",
+      "arriving": "Arriving today",
+      "here": "Here",
+      "checkIn": "Check in",
+      "what": {
+        "desk": "Desk 4, full day",
+        "pod": "Zoom pod, 1 hour",
+        "room": "Balcony room, 3 hours",
+        "lounge": "Private lounge, 2 places"
+      },
+      "howFull": "How full you are",
+      "earn": "What could it earn?",
+      "desks": "Desks you rent out",
+      "pricePerDay": "Price a day",
+      "howFullAvg": "How full, on average",
+      "month": "a month, over 22 working days. Simple maths, not a promise."
+    },
+    "steps": {
+      "send": {
+        "title": "Send your plan and photos",
+        "text": "Photos for every room, as many as you like."
+      },
+      "check": {
+        "title": "We check it with you",
+        "text": "We make sure what people see is what they'll find."
+      },
+      "open": {
+        "title": "Open the door",
+        "text": "Instant booking, or only when you say yes. You choose for each room."
+      }
+    },
+    "cta": {
+      "title": "Got empty desks?",
+      "button": "List your space"
+    }
+  },
+  "account": {
+    "bookings": {
+      "title": "My bookings",
+      "lead": "What is coming up, what you have done, and what to do next. You pay at the space.",
+      "tabs": {
+        "next": "Coming up",
+        "past": "Past"
+      },
+      "loading": "Loading your bookings…",
+      "loadFailed": "We could not load your bookings. Try again in a moment.",
+      "emptyNext": "Nothing booked yet.",
+      "emptyPast": "No past bookings yet.",
+      "browse": "Find a place",
+      "places": "{n} places",
+      "code": "Check-in code",
+      "cancel": "Cancel",
+      "review": "Leave a review",
+      "more": "Show more",
+      "cannotCancel": "This booking can no longer be cancelled.",
+      "cancelFailed": "Could not cancel. Try again.",
+      "status": {
+        "held": "Waiting for the owner",
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "expired": "No answer in time",
+        "cancelled": "Cancelled"
+      },
+      "reviewForm": {
+        "rating": "How was it?",
+        "stars": "{n} out of 5",
+        "body": "What should the next person know?",
+        "send": "Send review",
+        "failed": "Could not send. Try again.",
+        "pickRating": "Pick a rating first."
+      }
+    },
+    "notices": {
+      "title": "Notifications",
+      "loading": "Loading…",
+      "failed": "We could not load your notifications.",
+      "empty": "Nothing new. We will tell you here when something happens.",
+      "open": "Open",
+      "more": "Show more",
+      "types": {
+        "booking_requested": "Someone asked to book a room",
+        "booking_cancelled": "A booking was cancelled",
+        "booking_confirmed": "Your booking is confirmed",
+        "booking_declined": "Your booking was declined",
+        "event_cancelled": "An event you joined was cancelled",
+        "review_added": "Someone reviewed your space",
+        "space_approved": "Your space is approved",
+        "space_rejected": "Your space needs changes",
+        "space_archived": "Your space was archived"
+      }
+    },
+    "me": {
+      "title": "Your account",
+      "loading": "Loading…",
+      "details": "Your details",
+      "name": "Name",
+      "email": "Email",
+      "language": "Language for emails",
+      "languageHint": "We write your emails in this language.",
+      "save": "Save",
+      "saved": "Saved.",
+      "failed": "That did not work. Try again.",
+      "deleteTitle": "Delete your account",
+      "deleteText": "We remove your sign-in, saved spaces and notifications, and cancel your coming bookings. Past bookings and reviews stay, under the name \"Deleted user\". This cannot be undone.",
+      "deleteStart": "Delete my account",
+      "password": "Your password",
+      "deleteConfirm": "Delete for good",
+      "keep": "Keep my account",
+      "wrongPassword": "That password is not right.",
+      "hasSpaces": "You still have a space listed. Ask us to archive it first, from the contact page.",
+      "noPassword": "This account signs in with Google, so there is no password to type. Contact us to delete it."
+    }
+  },
+  "studio": {
+    "list": {
+      "title": "Your spaces",
+      "lead": "The places you listed, and where each one stands.",
+      "loading": "Loading…",
+      "failed": "We could not load your spaces.",
+      "empty": "You have not listed a space yet.",
+      "add": "List a space",
+      "manage": "Open studio",
+      "draw": "Draw the floor plan",
+      "resubmit": "Send it again",
+      "note": "Our note",
+      "status": {
+        "pending": "Being checked",
+        "approved": "Live",
+        "rejected": "Needs changes",
+        "archived": "Archived"
+      }
+    },
+    "new": {
+      "title": "List your space",
+      "lead": "Tell us about the place. We check every space before it goes live, and you can draw your floor plan while you wait.",
+      "basics": "The basics",
+      "name": "Name",
+      "nameAr": "Name in Arabic (optional)",
+      "description": "What is it like?",
+      "descriptionAr": "Description in Arabic (optional)",
+      "where": "Where is it",
+      "city": "City",
+      "address": "Street and building",
+      "pin": "Click the map, or drag the pin, to mark your door.",
+      "pinLabel": "Map to place your space",
+      "contact": "How guests reach you",
+      "phone": "Phone (optional)",
+      "email": "Email (optional)",
+      "hours": "Opening hours",
+      "opens": "Opens",
+      "closes": "Closes",
+      "modeTitle": "How do bookings work?",
+      "approval": "You say yes first",
+      "approvalText": "Each booking waits for your answer.",
+      "instant": "Instant",
+      "instantText": "A free place is booked at once.",
+      "review": "We will look at it within a few days and email you.",
+      "submit": "Send for review",
+      "sending": "Sending…",
+      "failed": "Could not send your space. Check the fields and try again.",
+      "tooMany": "You have sent a lot of spaces. Try again later."
+    },
+    "space": {
+      "title": "Studio",
+      "back": "Your spaces",
+      "loading": "Loading…",
+      "tabs": {
+        "today": "Bookings",
+        "plan": "Floor plan"
+      },
+      "waiting": "{n} waiting for your answer.",
+      "prev": "Previous day",
+      "next": "Next day",
+      "today": "Today",
+      "nothing": "No bookings on this day.",
+      "yes": "Say yes",
+      "no": "Not this time",
+      "loadFailed": "We could not load the bookings.",
+      "answerFailed": "Could not send your answer. Try again.",
+      "howFull": "How full you were, last 14 days"
+    }
+  },
+  "admin": {
+    "title": "Team desk",
+    "tabs": {
+      "spaces": "Spaces",
+      "enquiries": "Messages"
+    },
+    "spaces": {
+      "status": {
+        "pending": "Waiting",
+        "approved": "Live",
+        "rejected": "Turned down",
+        "archived": "Archived"
+      },
+      "empty": "Nothing here.",
+      "rooms": "{n} rooms",
+      "note": "Note",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Turn down",
+      "archive": "Take down",
+      "why": "Why? The owner will read this.",
+      "sendNo": "Send",
+      "more": "Show more",
+      "loadFailed": "We could not load the spaces.",
+      "failed": "That did not work. Try again.",
+      "blocked": "There are bookings coming up, so it cannot be taken down yet."
+    },
+    "enquiries": {
+      "status": {
+        "new": "New",
+        "answered": "Answered",
+        "closed": "Closed"
+      },
+      "topic": {
+        "booking": "A booking",
+        "listing": "Listing a space",
+        "event": "An event",
+        "other": "Something else"
+      },
+      "empty": "Nothing here.",
+      "answered": "Mark answered",
+      "close": "Close",
+      "reopen": "Reopen",
+      "more": "Show more",
+      "loadFailed": "We could not load the messages.",
+      "failed": "That did not work. Try again."
     }
   }
 }

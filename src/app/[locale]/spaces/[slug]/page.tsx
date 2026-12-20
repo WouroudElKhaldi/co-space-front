@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SpaceView } from "@/features/spaces/components/space-view";
 import type { SpaceDetail } from "@/features/spaces/components/detail-types";
+import { listSpaceReviews } from "@/features/reviews/service";
 import { getSpaceDetail } from "@/features/spaces/service";
 import "@/styles/pages/space.css";
 
@@ -29,6 +30,7 @@ export default async function SpacePage({ params }: Params) {
   if (!found) notFound();
   const space = JSON.parse(JSON.stringify(found)) as SpaceDetail;
   const t = await getTranslations("space");
+  const reviews = await listSpaceReviews({ slug, viewer: null, query: { limit: 10 } }).catch(() => null);
   const text = pick(space, locale)!;
   const rules = space.houseRules.filter((r) => r.locale === locale).sort((a, b) => a.position - b.position);
   const day = (d: number) => new Intl.DateTimeFormat(locale === "ar" ? "ar-LB" : "en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + d)));
@@ -74,6 +76,46 @@ export default async function SpacePage({ params }: Params) {
           ))}
         </div>
       </section>
+
+      {reviews && reviews.summary.count > 0 && (
+        <section className="sec said">
+          <div className="sc">
+            <h2>{t("reviews.title")}</h2>
+            <p className="lead">
+              <span className="num">{reviews.summary.average.toFixed(1)}</span> / 5 · {t("reviews.count", { count: reviews.summary.count })}
+            </p>
+            <ul className="mt">
+              {(["internet", "quiet", "daylight", "coffee"] as const).map((k) => {
+                const v = reviews.summary.scores[k];
+                return v == null ? null : (
+                  <li key={k}>
+                    <span>{t(`reviews.${k}`)}</span>
+                    <span className="num">{v.toFixed(1)} / 5</span>
+                    <i>
+                      <b style={{ width: `${v * 20}%` }} />
+                    </i>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <ul className="rv">
+            {reviews.items.map((r) => (
+              <li key={r.id}>
+                {r.body && <p className="q">{r.body}</p>}
+                <div className="by">
+                  <span>
+                    <b>{r.author}</b>
+                    <br />
+                    <span className="num">{r.rating} / 5</span>
+                    {r.room ? `, ${(locale === "ar" && r.room.nameAr) || r.room.nameEn}` : ""}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

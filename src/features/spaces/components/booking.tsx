@@ -50,6 +50,8 @@ export function Booking({ space, onGallery }: Props) {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
+  // Changes after each booking, so the plan asks again what is free.
+  const [refresh, setRefresh] = useState(0);
 
   const hours = hoursOn(date, space.openingHours);
   const floor = space.floors[floorIx]!;
@@ -66,7 +68,7 @@ export function Booking({ space, onGallery }: Props) {
 
   const startsAt = hours && fits ? zonedIso(date, start, tz) : null;
   const endsAt = hours && fits ? zonedIso(date, start + len, tz) : null;
-  const avail = useAvailability(space.slug, floor.rooms, startsAt, endsAt);
+  const avail = useAvailability(space.slug, floor.rooms, startsAt, endsAt, refresh);
 
   const freeIn = (r: DetailRoom) => {
     const a = avail.rooms[r.id];
@@ -161,7 +163,11 @@ export function Booking({ space, onGallery }: Props) {
         body: JSON.stringify({ spaceSlug: space.slug, roomId: room.id, startsAt, endsAt, seats: seatCount, unit: "hour", ...(style === "seat" ? { resourceIds: seatIds } : {}) }),
       });
       if (res.status === 401) return router.push(`/sign-in?next=${encodeURIComponent(path)}`);
-      if (res.ok) return setBooked((await res.json()) as Booked);
+      if (res.ok) {
+        setRefresh((n) => n + 1);
+        return setBooked((await res.json()) as Booked);
+      }
+      if (res.status === 409) setRefresh((n) => n + 1);
       setProblem(res.status === 409 ? "taken" : "failed");
     } catch {
       setProblem("failed");

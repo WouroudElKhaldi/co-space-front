@@ -56,3 +56,4 @@
 @media(max-width:820px){.p-owners .own,.p-owners .dash,.p-owners .earn,.p-owners .three{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.p-owners .stu{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:300px){.p-owners .addg{grid-template-columns:1fr}}
+.p-owners .tb .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
