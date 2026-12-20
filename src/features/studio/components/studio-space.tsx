@@ -55,6 +55,7 @@ function Day({ slug }: { slug: string }) {
   const [days, setDays] = useState<Day[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [pulse, setPulse] = useState(() => Date.now());
 
   const load = useCallback(
     (d: string) =>
@@ -78,13 +79,27 @@ function Day({ slug }: { slug: string }) {
       live = false;
     };
   }, [load, date]);
-  useEffect(() => {
+  const loadStats = useCallback(() => {
     const to = shift(iso(new Date()), 1);
-    fetch(`/api/v1/studio/spaces/${slug}/stats?from=${shift(to, -14)}&to=${to}`)
+    return fetch(`/api/v1/studio/spaces/${slug}/stats?from=${shift(to, -14)}&to=${to}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { days: Day[] } | null) => d && setDays(d.days))
       .catch(() => {});
   }, [slug]);
+  useEffect(() => {
+    void loadStats();
+  }, [loadStats]);
+  // The page stays live: new requests and arrivals appear on their own while it is open.
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState !== "visible") return;
+      void load(date);
+      void loadStats();
+      setPulse(Date.now());
+    };
+    const id = setInterval(tick, 30_000);
+    return () => clearInterval(id);
+  }, [load, loadStats, date]);
 
   const answer = async (id: string, action: "confirm" | "decline") => {
     setBusy(id);
@@ -98,9 +113,27 @@ function Day({ slug }: { slug: string }) {
   const dayLabel = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
   const max = Math.max(0.01, ...days.map((d) => d.occupancy));
   const requests = (rows ?? []).filter((r) => r.status === "held");
+  const confirmed = (rows ?? []).filter((r) => r.status === "confirmed");
+  const next = confirmed.find((r) => new Date(r.startsAt).getTime() > pulse && date === iso(new Date(pulse)));
+  const full = days.find((d) => d.date === date);
+  const tiles: { k: string; v: string; hot?: boolean }[] = [
+    { k: "tileWaiting", v: String(requests.length), hot: requests.length > 0 },
+    { k: "tileConfirmed", v: String(confirmed.length) },
+    { k: "tilePlaces", v: String(confirmed.reduce((n, r) => n + r.seats, 0)) },
+    { k: "tileFull", v: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
+    { k: "tileNext", v: next ? clock(next.startsAt) : "–" },
+  ];
 
   return (
     <>
+      <ul className="tiles" aria-label={t("summary")}>
+        {tiles.map((x) => (
+          <li key={x.k} className={x.hot ? "hot" : ""}>
+            <b className="num">{x.v}</b>
+            <span>{t(x.k)}</span>
+          </li>
+        ))}
+      </ul>
       {requests.length > 0 && <p className="note ask" role="status">{t("waiting", { n: requests.length })}</p>}
       <div className="daynav">
         <button className="btn soft" onClick={() => setDate(shift(date, -1))} aria-label={t("prev")}>‹</button>
@@ -136,7 +169,8 @@ function Day({ slug }: { slug: string }) {
       <h2 className="lg sub">{t("howFull")}</h2>
       <div className="bars" role="img" aria-label={t("howFull")}>
         {days.map((d) => (
-          <div key={d.date} className="bar" title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
+          <div key={d.date} className={`bar ${d.date === iso(new Date(pulse)) ? "today" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
+            <em className="num">{d.occupancy > 0 ? `${Math.round(d.occupancy * 100)}` : ""}</em>
             <i style={{ height: `${(d.occupancy / max) * 100}%` }} />
             <span className="num">{d.date.slice(8)}</span>
           </div>

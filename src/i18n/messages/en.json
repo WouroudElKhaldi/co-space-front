@@ -665,7 +665,13 @@
       "no": "Not this time",
       "loadFailed": "We could not load the bookings.",
       "answerFailed": "Could not send your answer. Try again.",
-      "howFull": "How full you were, last 14 days"
+      "howFull": "How full you were, last 14 days",
+      "summary": "The day at a glance",
+      "tileWaiting": "Waiting for you",
+      "tileConfirmed": "Confirmed",
+      "tilePlaces": "Places booked",
+      "tileFull": "How full",
+      "tileNext": "Next arrival"
     }
   },
   "admin": {
@@ -714,6 +720,9 @@
       "more": "Show more",
       "loadFailed": "We could not load the messages.",
       "failed": "That did not work. Try again."
-    }
+    },
+    "summary": "Waiting for the team",
+    "tileSpaces": "Spaces waiting",
+    "tileMessages": "New messages"
   }
 }

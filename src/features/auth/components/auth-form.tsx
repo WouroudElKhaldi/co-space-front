@@ -8,8 +8,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 export type AuthMode = "sign-in" | "sign-up" | "forgot" | "reset";
 type Props = { mode: AuthMode; next?: string; token?: string; tokenError?: boolean; google: boolean };
 
-/** Only paths inside the site may be used after signing in. */
-const safe = (next?: string) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+/** Only a path on this site: no other host, no backslash tricks, no control characters. */
+const safe = (next?: string) => (next && /^\/(?![/\\])[^\u0000-\u001f\\]*$/.test(next) ? next : "/");
 
 export function AuthForm({ mode, next, token, tokenError, google }: Props) {
   const t = useTranslations("auth");
