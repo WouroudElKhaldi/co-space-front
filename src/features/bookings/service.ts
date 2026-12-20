@@ -7,7 +7,7 @@ import * as s from "@/db/schema";
 import { bookingEmail } from "@/emails/booking";
 import { sendEmailInBackground } from "@/lib/email";
 import { writeAudit } from "@/lib/audit";
-import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
+import { AppError, conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { decodeCursor, encodeCursor, type SessionUser } from "@/lib/http";
 import { canCancelBooking, canDecideBooking, canViewBooking } from "./policy";
 import * as repo from "./repository";
@@ -57,6 +57,14 @@ async function announce(kind: "confirmed" | "requested" | "declined" | "cancelle
   }
 }
 
+/** The price of taking these places for this long: each place at its own rate, or the room's rate. */
+async function priceFor(ex: repo.Executor, roomId: string, resourceIds: string[], unit: "hour" | "day", minutes: number) {
+  const rates = await repo.ratesFor(ex, roomId, resourceIds, unit);
+  if (rates.some((r) => r === null)) throw invalid(`This room has no ${unit} price`);
+  const priceCents = rates.reduce((sum, r) => sum + (unit === "hour" ? Math.round((r!.priceCents * minutes) / 60) : r!.priceCents), 0);
+  return { priceCents, currency: rates[0]!.currency };
+}
+
 export async function createBooking(input: { user: SessionUser; body: CreateBookingBody; idempotencyKey?: string; now?: Date }) {
   const { user, body } = input;
   const now = input.now ?? new Date();
@@ -90,7 +98,7 @@ export async function createBooking(input: { user: SessionUser; body: CreateBook
     created = await db.transaction(async (tx) => {
       // Everyone booking this room waits here, so free places are counted one booking at a time.
       await repo.lockRoom(tx, ctx.roomId);
-      await repo.expireHolds(tx, now, ctx.roomId);
+      await repo.expireHolds(tx, now, { roomId: ctx.roomId });
 
       // The same request sent twice at once: the second one waits here, then returns the first one's booking.
       if (input.idempotencyKey) {
@@ -111,9 +119,7 @@ export async function createBooking(input: { user: SessionUser; body: CreateBook
       }
       const chosen = free.slice(0, body.seats);
 
-      const rates = await repo.ratesFor(tx, ctx.roomId, chosen.map((r) => r.id), body.unit);
-      if (rates.some((r) => r === null)) throw invalid(`This room has no ${body.unit} price`);
-      const priceCents = rates.reduce((sum, r) => sum + (body.unit === "hour" ? Math.round((r!.priceCents * minutes) / 60) : r!.priceCents), 0);
+      const { priceCents, currency } = await priceFor(tx, ctx.roomId, chosen.map((r) => r.id), body.unit, minutes);
 
       const held = mode === "approval";
       const [booking] = await tx
@@ -129,7 +135,7 @@ export async function createBooking(input: { user: SessionUser; body: CreateBook
           bookingMode: mode,
           rateUnit: body.unit,
           priceCents,
-          currency: rates[0]!.currency,
+          currency,
           note: body.note,
           checkInCode: String(randomInt(0, 10000)).padStart(4, "0"),
           publicToken: randomBytes(24).toString("base64url"),
@@ -195,7 +201,7 @@ export async function decideBooking(input: { user: SessionUser; id: string; acti
   if (!canViewBooking(input.user, booking)) throw notFound("Booking not found");
   if (!canDecideBooking(input.user, booking)) throw forbidden("Only the space owner can answer a request");
   if (booking.status === "held" && booking.holdExpiresAt && booking.holdExpiresAt <= now) {
-    await repo.expireHolds(db, now, booking.roomId);
+    await repo.expireHolds(db, now, { roomId: booking.roomId });
     throw conflict("This request has expired");
   }
 
@@ -230,4 +236,29 @@ export async function listMyBookings(user: SessionUser, query: { limit: number; 
 export async function expireOldHolds(now = new Date()) {
   const expired = await repo.expireHolds(db, now);
   return { expired: expired.length };
+}
+
+/**
+ * What a booking would cost and whether it would be refused, using the same rules and prices as booking.
+ * It does not lock or write anything, so it is a promise only until the booking is made.
+ */
+export async function quoteBooking(input: { body: CreateBookingBody; now?: Date }) {
+  const { body } = input;
+  const now = input.now ?? new Date();
+  const ctx = await repo.roomContext(db, body.spaceSlug, body.roomId);
+  if (!ctx || ctx.status !== "approved" || !ctx.roomActive) throw notFound("Room not found");
+  const hours = await repo.openingHours(db, ctx.spaceId);
+  const problem = checkBookable({ space: ctx, room: { capacity: ctx.capacity, bookingUnit: ctx.bookingUnit, active: ctx.roomActive }, hours, startsAt: body.startsAt, endsAt: body.endsAt, seats: body.seats, now });
+  const mode = ctx.roomMode ?? ctx.spaceMode;
+  const base = { mode, unit: body.unit, seats: body.seats, startsAt: body.startsAt, endsAt: body.endsAt };
+  if (problem) return { ...base, bookable: false, issue: { rule: problem.code, message: problem.message }, priceCents: null, currency: null };
+
+  const [resources, busy] = await Promise.all([repo.activeResources(db, ctx.roomId), repo.busyRanges(db, ctx.roomId, body.startsAt, body.endsAt, now)]);
+  const free = resources.filter((r) => !busy.some((b) => b.resourceId === r.id));
+  const chosen = (free.length >= body.seats ? free : resources).slice(0, body.seats);
+  const minutes = (body.endsAt.getTime() - body.startsAt.getTime()) / MINUTE;
+  const price = await priceFor(db, ctx.roomId, chosen.map((r) => r.id), body.unit, minutes).catch((error) => (error instanceof AppError ? null : Promise.reject(error)));
+  if (!price) return { ...base, bookable: false, issue: { rule: "no_price", message: `This room has no ${body.unit} price` }, priceCents: null, currency: null };
+  const full = free.length < body.seats;
+  return { ...base, bookable: !full, issue: full ? { rule: "full", message: "Not enough free places at that time" } : null, priceCents: price.priceCents, currency: price.currency };
 }
