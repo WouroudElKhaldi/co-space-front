@@ -1,0 +1,3 @@
+/* maps: the box fills its parent, pins are small dark labels */
+.map-box{position:absolute;inset:0}
+.map-pin{background:#2a0e19;color:#fff1e6;font:700 1rem/1.3 var(--sans);border:2px solid #fff;border-radius:99rem;padding:.5rem 1rem}
