@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Alexandria, Bricolage_Grotesque, Onest } from "next/font/google";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChromeGate } from "@/components/site/chrome-gate";
@@ -48,6 +49,8 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const t = await getTranslations("nav");
 
+  // The admin can change the colours at any time, so every page is made for each visit instead of once.
+  await connection();
   const { theme } = await getSiteSettings();
   return (
     <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable}`} suppressHydrationWarning>
