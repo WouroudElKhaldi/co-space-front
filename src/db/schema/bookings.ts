@@ -73,12 +73,15 @@ export const occupancy = pgTable(
     bookingId: uuid("booking_id")
       .references(() => bookings.id, { onDelete: "cascade" }),
     reason: text("reason"),
+    // Closing a whole room writes one row per seat; they share a group so they can be shown and removed together.
+    groupId: uuid("group_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("occupancy_resource_idx").on(t.resourceId, t.startsAt),
     index("occupancy_booking_idx").on(t.bookingId),
+    index("occupancy_group_idx").on(t.groupId),
     check("occupancy_valid_range", sql`${t.endsAt} > ${t.startsAt}`),
     check("occupancy_kind_link", sql`(${t.kind} = 'booking') = (${t.bookingId} is not null)`),
   ],

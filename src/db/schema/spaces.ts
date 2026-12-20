@@ -181,6 +181,8 @@ export const floors = pgTable(
     // Can be negative for a basement.
     level: integer("level").notNull().default(0),
     sortOrder: integer("sort_order").notNull().default(0),
+    // Goes up by one on every save, so a save made from an old copy of the floor can be refused.
+    version: integer("version").notNull().default(1),
     // Size of the floor in metres. Everything on the floor is measured from its top-left corner.
     widthM: doublePrecision("width_m").notNull(),
     depthM: doublePrecision("depth_m").notNull(),
