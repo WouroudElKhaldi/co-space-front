@@ -60,3 +60,9 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 
 ## Quote (public)
 `GET /bookings/quote?spaceSlug&roomId&startsAt&endsAt&seats&unit` returns `{ bookable, issue: null | { rule, message }, priceCents, currency, mode, ... }`. It uses the same rules and prices as `POST /bookings`. `issue.rule` is a booking rule code, `full` (places taken, the price is still shown) or `no_price`.
+
+## Contact and enquiries
+- `POST /contact` (open to everyone, 5 per hour per address) body `{ name, email, topic: booking|listing|event|other, message, extra?, spaceSlug? }`. `extra` is one optional detail (booking code, space name or number of people). With `spaceSlug` (an approved space, for example a monthly rate) the message goes to that owner; without it, to the team address `CONTACT_EMAIL` if set. Returns 201 `{ id, status, createdAt }`.
+- `GET /studio/spaces/:slug/enquiries?status=&limit=&cursor=` the enquiries about my space (owner or admin, anyone else gets 404): `{ items: [{ id, kind, topic, name, email, message, extra, status new|answered|closed, createdAt, spaceSlug }], nextCursor }`.
+- `GET /admin/enquiries` the same for messages that are not about one space (admin only).
+- `PATCH /enquiries/:id` body `{ status }` for the owner of the space (or an admin; general messages: admin only).
