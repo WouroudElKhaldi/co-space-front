@@ -45,3 +45,17 @@
 .p-account .sform .radio b{display:block}
 .p-account .sform input[type=checkbox],.p-account .sform input[type=radio]{width:1.25rem;height:1.25rem;accent-color:var(--hot);margin-top:.2rem}
 .p-account .st.pending{background:#fbe5c4;color:#5a3a06}.p-account .st.approved{background:#dfe8d6;color:#23401e}.p-account .st.rejected{background:#f6d5d1;color:#7a1e16}.p-account .st.archived{color:var(--muted)}
+/* studio */
+.p-account.wide{max-width:84rem}
+.p-account .crumb{margin:0 0 .6rem}.p-account .crumb a{color:var(--muted);text-decoration:none;font-weight:600}
+.p-account .daynav{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:0 0 1.4rem}
+.p-account .daynav b{font-size:1.25rem;min-width:13rem;text-align:center}
+.p-account .note.ask{color:var(--ink);background:#fbe5c4;border-radius:1rem;padding:.9rem 1.2rem;font-weight:700;margin-bottom:1.2rem}
+[data-theme=dark] .p-account .note.ask{background:#5a4217}
+.p-account .sub{margin:3.5rem 0 1.2rem}
+.p-account .bars{display:flex;align-items:flex-end;gap:.45rem;height:11rem;max-width:44rem}
+.p-account .bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.4rem;min-width:0}
+.p-account .bar i{display:block;width:100%;min-height:.2rem;background:var(--hot);border-radius:.4rem .4rem 0 0}
+.p-account .bar span{font-size:.8rem;color:var(--muted)}
+.p-account .savebar{display:flex;align-items:center;gap:1rem;margin:0 0 1rem;flex-wrap:wrap}
+.p-account .stu .note{padding:0}

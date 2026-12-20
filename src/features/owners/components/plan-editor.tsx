@@ -1,15 +1,103 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FloorPlan } from "@/components/floor-plan/floor-plan";
-import { KIND_INFO, ROOM_KINDS, type BookingStyle, type RoomKind } from "@/components/floor-plan/room-kinds";
+import { toPlanFloor } from "@/components/floor-plan/from-space";
+import { DB_ROOM_TYPE, KIND_INFO, ROOM_KINDS, kindFromDb, type BookingStyle, type RoomKind } from "@/components/floor-plan/room-kinds";
 import { U } from "@/components/floor-plan/layout";
 import type { PlanFloor, PlanRoom } from "@/components/floor-plan/types";
 
-type EditRoom = PlanRoom & { unit?: BookingStyle; price?: number };
-type EditFloor = Omit<PlanFloor, "rooms"> & { name: string; rooms: EditRoom[] };
+/** A room as the studio API sends and takes it. */
+type ApiRoom = {
+  id?: string;
+  type: string;
+  nameEn: string;
+  nameAr: string | null;
+  x: number | string;
+  y: number | string;
+  width: number | string;
+  depth: number | string;
+  capacity: number;
+  bookingUnit: "seat" | "whole";
+  bookingMode?: string | null;
+  active: boolean;
+  amenities: string[];
+  rates: { unit: "hour" | "day" | "month"; priceCents: number }[];
+};
+type ApiFloor = { id: string; nameEn: string; nameAr: string | null; level: number; sortOrder: number; version: number; widthM: number | string; depthM: number | string; fixtures: unknown[]; rooms: ApiRoom[] };
 
+type EditRoom = PlanRoom & { unit?: BookingStyle; price?: number; raw?: ApiRoom };
+/** The extra fields are only there when the floor comes from the studio: what the server needs back when saving. */
+type EditFloor = Omit<PlanFloor, "rooms"> & { name: string; rooms: EditRoom[]; saved?: { id: string; version: number; level: number; sortOrder: number; nameAr: string | null; fixtures: unknown[]; hidden: ApiRoom[] } };
+
+const n = Number;
+function fromApi(f: ApiFloor): EditFloor {
+  const plan = toPlanFloor(f as never, "en");
+  return {
+    name: f.nameEn,
+    w: plan.w,
+    h: plan.h,
+    fixtures: plan.fixtures,
+    rooms: f.rooms
+      .filter((r) => r.active)
+      .map((r) => ({
+        id: r.id!,
+        kind: kindFromDb(r.type),
+        x: n(r.x),
+        y: n(r.y),
+        w: n(r.width),
+        h: n(r.depth),
+        cap: r.capacity,
+        name: r.nameEn,
+        unit: r.bookingUnit === "whole" ? ("whole" as const) : undefined,
+        price: (r.rates.find((x) => x.unit === "hour")?.priceCents ?? KIND_INFO[kindFromDb(r.type)].price * 100) / 100,
+        raw: r,
+      })),
+    saved: { id: f.id, version: f.version, level: f.level, sortOrder: f.sortOrder, nameAr: f.nameAr, fixtures: f.fixtures, hidden: f.rooms.filter((r) => !r.active) },
+  };
+}
+
+/** The body the studio API takes when a floor is saved. */
+function toBody(f: EditFloor, index: number, label: (k: RoomKind) => string, floorName: string) {
+  const room = (r: EditRoom): ApiRoom => {
+    const kind = r.kind;
+    const unit = r.unit ?? KIND_INFO[kind].unit;
+    const hour = Math.round((r.price ?? KIND_INFO[kind].price) * 100);
+    const rates = [...(r.raw?.rates.filter((x) => x.unit !== "hour") ?? []), { unit: "hour" as const, priceCents: hour }];
+    const name = r.name.trim() || label(kind);
+    return {
+      id: r.raw?.id,
+      type: DB_ROOM_TYPE[kind],
+      nameEn: name,
+      nameAr: r.raw && r.raw.nameEn === name ? (r.raw.nameAr ?? name) : name,
+      x: r.x,
+      y: r.y,
+      width: r.w,
+      depth: r.h,
+      capacity: r.cap,
+      bookingUnit: unit === "whole" ? "whole" : "seat",
+      bookingMode: r.raw?.bookingMode ?? undefined,
+      active: true,
+      amenities: r.raw?.amenities ?? [],
+      rates,
+    };
+  };
+  const old = f.saved;
+  return {
+    version: old?.version,
+    nameEn: floorName,
+    nameAr: old?.nameAr || floorName,
+    level: old?.level ?? index,
+    sortOrder: old?.sortOrder ?? index,
+    widthM: f.w,
+    depthM: f.h,
+    fixtures: old?.fixtures ?? [{ kind: "stairs", x: 13, y: 7.5, width: 3, depth: 2.5, rotation: 0 }],
+    rooms: [...f.rooms.map(room), ...(old?.hidden ?? [])],
+  };
+}
+
+const EMPTY_FLOOR: EditFloor = { name: "", w: 16, h: 10, fixtures: [], rooms: [] };
 const snap = (v: number) => Math.round(v * 4) / 4;
 const STAIRS = { kind: "stairs" as const, x: 13, y: 7.5, w: 3, h: 2.5 };
 
@@ -44,18 +132,36 @@ const start = (): EditFloor[] => [
 ];
 
 /** The owner's drawing board: floors, rooms to drag and resize, and a panel for the one that is selected. Nothing is saved here; it is a try-out. */
-export function PlanEditor() {
+export function PlanEditor({ studio }: { studio?: { slug: string } }) {
   const t = useTranslations("owners.editor");
   const tp = useTranslations("plan");
-  const [floors, setFloors] = useState<EditFloor[]>(start);
+  const [floors, setFloors] = useState<EditFloor[]>(studio ? [] : start);
+  const [loaded, setLoaded] = useState(!studio);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveNote, setSaveNote] = useState("");
+  const slug = studio?.slug;
+
+  const reload = (then?: () => void) =>
+    fetch(`/api/v1/studio/spaces/${slug}/floors`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { items: ApiFloor[] }) => {
+        setFloors(d.items.length ? d.items.map(fromApi) : [{ name: "", w: 16, h: 10, fixtures: [], rooms: [] }]);
+        setLoaded(true);
+        then?.();
+      })
+      .catch(() => (setSaveState("error"), setSaveNote(t("loadFailed")), setLoaded(true)));
+  useEffect(() => {
+    if (slug) void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
   const [ix, setIx] = useState(0);
   const [sel, setSel] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const uid = useRef(1);
   const box = useRef<HTMLDivElement>(null);
-  const floor = floors[ix]!;
+  const floor = floors[ix] ?? EMPTY_FLOOR;
   const room = floor.rooms.find((r) => r.id === sel) ?? null;
-  const floorName = (i: number) => floors[i]!.name || (i === 0 ? t("ground") : t("floorN", { n: i }));
+  const floorName = (i: number) => floors[i]?.name || (i === 0 ? t("ground") : t("floorN", { n: i }));
 
   const patch = (fn: (f: EditFloor) => EditFloor) => setFloors((all) => all.map((f, i) => (i === ix ? fn(f) : f)));
   const patchRoom = (id: string, set: Partial<EditRoom>) => patch((f) => ({ ...f, rooms: f.rooms.map((r) => (r.id === id ? { ...r, ...set } : r)) }));
@@ -143,14 +249,33 @@ export function PlanEditor() {
   };
 
   const addFloor = () => {
-    setFloors((all) => [...all, { name: "", w: 16, h: 10, fixtures: [STAIRS], rooms: [] }]);
+    setFloors((all) => [...all, { name: studio ? t("floorN", { n: all.length }) : "", w: 16, h: 10, fixtures: studio ? [] : [STAIRS], rooms: [] }]);
     setIx(floors.length);
     setSel(null);
   };
-  const dropFloor = () => {
+  const dropFloor = async () => {
+    if (floor.saved) {
+      const res = await fetch(`/api/v1/studio/spaces/${slug}/floors/${floor.saved.id}`, { method: "DELETE" }).catch(() => null);
+      if (!res?.ok) return (setSaveState("error"), setSaveNote(res?.status === 409 ? t("floorHasBookings") : t("saveFailed")));
+    }
     setFloors((all) => all.filter((_, i) => i !== ix));
     setIx(Math.max(0, ix - 1));
     setSel(null);
+  };
+
+  const save = async () => {
+    setSaveState("saving");
+    setSaveNote("");
+    const body = toBody(floor, ix, (k) => tp(`kinds.${k}`), floorName(ix));
+    const url = `/api/v1/studio/spaces/${slug}/floors${floor.saved ? `/${floor.saved.id}` : ""}`;
+    const res = await fetch(url, { method: floor.saved ? "PUT" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    if (res?.ok) {
+      setSel(null);
+      return void reload(() => (setSaveState("saved"), setSaveNote(t("saved"))));
+    }
+    const err = (await res?.json().catch(() => null)) as { error?: { message?: string; details?: { problems?: unknown[] } } } | null;
+    setSaveState("error");
+    setSaveNote(res?.status === 409 ? t("stale") : res?.status === 400 && err?.error?.details?.problems ? t("problems") : (err?.error?.message ?? t("saveFailed")));
   };
 
   const total = floors.flatMap((f) => f.rooms);
@@ -159,6 +284,7 @@ export function PlanEditor() {
 
   return (
     <section className="stu">
+      {!loaded && <p className="note">{t("loading")}</p>}
       <div className="tb">
         <div className="chips">
           {floors.map((_, i) => (
@@ -167,7 +293,7 @@ export function PlanEditor() {
             </button>
           ))}
           {floors.length < 6 && <button onClick={addFloor}>+ {t("addFloor")}</button>}
-          {floors.length > 1 && <button onClick={dropFloor}>{t("removeFloor")}</button>}
+          {floors.length > 1 && <button onClick={() => void dropFloor()}>{t("removeFloor")}</button>}
         </div>
         <div className="sum" aria-live="polite">
           <span><b>{floors.length}</b>{t("floors")}</span>
@@ -175,6 +301,13 @@ export function PlanEditor() {
           <span><b>{people}</b>{t("people")}</span>
         </div>
       </div>
+
+      {studio && (
+        <div className="savebar">
+          <button className="btn" disabled={saveState === "saving" || !loaded} onClick={() => void save()}>{saveState === "saving" ? t("saving") : t("save")}</button>
+          <span className={saveState === "error" ? "note bad" : "note"} role="status">{saveNote || t("saveHint")}</span>
+        </div>
+      )}
 
       <div className="cnv" ref={box} onPointerDown={grab} onKeyDown={key}>
         <FloorPlan floor={floor} floorKey={`${ix}-${floors.length}`} label={t("planLabel")} view={{ edit: true, selected: sel, bad }} />
