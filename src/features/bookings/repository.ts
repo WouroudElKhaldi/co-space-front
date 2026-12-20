@@ -158,8 +158,6 @@ export async function changeStatus(
 
 export const deactivateOccupancy = (ex: Executor, bookingId: string) => ex.update(s.occupancy).set({ active: false }).where(eq(s.occupancy.bookingId, bookingId));
 
-export const writeAudit = (ex: Executor, entry: { actorId: string | null; action: string; entity: string; entityId: string; data?: Record<string, unknown> }) =>
-  ex.insert(s.auditLog).values({ ...entry, data: entry.data ?? {} });
 
 export async function idForToken(ex: Executor, token: string) {
   const [row] = await ex.select({ id: s.bookings.id }).from(s.bookings).where(eq(s.bookings.publicToken, token));

@@ -6,6 +6,7 @@ import { isOverlapError, isUniqueViolation } from "@/db/errors";
 import * as s from "@/db/schema";
 import { bookingEmail } from "@/emails/booking";
 import { sendEmailInBackground } from "@/lib/email";
+import { writeAudit } from "@/lib/audit";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { decodeCursor, encodeCursor, type SessionUser } from "@/lib/http";
 import { canCancelBooking, canDecideBooking, canViewBooking } from "./policy";
@@ -137,7 +138,7 @@ export async function createBooking(input: { user: SessionUser; body: CreateBook
         })
         .returning(repo.bookingColumns);
       await tx.insert(s.occupancy).values(chosen.map((r) => ({ resourceId: r.id, startsAt: body.startsAt, endsAt: body.endsAt, kind: "booking" as const, bookingId: booking!.id })));
-      await repo.writeAudit(tx, { actorId: user.id, action: held ? "booking.requested" : "booking.confirmed", entity: "booking", entityId: booking!.id, data: { seats: body.seats, priceCents } });
+      await writeAudit(tx, { actorId: user.id, action: held ? "booking.requested" : "booking.confirmed", entity: "booking", entityId: booking!.id, data: { seats: body.seats, priceCents } });
       return booking!;
     });
   } catch (error) {
@@ -179,7 +180,7 @@ export async function cancelBooking(input: { user: SessionUser; id: string; now?
     const changed = await repo.changeStatus(tx, booking.id, ["held", "confirmed"], "cancelled", { cancelledAt: now });
     if (!changed) return null;
     await repo.deactivateOccupancy(tx, booking.id);
-    await repo.writeAudit(tx, { actorId: input.user.id, action: "booking.cancelled", entity: "booking", entityId: booking.id });
+    await writeAudit(tx, { actorId: input.user.id, action: "booking.cancelled", entity: "booking", entityId: booking.id });
     return changed;
   });
   if (!cancelled) throw conflict(`This booking is already ${booking.status}`);
@@ -207,7 +208,7 @@ export async function decideBooking(input: { user: SessionUser; id: string; acti
     });
     if (!changed) return null;
     if (input.action === "decline") await repo.deactivateOccupancy(tx, booking.id);
-    await repo.writeAudit(tx, { actorId: input.user.id, action: `booking.${input.action === "confirm" ? "confirmed" : "declined"}`, entity: "booking", entityId: booking.id });
+    await writeAudit(tx, { actorId: input.user.id, action: `booking.${input.action === "confirm" ? "confirmed" : "declined"}`, entity: "booking", entityId: booking.id });
     return changed;
   });
   if (!decided) throw conflict("This request was already answered");
