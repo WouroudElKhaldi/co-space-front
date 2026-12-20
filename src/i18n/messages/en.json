@@ -20,7 +20,8 @@
     "signOut": "Sign out",
     "bookings": "My bookings",
     "bell": "Notifications",
-    "bellUnread": "Notifications, {n} new"
+    "bellUnread": "Notifications, {n} new",
+    "studio": "Studio"
   },
   "cities": {
     "all": "All of Lebanon",
@@ -563,6 +564,56 @@
         "space_rejected": "Your space needs changes",
         "space_archived": "Your space was archived"
       }
+    }
+  },
+  "studio": {
+    "list": {
+      "title": "Your spaces",
+      "lead": "The places you listed, and where each one stands.",
+      "loading": "Loading…",
+      "failed": "We could not load your spaces.",
+      "empty": "You have not listed a space yet.",
+      "add": "List a space",
+      "manage": "Open studio",
+      "draw": "Draw the floor plan",
+      "resubmit": "Send it again",
+      "note": "Our note",
+      "status": {
+        "pending": "Being checked",
+        "approved": "Live",
+        "rejected": "Needs changes",
+        "archived": "Archived"
+      }
+    },
+    "new": {
+      "title": "List your space",
+      "lead": "Tell us about the place. We check every space before it goes live, and you can draw your floor plan while you wait.",
+      "basics": "The basics",
+      "name": "Name",
+      "nameAr": "Name in Arabic (optional)",
+      "description": "What is it like?",
+      "descriptionAr": "Description in Arabic (optional)",
+      "where": "Where is it",
+      "city": "City",
+      "address": "Street and building",
+      "pin": "Click the map, or drag the pin, to mark your door.",
+      "pinLabel": "Map to place your space",
+      "contact": "How guests reach you",
+      "phone": "Phone (optional)",
+      "email": "Email (optional)",
+      "hours": "Opening hours",
+      "opens": "Opens",
+      "closes": "Closes",
+      "modeTitle": "How do bookings work?",
+      "approval": "You say yes first",
+      "approvalText": "Each booking waits for your answer.",
+      "instant": "Instant",
+      "instantText": "A free place is booked at once.",
+      "review": "We will look at it within a few days and email you.",
+      "submit": "Send for review",
+      "sending": "Sending…",
+      "failed": "Could not send your space. Check the fields and try again.",
+      "tooMany": "You have sent a lot of spaces. Try again later."
     }
   }
 }
