@@ -2,9 +2,10 @@ import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, text, t
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
 import { bookingModeEnum, rateUnitEnum, resources, rooms, spaces } from "./spaces";
+import { events } from "./community";
 
 export const bookingStatusEnum = pgEnum("booking_status", ["held", "confirmed", "declined", "expired", "cancelled"]);
-export const occupancyKindEnum = pgEnum("occupancy_kind", ["booking", "closure"]);
+export const occupancyKindEnum = pgEnum("occupancy_kind", ["booking", "closure", "event"]);
 
 export const bookings = pgTable(
   "bookings",
@@ -75,6 +76,8 @@ export const occupancy = pgTable(
     reason: text("reason"),
     // Closing a whole room writes one row per seat; they share a group so they can be shown and removed together.
     groupId: uuid("group_id"),
+    // An event that uses a room takes its places the same way, so nothing else can be booked meanwhile.
+    eventId: uuid("event_id").references(() => events.id, { onDelete: "cascade" }),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -82,6 +85,7 @@ export const occupancy = pgTable(
     index("occupancy_resource_idx").on(t.resourceId, t.startsAt),
     index("occupancy_booking_idx").on(t.bookingId),
     index("occupancy_group_idx").on(t.groupId),
+    index("occupancy_event_idx").on(t.eventId),
     check("occupancy_valid_range", sql`${t.endsAt} > ${t.startsAt}`),
     check("occupancy_kind_link", sql`(${t.kind} = 'booking') = (${t.bookingId} is not null)`),
   ],

@@ -43,6 +43,13 @@
       "when": 1797728120554,
       "tag": "0005_thick_loki",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797728337049,
+      "tag": "0006_event_takes_room",
+      "breakpoints": true
     }
   ]
 }
