@@ -14,20 +14,44 @@ export function AdminStats({ tick }: { tick: number }) {
   const t = useTranslations("admin.stats");
   const locale = useLocale();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
     fetch("/api/v1/admin/stats")
       .then((r) => (r.ok ? (r.json() as Promise<Stats>) : null))
-      .then((d) => live && d && setStats(d))
-      .catch(() => {});
+      .then((d) => {
+        if (!live) return;
+        if (d) setStats(d);
+        setFailed(!d);
+      })
+      .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
   }, [tick]);
-  if (!stats) return null;
+  if (!stats) {
+    // Space is kept, so the page does not jump when the numbers arrive.
+    return failed ? <p className="note bad" role="alert">{t("failed")}</p> : <ul className="tiles three" aria-hidden="true">{[0, 1, 2].map((i) => <li key={i}><b className="num">&nbsp;</b><span>&nbsp;</span></li>)}</ul>;
+  }
 
   const { totals, days, topSpaces } = stats;
-  const delta = totals.bookingsLastWeek > 0 ? Math.round(((totals.bookingsThisWeek - totals.bookingsLastWeek) / totals.bookingsLastWeek) * 100) : null;
+  const change = (() => {
+    const { bookingsThisWeek: now, bookingsLastWeek: before } = totals;
+    if (before === 0) return now > 0 ? { text: t("new"), cls: "up" } : null;
+    const pct = Math.round(((now - before) / before) * 100);
+    if (pct === 0) return { text: "=", cls: "" };
+    return { text: `${pct > 0 ? "▲" : "▼"} ${Math.abs(pct) > 200 ? ">200" : Math.abs(pct)}%`, cls: pct > 0 ? "up" : "down" };
+  })();
+  const dayName = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...opts }).format(new Date(`${iso}T12:00:00Z`));
+  const today = days.at(-1)?.date;
+  /** The day of the month, with the month's name above its first bar and on a month change. */
+  const label = (d: (typeof days)[number], i: number) => (
+    <span className="num">
+      {i === 0 || d.date.endsWith("-01") ? <small>{dayName(d.date, { month: "short" })}</small> : null}
+      {d.date.slice(8)}
+    </span>
+  );
+  const sum = (key: "bookings" | "requests" | "signups") => days.reduce((n, d) => n + d[key], 0);
   const maxBookings = Math.max(1, ...days.map((d) => d.bookings));
   const maxSignups = Math.max(1, ...days.map((d) => d.signups));
   const topMax = Math.max(1, ...topSpaces.map((s) => s.bookings));
@@ -39,18 +63,18 @@ export function AdminStats({ tick }: { tick: number }) {
         <li><b className="num">{totals.approvedSpaces}</b><span>{t("spaces")}</span></li>
         <li>
           <b className="num">{totals.bookingsThisWeek}</b>
-          <span>{t("week")}{delta !== null && <em className={delta >= 0 ? "up" : "down"}> {delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}%</em>}</span>
+          <span>{t("week")}{change && <em className={change.cls}> {change.text}</em>}</span>
         </li>
       </ul>
       <div className="charts">
         <section>
           <h2 className="md">{t("bookings")}</h2>
-          <div className="bars stack" role="img" aria-label={t("bookings")}>
-            {days.map((d) => (
-              <div key={d.date} className="bar" title={`${d.date}: ${d.bookings} (${d.requests} ${t("asked")})`}>
+          <div className="bars stack" role="img" aria-label={t("bookingsAria", { total: sum("bookings"), asked: sum("requests") })}>
+            {days.map((d, i) => (
+              <div key={d.date} className={`bar ${d.date === today ? "today" : ""}`} title={`${dayName(d.date, { weekday: "short", day: "numeric", month: "short" })}: ${d.bookings} (${d.requests} ${t("asked")})`}>
                 <em className="num">{d.bookings || ""}</em>
                 <i style={{ height: `${(d.bookings / maxBookings) * 100}%` }}><b style={{ height: `${d.bookings ? (d.requests / d.bookings) * 100 : 0}%` }} /></i>
-                <span className="num">{d.date.slice(8)}</span>
+                {label(d, i)}
               </div>
             ))}
           </div>
@@ -58,12 +82,12 @@ export function AdminStats({ tick }: { tick: number }) {
         </section>
         <section>
           <h2 className="md">{t("people")}</h2>
-          <div className="bars" role="img" aria-label={t("people")}>
-            {days.map((d) => (
-              <div key={d.date} className="bar" title={`${d.date}: ${d.signups}`}>
+          <div className="bars" role="img" aria-label={t("peopleAria", { total: sum("signups") })}>
+            {days.map((d, i) => (
+              <div key={d.date} className={`bar ${d.date === today ? "today" : ""}`} title={`${dayName(d.date, { weekday: "short", day: "numeric", month: "short" })}: ${d.signups}`}>
                 <em className="num">{d.signups || ""}</em>
                 <i style={{ height: `${(d.signups / maxSignups) * 100}%` }} />
-                <span className="num">{d.date.slice(8)}</span>
+                {label(d, i)}
               </div>
             ))}
           </div>

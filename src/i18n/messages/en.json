@@ -733,12 +733,16 @@
       "title": "The platform at a glance",
       "users": "People",
       "spaces": "Live spaces",
-      "week": "Bookings this week",
+      "week": "Booked for this week",
       "bookings": "Bookings made, last 14 days",
       "instant": "Booked at once",
       "asked": "Needed an answer",
       "people": "New people, last 14 days",
-      "top": "Busiest spaces, last 30 days"
+      "top": "Busiest spaces, last 30 days",
+      "new": "new",
+      "failed": "Could not load the numbers. They will try again soon.",
+      "bookingsAria": "Bookings made in the last 14 days: {total} in all, {asked} needed an answer.",
+      "peopleAria": "New people in the last 14 days: {total} in all."
     }
   }
 }
