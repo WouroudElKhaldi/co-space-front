@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { clockOf } from "@/components/ui/clock";
 import { usePaged } from "@/components/ui/use-paged";
 import { Link } from "@/i18n/navigation";
 
@@ -53,7 +54,7 @@ export function MyBookings() {
   const when = (b: Booking) => {
     const tz = b.timezone;
     const day = new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date(b.startsAt));
-    const clock = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+    const clock = (iso: string) => clockOf(iso, tz);
     return { day, time: `${clock(b.startsAt)} – ${clock(b.endsAt)}` };
   };
 

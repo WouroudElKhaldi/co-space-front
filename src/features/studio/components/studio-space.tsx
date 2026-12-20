@@ -1,5 +1,6 @@
 "use client";
 
+import { clockOf } from "@/components/ui/clock";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { PlanEditor } from "@/features/owners/components/plan-editor";
@@ -119,7 +120,7 @@ function Day({ slug }: { slug: string }) {
     await Promise.all([load(date), loadQueue()]);
   };
 
-  const clock = (s: string) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(s));
+  const clock = (s: string) => clockOf(s, tz);
   const dayLabel = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
   const max = Math.max(0.01, ...days.map((d) => d.occupancy));
   const requests = (rows ?? []).filter((r) => r.status === "held");
