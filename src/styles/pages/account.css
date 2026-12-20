@@ -61,3 +61,5 @@
 .p-account .stu .note{padding:0}
 .p-account .row.adm .msg{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .p-account .row.adm .what a{color:inherit}
+.p-account .danger{border-top:1.5px solid var(--line);padding-top:2rem;display:grid;gap:1rem;justify-items:start}
+.p-account .danger p{margin:0;max-width:34em;color:var(--muted)}
