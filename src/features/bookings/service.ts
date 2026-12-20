@@ -24,7 +24,7 @@ const when = (b: { startsAt: Date; endsAt: Date }, tz = "Asia/Beirut") =>
   `${new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(b.startsAt)} - ${new Intl.DateTimeFormat("en-GB", { timeZone: tz, timeStyle: "short" }).format(b.endsAt)}`;
 
 /** Emails and notifications are sent after the database commit, so a rolled back booking never emails anyone. */
-async function announce(kind: "confirmed" | "requested" | "declined" | "cancelled", booking: Booking, spaceId: string) {
+async function announce(kind: "confirmed" | "requested" | "declined" | "cancelled", booking: Booking, spaceId: string, options: { tellMember?: boolean } = {}) {
   const [info] = await db
     .select({
       memberEmail: s.user.email,
@@ -51,6 +51,16 @@ async function announce(kind: "confirmed" | "requested" | "declined" | "cancelle
       userId: info.ownerId,
       type: kind === "requested" ? "booking.requested" : "booking.cancelled",
       title: bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: "", ...base }).subject,
+      body: `${base.roomName}, ${base.when}`,
+      data: { bookingId: booking.id, spaceId },
+    });
+  }
+  // When the owner answers a request, the person who asked finds the answer in their notifications too.
+  if (options.tellMember && (kind === "confirmed" || kind === "declined")) {
+    await db.insert(s.notifications).values({
+      userId: booking.userId,
+      type: kind === "confirmed" ? "booking.confirmed" : "booking.declined",
+      title: bookingEmail({ kind, to: "", ...base }).subject,
       body: `${base.roomName}, ${base.when}`,
       data: { bookingId: booking.id, spaceId },
     });
@@ -232,7 +242,7 @@ export async function decideBooking(input: { user: SessionUser; id: string; acti
     return changed;
   });
   if (!decided) throw conflict("This request was already answered");
-  await announce(input.action === "confirm" ? "confirmed" : "declined", decided, booking.spaceId);
+  await announce(input.action === "confirm" ? "confirmed" : "declined", decided, booking.spaceId, { tellMember: true });
   return present(decided);
 }
 
