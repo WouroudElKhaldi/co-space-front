@@ -48,3 +48,14 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
   - Refused with 400 and `details.problems`: a room outside the floor, two rooms overlapping (touching edges is fine).
   - A room with bookings cannot change between `seat` and `whole` (409).
 - `DELETE /studio/spaces/:slug/floors/:floorId` only when no room ever had a booking.
+
+## Studio: bookings, closures, occupancy (space owner or admin; anyone else gets 404)
+- `GET /studio/spaces/:slug/bookings?date=YYYY-MM-DD` (one local day) or `?from=&to=` (at most 62 days), optional `roomId` and `status` (default: held and confirmed). Each item: id, room, seats, times, status, price, note, checkInCode, holdExpiresAt and who made it (memberName, memberEmail). Unanswered requests whose time ran out are shown as `expired`.
+- Answer a request with `POST /bookings/:id/decision`, cancel with `POST /bookings/:id/cancel`.
+- `GET /studio/spaces/:slug/closures?from=&to=` closures folded into one entry each: `{ groupId, startsAt, endsAt, reason, rooms: [{id, nameEn}] }`.
+- `POST /studio/spaces/:slug/closures` `{ roomId?, startsAt, endsAt, reason? }` closes one room, or the whole space when `roomId` is left out. 409 with `details.bookings` (who is in the way) if any of that time is booked; nothing is written then.
+- `DELETE /studio/spaces/:slug/closures/:groupId` opens it again.
+- `GET /studio/spaces/:slug/stats?from=YYYY-MM-DD&to=YYYY-MM-DD` the occupancy chart: per local day `{ date, bookedHours, capacityHours, occupancy }` (place-hours, `occupancy` is 0 to 1).
+
+## Quote (public)
+`GET /bookings/quote?spaceSlug&roomId&startsAt&endsAt&seats&unit` returns `{ bookable, issue: null | { rule, message }, priceCents, currency, mode, ... }`. It uses the same rules and prices as `POST /bookings`. `issue.rule` is a booking rule code, `full` (places taken, the price is still shown) or `no_price`.
