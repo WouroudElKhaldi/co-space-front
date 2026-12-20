@@ -29,6 +29,13 @@
       "when": 1797727177569,
       "tag": "0003_floor_version_and_closure_group",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797727776592,
+      "tag": "0004_event_kind_cover_host_schedule",
+      "breakpoints": true
     }
   ]
 }

@@ -40,6 +40,8 @@ export const savedSpaces = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.spaceId] })],
 );
 
+export const eventKindEnum = pgEnum("event_kind", ["social", "learn", "talk", "quiet"]);
+
 export const events = pgTable(
   "events",
   {
@@ -56,12 +58,19 @@ export const events = pgTable(
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
     capacity: integer("capacity").notNull(),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    // All optional: what kind of event it is, one cover photo, who hosts it, and a short schedule.
+    kind: eventKindEnum("kind"),
+    coverUrl: text("cover_url"),
+    hostName: text("host_name"),
+    // A list of { time: "18:30", textEn, textAr }, checked by src/features/events/schema.ts.
+    schedule: jsonb("schedule").$type<unknown[]>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("events_space_idx").on(t.spaceId, t.startsAt),
     check("events_dates_order", sql`${t.endsAt} > ${t.startsAt}`),
     check("events_capacity_positive", sql`${t.capacity} > 0`),
+    check("events_schedule_array", sql`${t.schedule} is null or jsonb_typeof(${t.schedule}) = 'array'`),
   ],
 );
 

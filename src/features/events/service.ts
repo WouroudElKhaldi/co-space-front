@@ -26,12 +26,17 @@ const present = (e: Row, myRsvp?: "going" | "cancelled" | null) => ({
   seatsTaken: e.seatsTaken,
   seatsLeft: Math.max(0, e.capacity - e.seatsTaken),
   cancelled: e.cancelledAt !== null,
+  kind: e.kind,
+  coverUrl: e.coverUrl,
+  hostName: e.hostName,
+  schedule: e.schedule,
+  city: { slug: e.citySlug, nameEn: e.cityNameEn, nameAr: e.cityNameAr },
   ...(myRsvp !== undefined ? { myRsvp } : {}),
 });
 
 const cursorSchema = z.object({ startsAt: z.string(), id: z.string() });
 
-export async function listEvents(query: { limit: number; cursor?: string; spaceSlug?: string; locale: string }, now = new Date()) {
+export async function listEvents(query: { limit: number; cursor?: string; spaceSlug?: string; city?: string; kind?: "social" | "learn" | "talk" | "quiet"; locale: string }, now = new Date()) {
   const after = decodeCursor(query.cursor, cursorSchema);
   const rows = await repo.listUpcoming(db, { ...query, now, after });
   const page = rows.slice(0, query.limit);

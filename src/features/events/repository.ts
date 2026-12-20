@@ -23,6 +23,13 @@ export const eventColumns = {
   endsAt: s.events.endsAt,
   capacity: s.events.capacity,
   cancelledAt: s.events.cancelledAt,
+  kind: s.events.kind,
+  coverUrl: s.events.coverUrl,
+  hostName: s.events.hostName,
+  schedule: s.events.schedule,
+  citySlug: s.cities.slug,
+  cityNameEn: s.cities.nameEn,
+  cityNameAr: s.cities.nameAr,
   seatsTaken: going,
 };
 
@@ -31,6 +38,7 @@ const base = (ex: Executor, locale: string) =>
     .select(eventColumns)
     .from(s.events)
     .innerJoin(s.spaces, eq(s.spaces.id, s.events.spaceId))
+    .innerJoin(s.cities, eq(s.cities.id, s.spaces.cityId))
     .leftJoin(s.spaceTranslations, and(eq(s.spaceTranslations.spaceId, s.spaces.id), eq(s.spaceTranslations.locale, locale)));
 
 export async function findEvent(ex: Executor, id: string, locale = "en") {
@@ -38,7 +46,7 @@ export async function findEvent(ex: Executor, id: string, locale = "en") {
   return row ?? null;
 }
 
-export function listUpcoming(ex: Executor, f: { locale: string; spaceSlug?: string; now: Date; limit: number; after?: { startsAt: string; id: string } }) {
+export function listUpcoming(ex: Executor, f: { locale: string; spaceSlug?: string; city?: string; kind?: (typeof s.eventKindEnum.enumValues)[number]; now: Date; limit: number; after?: { startsAt: string; id: string } }) {
   return base(ex, f.locale)
     .where(
       and(
@@ -46,6 +54,8 @@ export function listUpcoming(ex: Executor, f: { locale: string; spaceSlug?: stri
         isNull(s.events.cancelledAt),
         gt(s.events.startsAt, f.now),
         f.spaceSlug ? eq(s.spaces.slug, f.spaceSlug) : undefined,
+        f.city ? eq(s.cities.slug, f.city) : undefined,
+        f.kind ? eq(s.events.kind, f.kind) : undefined,
         f.after ? sql`(${s.events.startsAt}, ${s.events.id}) > (${new Date(f.after.startsAt)}, ${f.after.id})` : undefined,
       ),
     )

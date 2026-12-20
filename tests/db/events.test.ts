@@ -156,3 +156,47 @@ describe("reading events", () => {
     await expect(rsvp({ user: f.users.member, eventId: row!.id })).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
+
+describe("event details for the new pages", () => {
+  const rich = {
+    kind: "talk" as const,
+    coverUrl: "https://images.example/cover.jpg",
+    hostName: "Lina",
+    schedule: [
+      { time: "18:00", textEn: "Doors open", textAr: "فتح الأبواب" },
+      { time: "18:30", textEn: "Talk", textAr: "الحديث" },
+    ],
+  };
+
+  it("keeps a kind, a cover, a host and a schedule, and lists the city", async () => {
+    const event = await make(rich);
+    expect(event).toMatchObject({ ...rich, city: { slug: f.tag, nameEn: "City", nameAr: "مدينة" } });
+    const plain = await make();
+    expect(plain).toMatchObject({ kind: null, coverUrl: null, hostName: null, schedule: null });
+  });
+
+  it("filters the list by kind and by city", async () => {
+    const talk = await make({ ...rich, title: "A talk" });
+    await make({ kind: "social", title: "A party" });
+    const talks = await listEvents({ limit: 50, locale: "en", city: f.tag, kind: "talk" });
+    expect(talks.items.map((e) => e.id)).toContain(talk.id);
+    expect(talks.items.every((e) => e.kind === "talk")).toBe(true);
+    expect((await listEvents({ limit: 50, locale: "en", city: "no-such-city" })).items).toEqual([]);
+    expect((await listEvents({ limit: 50, locale: "en", city: f.tag, kind: "quiet" })).items).toEqual([]);
+  });
+
+  it("can change and clear the extra fields", async () => {
+    const event = await make(rich);
+    expect(await updateEvent({ user: f.users.owner, eventId: event.id, body: { kind: "learn", hostName: null, schedule: null } })).toMatchObject({ kind: "learn", hostName: null, schedule: null, coverUrl: rich.coverUrl });
+  });
+
+  it("refuses a cover that is not https and a schedule with a bad time", async () => {
+    const { createEventBody } = await import("@/features/events/schema");
+    const base = { title: "Xy", startsAt: new Date(), endsAt: new Date(), capacity: 5 };
+    expect(createEventBody.safeParse({ ...base, coverUrl: "http://images.example/a.jpg" }).success).toBe(false);
+    expect(createEventBody.safeParse({ ...base, coverUrl: "javascript:alert(1)" }).success).toBe(false);
+    expect(createEventBody.safeParse({ ...base, schedule: [{ time: "25:00", textEn: "a", textAr: "ب" }] }).success).toBe(false);
+    expect(createEventBody.safeParse({ ...base, kind: "party" }).success).toBe(false);
+    expect(createEventBody.safeParse({ ...base, ...rich }).success).toBe(true);
+  });
+});
