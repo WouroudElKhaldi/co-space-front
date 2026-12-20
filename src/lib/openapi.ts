@@ -9,6 +9,7 @@ import { createSpaceBody, updateSpaceBody } from "@/features/listing/schema";
 import { listNotificationsQuery, readBody } from "@/features/notifications/service";
 import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
 import { availabilityQuery, detailQuery, listSpacesQuery, photosQuery } from "@/features/spaces/schema";
+import { patchOnboardingBody, tourBody } from "@/features/onboarding/service";
 import { closuresQuery, createClosureBody, statsQuery, studioBookingsQuery } from "@/features/studio/schema";
 
 type Who = "anyone" | "signed in" | "space owner or admin" | "admin";
@@ -20,6 +21,9 @@ type Op = { method: Method; path: string; summary: string; who: Who; query?: z.Z
 export const operations: Op[] = [
   { method: "get", path: "/spaces", summary: "List approved spaces (cards with photos and busy hours)", who: "anyone", query: listSpacesQuery },
   { method: "get", path: "/admin/stats", summary: "Daily numbers, totals and busiest spaces for the admin desk", who: "admin" },
+  { method: "get", path: "/me/onboarding", summary: "Welcome answers and tour progress (owner-like people see show: true until done)", who: "signed in" },
+  { method: "patch", path: "/me/onboarding", summary: "Save welcome answers or finish the welcome", who: "signed in", body: patchOnboardingBody },
+  { method: "post", path: "/me/onboarding/tour", summary: "Start, step, skip, finish or restart the dashboard tour", who: "signed in", body: tourBody },
   { method: "post", path: "/spaces", summary: "List a new space (waits for an admin)", who: "signed in", body: createSpaceBody, status: 201 },
   { method: "get", path: "/spaces/{slug}", summary: "One space with floors, rooms, rates and offers", who: "anyone", query: detailQuery },
   { method: "get", path: "/spaces/{slug}/photos", summary: "All photos of a space, gallery first", who: "anyone", query: photosQuery },

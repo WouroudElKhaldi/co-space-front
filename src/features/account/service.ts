@@ -7,6 +7,7 @@ import { writeAudit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
+import { getOnboarding } from "@/features/onboarding/service";
 
 export const updateMeBody = z
   .object({ name: z.string().trim().min(1).max(80), locale: z.enum(["en", "ar"]) })
@@ -25,7 +26,12 @@ const mine = async (user: SessionUser) => {
   return row;
 };
 
-export const getMe = (user: SessionUser) => mine(user);
+/** The account, plus whether the welcome screen should be shown (owners who have not finished it). */
+export async function getMe(user: SessionUser) {
+  const me = await mine(user);
+  const { show, done } = await getOnboarding({ id: me.id, role: me.role });
+  return { ...me, onboarding: { show, done } };
+}
 
 /** Only the name and the language can be changed here. The email and the role never can. */
 export async function updateMe(user: SessionUser, body: z.infer<typeof updateMeBody>) {
@@ -59,6 +65,7 @@ export async function deleteMe(input: { user: SessionUser; password: string; now
       await tx.update(s.bookings).set({ status: "cancelled", cancelledAt: now }).where(inArray(s.bookings.id, ids));
       await tx.update(s.occupancy).set({ active: false }).where(inArray(s.occupancy.bookingId, ids));
     }
+    await tx.delete(s.ownerProfiles).where(eq(s.ownerProfiles.userId, input.user.id));
     await tx.delete(s.eventRsvps).where(eq(s.eventRsvps.userId, input.user.id));
     await tx.delete(s.savedSpaces).where(eq(s.savedSpaces.userId, input.user.id));
     await tx.delete(s.notifications).where(eq(s.notifications.userId, input.user.id));
