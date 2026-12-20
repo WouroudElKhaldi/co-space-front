@@ -69,3 +69,8 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 - `GET /studio/spaces/:slug/enquiries?status=&limit=&cursor=` the enquiries about my space (owner or admin, anyone else gets 404): `{ items: [{ id, kind, topic, name, email, message, extra, status new|answered|closed, createdAt, spaceSlug }], nextCursor }`.
 - `GET /admin/enquiries` the same for messages that are not about one space (admin only).
 - `PATCH /enquiries/:id` body `{ status }` for the owner of the space (or an admin; general messages: admin only).
+
+## Saved spaces (signed in)
+- `PUT /spaces/:slug/save` saves an approved space (saving again is fine), `DELETE /spaces/:slug/save` removes it (also fine when it was not saved). Both return `{ saved: true|false }`. A space that is not approved gives 404.
+- `GET /me/saved?locale=&limit=&cursor=` my saved spaces as the same cards as `GET /spaces`, ordered by slug. A saved space that is no longer approved is left out.
+- `GET /me/saved/slugs` `{ slugs: [...] }` all my saved slugs, to fill in the hearts on any page with one call.
