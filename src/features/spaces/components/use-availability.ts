@@ -6,9 +6,9 @@ import type { DetailRoom } from "./detail-types";
 export type RoomAvailability = { bookable: boolean; reason: string | null; free: boolean[] | null; wholeFree: boolean | null };
 
 /** Which seats of each room on a floor are free in a time window. Rooms still loading are missing from the map. */
-export function useAvailability(slug: string, rooms: DetailRoom[], startsAt: string | null, endsAt: string | null) {
+export function useAvailability(slug: string, rooms: DetailRoom[], startsAt: string | null, endsAt: string | null, refresh = 0) {
   const [data, setData] = useState<{ key: string; rooms: Record<string, RoomAvailability> } | null>(null);
-  const key = startsAt && endsAt ? `${rooms.map((r) => r.id).join()}|${startsAt}|${endsAt}` : "";
+  const key = startsAt && endsAt ? `${rooms.map((r) => r.id).join()}|${startsAt}|${endsAt}|${refresh}` : "";
 
   useEffect(() => {
     if (!key || !startsAt || !endsAt) return;

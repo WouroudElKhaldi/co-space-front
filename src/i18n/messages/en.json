@@ -315,6 +315,14 @@
       "code": "Check-in code",
       "hostAnswers": "The host answers within a day. Nothing to pay until then.",
       "another": "Book another"
+    },
+    "reviews": {
+      "title": "What is it like to work here?",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "internet": "Internet",
+      "quiet": "Quiet",
+      "daylight": "Daylight",
+      "coffee": "Coffee"
     }
   },
   "auth": {
