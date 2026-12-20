@@ -15,10 +15,12 @@ export function Bell() {
         .then((d: { unreadCount?: number } | null) => setN(d?.unreadCount ?? 0))
         .catch(() => {});
     load();
+    const id = setInterval(() => document.visibilityState === "visible" && load(), 45_000);
     const clear = () => setN(0);
     addEventListener("notices-read", clear);
     addEventListener("focus", load);
     return () => {
+      clearInterval(id);
       removeEventListener("notices-read", clear);
       removeEventListener("focus", load);
     };
