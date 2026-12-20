@@ -24,6 +24,12 @@ npm run lint
 npm test
 ```
 
+Browser tests (the owner welcome and tour, the site theme) drive the real site in the Chrome already on the machine, against the development database with the sample data loaded:
+
+```bash
+npm run e2e
+```
+
 The tests run in their own database, `<name>_test` on the same server. It is created and migrated automatically, so the sample data is never touched.
 
 ## Settings

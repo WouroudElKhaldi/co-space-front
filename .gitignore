@@ -38,3 +38,7 @@ next-env.d.ts
 
 # local embedded Postgres
 /.pgdata
+
+# browser tests
+/test-results/
+/playwright-report/
