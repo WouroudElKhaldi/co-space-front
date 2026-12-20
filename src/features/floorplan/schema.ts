@@ -43,7 +43,7 @@ const roomInput = z
   })
   .superRefine((room, ctx) => {
     if (room.type === "solo_room" && room.capacity !== 1) ctx.addIssue({ code: "custom", path: ["capacity"], message: "A solo room holds one person" });
-    if (room.seats && room.bookingUnit !== "seat") ctx.addIssue({ code: "custom", path: ["seats"], message: "Only a seat room has seats" });
+    if (room.seats?.length && room.bookingUnit !== "seat") ctx.addIssue({ code: "custom", path: ["seats"], message: "Only a seat room has seats" });
   });
 
 export const saveFloorBody = z
@@ -58,7 +58,7 @@ export const saveFloorBody = z
     depthM: metres.pipe(z.number().positive().max(500)),
     fixtures: fixturesSchema.default([]),
     rooms: z.array(roomInput).max(100),
-  })
-  .strict();
+  });
+// Unknown keys are dropped, not refused, so what GET /studio/spaces/:slug/floors returns can be sent back as it is.
 export type SaveFloorBody = z.infer<typeof saveFloorBody>;
 export type RoomInput = SaveFloorBody["rooms"][number];

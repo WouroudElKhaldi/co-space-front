@@ -43,7 +43,7 @@ Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. S
 
 ## Studio: the floor plan (space owner or admin)
 All sizes in metres from the floor's top-left corner, in steps of 0.25.
-- `GET /studio/spaces/:slug/floors` every floor with all rooms (inactive ones too, with `active`), their `seats`, `rates`, `amenities` (slugs) and the floor `version`.
+- `GET /studio/spaces/:slug/floors` returns floors in the same shape `PUT` takes, so a floor can be sent back as it is (keys the save does not know, such as `id` and `spaceId`, are ignored). Seat rooms list their seats in use (`id, name, x, y, rotation, zone`); a whole room has `seats: []` because its one place is not a seat. Every floor with all rooms (inactive ones too, with `active`), their `seats`, `rates`, `amenities` (slugs) and the floor `version`.
 - `POST /studio/spaces/:slug/floors` adds a floor. `PUT /studio/spaces/:slug/floors/:floorId` saves the whole floor in one transaction. Body: `{ version, nameEn, nameAr, level, sortOrder, widthM, depthM, fixtures, rooms: [{ id?, type, nameEn, nameAr, x, y, width, depth, capacity, bookingUnit, bookingMode?, active, amenities, rates: [{unit, priceCents}], seats? }] }`.
   - A room with an `id` is updated, one without is added, one left out is removed.
   - A save made from an old `version` is refused with 409 and `details.currentVersion`.
@@ -95,3 +95,8 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 - `PATCH /studio/spaces/:slug` (lister or admin) any of the fields above except the city, plus `minBookingMinutes`, `maxBookingMinutes`, `maxAdvanceDays`, `holdMinutes`. `openingHours`, when sent, replaces all the hours. `POST /studio/spaces/:slug/submit` sends a turned-down space back to the queue.
 - Admin: `GET /admin/spaces?status=pending|approved|rejected|archived&limit&cursor` oldest first, with `waiting` (how many are pending) and the owner's name and email. `POST /admin/spaces/:slug/decision` `{ action: approve|reject|archive, note? }`: reject needs a note of at least 3 characters; approve works from pending, rejected or archived and turns the owner's role member into owner (an admin stays admin); archive works from approved and is refused (409) while held or confirmed bookings are still coming up. Each answer sends the owner an in-app notification (`space.approved`, `space.rejected`, `space.archived`) and an email, and is written to the activity log. Anyone who is not an admin gets 404.
 - `GET /bookings` items now also carry `spaceNameEn`, `spaceNameAr`, `timezone`, `roomNameEn`, `roomNameAr`, `roomType` and `reviewed`, and a request nobody answered in time shows `status: "expired"`.
+
+## My account (signed in)
+- `GET /me` `{ id, name, email, emailVerified, image, role, locale, createdAt }`: use `role` to show the Studio or Admin links.
+- `PATCH /me` `{ name?, locale?: "en"|"ar" }` (at least one). The email and the role cannot be changed here.
+- `DELETE /me` `{ password }` (5 tries an hour): wrong password 403; 409 while the person still has a space that is not archived; 400 for an account that has no password (Google only). Otherwise the sign-in, saved spaces, notifications, enquiries and places at events are removed, coming bookings are cancelled and their seats freed, and the account becomes "Deleted user" with an unusable address. Past bookings and reviews stay under that name. The browser must sign out afterwards (the session is already gone on the server).

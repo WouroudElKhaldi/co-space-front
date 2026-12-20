@@ -57,6 +57,21 @@ const book = (roomId: string, day: number, seats = 1, user = f.users.member) =>
   createBooking({ user, body: { spaceSlug: f.slug, roomId, startsAt: at(dayFromNow(day), 9), endsAt: at(dayFromNow(day), 10), seats, unit: "hour" } });
 
 describe("reading the plan", () => {
+  it("returns a floor that can be sent straight back to save, and saving it again changes nothing", async () => {
+    // Seats made by the editor always have a place; the fixture's raw rows do not, so give them one.
+    await db.execute(sql`update resources set x = 1.5, y = 1.5 where room_id = ${f.lounge.id}`);
+    const floor = await load();
+    const echoed = saveFloorBody.parse(JSON.parse(JSON.stringify(floor)));
+    expect(echoed.rooms.find((r) => r.id === f.lounge.id)!.seats).toHaveLength(4);
+    const first = await saveFloor({ user: f.users.owner, slug: f.slug, floorId: floor.id, body: echoed });
+    expect(first.floor.version).toBe(2);
+    const again = await load();
+    expect(again.rooms.map((r) => [r.id, r.x, r.y, r.width, r.depth, r.capacity, r.seats.map((s) => [s.id, s.name, s.x, s.y])])).toEqual(
+      floor.rooms.map((r) => [r.id, r.x, r.y, r.width, r.depth, r.capacity, r.seats.map((s) => [s.id, s.name, s.x, s.y])]),
+    );
+    await expect(saveFloor({ user: f.users.owner, slug: f.slug, floorId: floor.id, body: echoed })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
   it("shows the owner every floor with rooms, seats, prices and the version", async () => {
     const floor = await load();
     expect(floor.version).toBe(1);
@@ -99,7 +114,9 @@ describe("saving a floor", () => {
     });
     const pod = saved.floor.rooms.find((r) => r.nameEn === "Pod")!;
     expect(pod).toMatchObject({ amenities: [`${f.tag}-screen`], rates: [expect.objectContaining({ unit: "hour", priceCents: 700 })] });
-    expect(pod.seats).toHaveLength(1);
+    // A whole room has one place, but it is not a seat the editor shows.
+    expect(pod.seats).toEqual([]);
+    expect(Number((await db.execute(sql`select count(*) n from resources where room_id = ${pod.id} and active`)).rows[0]!.n)).toBe(1);
     const desks = saved.floor.rooms.find((r) => r.nameEn === "Desks")!;
     expect(desks.seats).toHaveLength(6);
     expect(desks.seats.every((s) => s.x! >= 6 && s.x! <= 12 && s.y! >= 6 && s.y! <= 10)).toBe(true);
@@ -166,7 +183,9 @@ describe("seats follow the capacity", () => {
       r.capacity = 2;
       r.seats = others.map((s) => ({ id: s.id, name: s.name, x: room.x + 1, y: room.y + 1, rotation: 0, zone: null }));
     });
-    expect(roomOf(saved.floor, room.id).seats.find((s) => s.id === seatId)).toMatchObject({ active: false });
+    // The seat is kept for the booking but no longer shown to the editor.
+    expect(roomOf(saved.floor, room.id).seats.find((s) => s.id === seatId)).toBeUndefined();
+    expect((await db.execute(sql`select active from resources where id = ${seatId}`)).rows[0]).toMatchObject({ active: false });
     expect(saved.affectedBookings).toEqual([expect.objectContaining({ id: booking.id, memberName: "member" })]);
     expect(await getBooking(f.users.member, booking.id)).toMatchObject({ status: "confirmed" });
   });

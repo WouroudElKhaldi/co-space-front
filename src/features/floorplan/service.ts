@@ -41,7 +41,7 @@ function checkBody(body: SaveFloorBody) {
   });
   if (problems.length) throw invalid("The floor plan has problems", { problems });
   for (const room of body.rooms) {
-    if (!room.seats) continue;
+    if (!room.seats || room.bookingUnit !== "seat") continue;
     if (room.active && room.seats.length !== room.capacity) throw invalid(`${room.nameEn}: the number of seats must equal the capacity`);
     for (const seat of room.seats) {
       if (seat.x < room.x || seat.y < room.y || seat.x > room.x + room.width || seat.y > room.y + room.depth) {

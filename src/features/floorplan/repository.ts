@@ -108,7 +108,8 @@ export async function studioFloors(ex: Executor, spaceId: string, onlyFloorId?: 
         ...room,
         amenities: amenityRows.filter((a) => a.roomId === room.id).map((a) => a.slug),
         rates: rates.filter((r) => r.roomId === room.id).map(({ roomId: _r, ...r }) => r),
-        seats: resources.filter((r) => r.roomId === room.id).map(({ roomId: _r, ...r }) => r),
+        // Only the seats in use: a seat that was deactivated is history, and the editor must not send it back.
+        seats: room.bookingUnit === "whole" ? [] : resources.filter((r) => r.roomId === room.id && r.active).map(({ roomId: _r, ...r }) => r),
       })),
   }));
 }
