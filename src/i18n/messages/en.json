@@ -429,5 +429,81 @@
       "tooMany": "Too many tries. Please wait a little.",
       "failed": "Something went wrong. Please try again."
     }
+  },
+  "owners": {
+    "meta": "For owners",
+    "hero": {
+      "title": "Fill every chair.",
+      "lead": "Put your space online the way it really looks, take bookings, and get paid at the door.",
+      "draw": "Draw your floor plan",
+      "talk": "Talk to us"
+    },
+    "draw": {
+      "title": "Draw your place the way it is.",
+      "lead": "No two spaces look alike. Add your floors and rooms, and choose how each one is booked. Try it now, no account needed."
+    },
+    "editor": {
+      "ground": "Ground floor",
+      "floorN": "Floor {n}",
+      "addFloor": "Add a floor",
+      "removeFloor": "Remove this floor",
+      "floors": "floors",
+      "rooms": "rooms",
+      "people": "people",
+      "planLabel": "Floor plan editor",
+      "addRoom": "Add a room",
+      "orTap": "Or tap a room to change it.",
+      "nameIt": "What do you call it?",
+      "howMany": "How many people?",
+      "fewer": "Fewer",
+      "more": "More",
+      "bookedBy": "How is it booked?",
+      "bySeat": "Seat by seat",
+      "byRoom": "The whole room",
+      "price": "Price an hour",
+      "size": "{w} × {h} metres. Drag it, or pull the corner.",
+      "done": "Done",
+      "remove": "Remove",
+      "noSpace": "No room left on this floor. Make something smaller, or add a floor.",
+      "wentBack": "That spot is taken, so it went back.",
+      "full": "It is full at this size. Pull the corner to make it bigger."
+    },
+    "day": {
+      "title": "Then run the day from one page.",
+      "lead": "Who is coming, when, and where they'll sit.",
+      "arriving": "Arriving today",
+      "here": "Here",
+      "checkIn": "Check in",
+      "what": {
+        "desk": "Desk 4, full day",
+        "pod": "Zoom pod, 1 hour",
+        "room": "Balcony room, 3 hours",
+        "lounge": "Private lounge, 2 places"
+      },
+      "howFull": "How full you are",
+      "earn": "What could it earn?",
+      "desks": "Desks you rent out",
+      "pricePerDay": "Price a day",
+      "howFullAvg": "How full, on average",
+      "month": "a month, over 22 working days. Simple maths, not a promise."
+    },
+    "steps": {
+      "send": {
+        "title": "Send your plan and photos",
+        "text": "Photos for every room, as many as you like."
+      },
+      "check": {
+        "title": "We check it with you",
+        "text": "We make sure what people see is what they'll find."
+      },
+      "open": {
+        "title": "Open the door",
+        "text": "Instant booking, or only when you say yes. You choose for each room."
+      }
+    },
+    "cta": {
+      "title": "Got empty desks?",
+      "button": "List your space"
+    }
   }
 }
