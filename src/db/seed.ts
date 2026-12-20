@@ -4,7 +4,11 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { seatGrid } from "../features/floorplan/layout";
-import { checkFloorPlan, type Fixture } from "../features/spaces/floor-plan";
+import { hashPassword } from "better-auth/crypto";
+import { checkFloorPlan } from "../features/spaces/floor-plan";
+import { addActivity, type RoomInfo } from "./seed-activity";
+import { fx, type RoomType, type SeedRoom, type SeedSpace } from "./seed-types";
+import { hoursBySlug, moreSpaces, secondFloors } from "./seed-spaces";
 import { galleries, roomPhotos } from "./seed-photos";
 import * as s from "./schema/index";
 
@@ -22,37 +26,6 @@ const at = (daysFromNow: number, hour: number) => {
   return d;
 };
 
-type RoomType = (typeof s.roomTypeEnum.enumValues)[number];
-type SeedRoom = {
-  type: RoomType;
-  en: string;
-  ar: string;
-  x: number;
-  y: number;
-  w: number;
-  d: number;
-  capacity: number;
-  mode?: "instant" | "approval";
-  amenities?: string[];
-};
-type SeedFloor = { en: string; ar: string; level: number; w: number; d: number; fixtures?: Fixture[]; rooms: SeedRoom[] };
-type SeedSpace = {
-  slug: string;
-  owner: string;
-  city: string;
-  status: "approved" | "pending";
-  mode: "instant" | "approval";
-  address: string;
-  lat: number;
-  lng: number;
-  en: [string, string];
-  ar: [string, string];
-  amenities: string[];
-  floors: SeedFloor[];
-};
-
-const fx = (kind: Fixture["kind"], x: number, y: number, width: number, depth: number): Fixture => ({ kind, x, y, width, depth, rotation: 0 });
-
 // A lounge or open area is booked by seat; everything else is booked whole.
 const seatTypes: RoomType[] = ["open_area", "shared_lounge", "private_lounge"];
 
@@ -68,7 +41,7 @@ const prices: Record<RoomType, Partial<Record<"hour" | "day" | "month", number>>
   solo_room: { hour: 1500, day: 8000, month: 120000 },
 };
 
-const spacesToSeed: SeedSpace[] = [
+const firstSpaces: SeedSpace[] = [
   {
     slug: "shubbak",
     owner: "u-owner1",
@@ -279,6 +252,20 @@ const spacesToSeed: SeedSpace[] = [
   },
 ];
 
+const spacesToSeed: SeedSpace[] = [...firstSpaces, ...moreSpaces].map((x) => (secondFloors[x.slug] ? { ...x, floors: [...x.floors, secondFloors[x.slug]!] } : x));
+
+const ruleSets: { en: string; ar: string }[] = [
+  { en: "Take calls in the pods or the phone areas.", ar: "الرجاء إجراء المكالمات في الكبائن المخصصة." },
+  { en: "Clean your seat before you leave.", ar: "الرجاء ترك المقعد نظيفاً عند المغادرة." },
+  { en: "Keep the volume low in shared rooms.", ar: "الرجاء خفض الصوت في الغرف المشتركة." },
+  { en: "Food is fine at the tables, not at the desks.", ar: "الطعام مسموح على الطاولات وليس على المكاتب." },
+  { en: "Please arrive within 15 minutes of your start time.", ar: "الرجاء الوصول خلال ١٥ دقيقة من موعد البدء." },
+  { en: "Leave rooms the way you found them.", ar: "الرجاء ترك الغرف كما وجدتها." },
+];
+
+const demoNames = ["Hadi Mansour", "Yara Aoun", "Tarek Jabbour", "Rita Khalil", "Fadi Najjar", "Zeina Sleiman", "Elie Chahine", "Dina Hobeika", "Jad Karam", "Noor Daher", "Ghada Hamdan", "Pierre Abi Nader", "Salma Itani", "Bassam Fakhoury"];
+const demoAccounts = demoNames.map((name, i) => ({ id: `u-demo-${i}`, name, email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}@cospace.test`, locale: i % 4 === 3 ? "ar" : "en" }));
+
 // Seats of a seat room, in a grid inside the room.
 function seatPositions(room: SeedRoom) {
   return seatGrid({ x: room.x, y: room.y, width: room.w, depth: room.d }, room.capacity).map((p, i) => ({
@@ -297,7 +284,14 @@ async function main() {
     { id: "u-owner2", name: "Karim Saab", email: "karim@cospace.test", emailVerified: true, role: "owner" },
     { id: "u-member1", name: "Lina Khoury", email: "lina@cospace.test", emailVerified: true },
     { id: "u-member2", name: "Omar Fares", email: "omar@cospace.test", emailVerified: true, locale: "ar" },
+    { id: "u-owner", name: "Maya Frem", email: "owner@cospace.test", emailVerified: true, role: "owner" },
+    { id: "u-member", name: "Sami Rizk", email: "member@cospace.test", emailVerified: true },
+    ...demoAccounts.map((a) => ({ ...a, emailVerified: true })),
   ]);
+  // Everyone signs in with the same local password.
+  const hashed = await hashPassword("correct-horse-battery");
+  const everyone = await db.select({ id: s.user.id }).from(s.user);
+  await db.insert(s.account).values(everyone.map((u) => ({ id: `acc-${u.id}`, userId: u.id, accountId: u.id, providerId: "credential", password: hashed })));
 
   const cities = await db
     .insert(s.cities)
@@ -306,6 +300,8 @@ async function main() {
       { slug: "tripoli", nameEn: "Tripoli", nameAr: "طرابلس", lat: 34.4367, lng: 35.8497 },
       { slug: "byblos", nameEn: "Byblos", nameAr: "جبيل", lat: 34.123, lng: 35.6519 },
       { slug: "batroun", nameEn: "Batroun", nameAr: "البترون", lat: 34.2553, lng: 35.6581 },
+      { slug: "saida", nameEn: "Saida", nameAr: "صيدا", lat: 33.5631, lng: 35.3689 },
+      { slug: "zahle", nameEn: "Zahle", nameAr: "زحلة", lat: 33.8497, lng: 35.9020 },
     ])
     .returning();
   const cityId = (slug: string) => cities.find((c) => c.slug === slug)!.id;
@@ -356,27 +352,31 @@ async function main() {
   );
   await db.insert(s.spaceAmenities).values(spacesToSeed.flatMap((x) => x.amenities.map((a) => ({ spaceId: spaceId(x.slug), amenityId: amenityId(a) }))));
   await db.insert(s.spaceRules).values(
-    spaceRows.flatMap((r) => [
-      { spaceId: r.id, locale: "en", text: "Take calls in the pods or the phone areas.", position: 0 },
-      { spaceId: r.id, locale: "en", text: "Clean your seat before you leave.", position: 1 },
-      { spaceId: r.id, locale: "ar", text: "الرجاء إجراء المكالمات في الكبائن المخصصة.", position: 0 },
-      { spaceId: r.id, locale: "ar", text: "الرجاء ترك المقعد نظيفاً عند المغادرة.", position: 1 },
-    ]),
+    spaceRows.flatMap((r, i) =>
+      [0, 1, 2 + (i % 4)].flatMap((k, position) => [
+        { spaceId: r.id, locale: "en", text: ruleSets[k]!.en, position },
+        { spaceId: r.id, locale: "ar", text: ruleSets[k]!.ar, position },
+      ]),
+    ),
   );
   await db.insert(s.spaceImages).values(
     spacesToSeed.flatMap((x) => (galleries[x.slug] ?? []).map((photo, sortOrder) => ({ spaceId: spaceId(x.slug), ...photo, sortOrder }))),
   );
-  // Monday to Friday 08:00-20:00, Saturday 09:00-14:00 (weekday 0 is Sunday).
+  // Monday to Friday 08:00-20:00 and Saturday 09:00-14:00 unless the space has its own hours (weekday 0 is Sunday).
+  const defaultHours = [
+    { weekdays: [1, 2, 3, 4, 5], opens: "08:00", closes: "20:00" },
+    { weekdays: [6], opens: "09:00", closes: "14:00" },
+  ];
   await db.insert(s.openingHours).values(
-    spaceRows.flatMap((r) => [
-      ...[1, 2, 3, 4, 5].map((weekday) => ({ spaceId: r.id, weekday, opensAt: "08:00", closesAt: "20:00" })),
-      { spaceId: r.id, weekday: 6, opensAt: "09:00", closesAt: "14:00" },
-    ]),
+    spacesToSeed.flatMap((x) =>
+      (x.hours ?? hoursBySlug[x.slug] ?? defaultHours).flatMap((h) => h.weekdays.map((weekday) => ({ spaceId: spaceId(x.slug), weekday, opensAt: h.opens, closesAt: h.closes }))),
+    ),
   );
 
   // Floors, rooms, seats and prices. Every floor goes through the same plan check the owner's editor will use.
   const roomIds = new Map<string, string>(); // "slug/room name" -> id
   const resourceIdsByRoom = new Map<string, string[]>();
+  const roomInfos: RoomInfo[] = [];
   for (const sp of spacesToSeed) {
     for (const [index, f] of sp.floors.entries()) {
       const problems = checkFloorPlan({
@@ -415,7 +415,7 @@ async function main() {
         await db.insert(s.spaceImages).values((roomPhotos[def.type] ?? []).map((photo, sortOrder) => ({ spaceId: spaceId(sp.slug), roomId: room.id, ...photo, sortOrder })));
         if (def.amenities?.length) await db.insert(s.roomAmenities).values(def.amenities.map((a) => ({ roomId: room.id, amenityId: amenityId(a) })));
         await db.insert(s.rates).values(
-          Object.entries(prices[def.type]).map(([unit, priceCents]) => ({ roomId: room.id, unit: unit as "hour" | "day" | "month", priceCents: priceCents! })),
+          Object.entries(prices[def.type]).map(([unit, priceCents]) => ({ roomId: room.id, unit: unit as "hour" | "day" | "month", priceCents: Math.round((priceCents! * (sp.factor ?? 1)) / 50) * 50 })),
         );
         const seats =
           room.bookingUnit === "seat"
@@ -423,6 +423,7 @@ async function main() {
             : [{ name: def.en, x: def.x + def.w / 2, y: def.y + def.d / 2, zone: null as string | null }];
         const resources = await db.insert(s.resources).values(seats.map((p) => ({ roomId: room.id, name: p.name, x: p.x, y: p.y, zone: p.zone }))).returning();
         resourceIdsByRoom.set(room.id, resources.map((x) => x.id));
+        roomInfos.push({ key: `${sp.slug}/${def.en}`, slug: sp.slug, id: room.id, type: def.type, seat: room.bookingUnit === "seat", hourCents: Math.round(((prices[def.type].hour ?? 0) * (sp.factor ?? 1)) / 50) * 50, resources: resources.map((x) => x.id) });
       }
     }
   }
@@ -541,7 +542,17 @@ async function main() {
   await db.insert(s.notifications).values({ userId: "u-owner1", type: "booking.requested", title: "New booking request", body: "Omar Fares asked for the Roof hall.", data: { bookingId: hallBooking!.id } });
   await db.insert(s.enquiries).values({ kind: "yearly", spaceId: spaceId("warak"), userId: "u-member1", name: "Lina Khoury", email: "lina@cospace.test", message: "Can I rent the Focus room for a year?" });
 
-  console.log("sample data added");
+  const approved = spacesToSeed.filter((x) => x.status === "approved").map((x) => x.slug);
+  const stats = await addActivity({
+    db,
+    spaceId,
+    rooms: roomInfos,
+    approvedSlugs: approved,
+    members: ["u-member", "u-member1", "u-member2", ...demoAccounts.map((a) => a.id)],
+    ownerOf: Object.fromEntries(spacesToSeed.map((x) => [x.slug, x.owner])),
+    names: Object.fromEntries((await db.select({ id: s.user.id, name: s.user.name }).from(s.user)).map((u) => [u.id, u.name])),
+  });
+  console.log("sample data added", stats);
 }
 
 main()
