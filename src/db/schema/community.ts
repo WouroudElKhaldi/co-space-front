@@ -2,7 +2,7 @@ import { check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timest
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
 import { bookings } from "./bookings";
-import { spaces } from "./spaces";
+import { rooms, spaces } from "./spaces";
 
 export const reviews = pgTable(
   "reviews",
@@ -47,6 +47,7 @@ export const events = pgTable(
     spaceId: uuid("space_id")
       .notNull()
       .references(() => spaces.id, { onDelete: "cascade" }),
+    roomId: uuid("room_id").references(() => rooms.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),

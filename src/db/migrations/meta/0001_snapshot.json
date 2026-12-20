@@ -1,6 +1,6 @@
 {
-  "id": "8f84705c-1f81-4d60-85c4-4b86d815db98",
-  "prevId": "f5b71c2a-c85f-464d-b318-95222f08f90f",
+  "id": "6a90fcb1-a20b-4dcc-a25c-e0baad6553cd",
+  "prevId": "0932f9b8-0364-4e9c-bf94-c4abe89d60aa",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -549,14 +549,27 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name": {
-          "name": "name",
+        "name_en": {
+          "name": "name_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_ar": {
+          "name": "name_ar",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
         "level": {
           "name": "level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "sort_order": {
+          "name": "sort_order",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -573,6 +586,13 @@
           "type": "double precision",
           "primaryKey": false,
           "notNull": true
+        },
+        "fixtures": {
+          "name": "fixtures",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
         }
       },
       "indexes": {
@@ -581,6 +601,12 @@
           "columns": [
             {
               "expression": "space_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sort_order",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -608,12 +634,25 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "floors_space_level": {
+          "name": "floors_space_level",
+          "columns": [
+            "space_id",
+            "level"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
       "policies": {},
       "checkConstraints": {
         "floors_size_positive": {
           "name": "floors_size_positive",
           "value": "\"floors\".\"width_m\" > 0 and \"floors\".\"depth_m\" > 0"
+        },
+        "floors_fixtures_array": {
+          "name": "floors_fixtures_array",
+          "value": "jsonb_typeof(\"floors\".\"fixtures\") = 'array'"
         }
       },
       "isRLSEnabled": false
@@ -821,11 +860,17 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
+        "room_id": {
+          "name": "room_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "resource_id": {
           "name": "resource_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "unit": {
           "name": "unit",
@@ -848,8 +893,66 @@
           "default": "'USD'"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "rates_room_unit": {
+          "name": "rates_room_unit",
+          "columns": [
+            {
+              "expression": "room_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "unit",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"rates\".\"room_id\" is not null",
+          "concurrently": false
+        },
+        "rates_resource_unit": {
+          "name": "rates_resource_unit",
+          "columns": [
+            {
+              "expression": "resource_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "unit",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"rates\".\"resource_id\" is not null",
+          "concurrently": false
+        }
+      },
       "foreignKeys": {
+        "rates_room_id_rooms_id_fk": {
+          "name": "rates_room_id_rooms_id_fk",
+          "tableFrom": "rates",
+          "columnsFrom": [
+            "room_id"
+          ],
+          "tableTo": "rooms",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
         "rates_resource_id_resources_id_fk": {
           "name": "rates_resource_id_resources_id_fk",
           "tableFrom": "rates",
@@ -865,18 +968,13 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "rates_resource_unit": {
-          "name": "rates_resource_unit",
-          "columns": [
-            "resource_id",
-            "unit"
-          ],
-          "nullsNotDistinct": false
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "rates_one_owner": {
+          "name": "rates_one_owner",
+          "value": "(\"rates\".\"room_id\" is null) <> (\"rates\".\"resource_id\" is null)"
+        },
         "rates_price_nonnegative": {
           "name": "rates_price_nonnegative",
           "value": "\"rates\".\"price_cents\" >= 0"
@@ -895,22 +993,9 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "space_id": {
-          "name": "space_id",
+        "room_id": {
+          "name": "room_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "floor_id": {
-          "name": "floor_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "type": {
-          "name": "type",
-          "type": "resource_type",
-          "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },
@@ -919,13 +1004,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "capacity": {
-          "name": "capacity",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
         },
         "x": {
           "name": "x",
@@ -958,27 +1036,14 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "metadata": {
-          "name": "metadata",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
         }
       },
       "indexes": {
-        "resources_space_idx": {
-          "name": "resources_space_idx",
+        "resources_room_idx": {
+          "name": "resources_room_idx",
           "columns": [
             {
-              "expression": "space_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "type",
+              "expression": "room_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -991,22 +1056,209 @@
         }
       },
       "foreignKeys": {
-        "resources_space_id_spaces_id_fk": {
-          "name": "resources_space_id_spaces_id_fk",
+        "resources_room_id_rooms_id_fk": {
+          "name": "resources_room_id_rooms_id_fk",
           "tableFrom": "resources",
           "columnsFrom": [
-            "space_id"
+            "room_id"
           ],
-          "tableTo": "spaces",
+          "tableTo": "rooms",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "resources_room_name": {
+          "name": "resources_room_name",
+          "columns": [
+            "room_id",
+            "name"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "resources_rotation_range": {
+          "name": "resources_rotation_range",
+          "value": "\"resources\".\"rotation\" between 0 and 359"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.room_amenities": {
+      "name": "room_amenities",
+      "schema": "",
+      "columns": {
+        "room_id": {
+          "name": "room_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amenity_id": {
+          "name": "amenity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "room_amenities_room_id_rooms_id_fk": {
+          "name": "room_amenities_room_id_rooms_id_fk",
+          "tableFrom": "room_amenities",
+          "columnsFrom": [
+            "room_id"
+          ],
+          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
-        "resources_floor_id_floors_id_fk": {
-          "name": "resources_floor_id_floors_id_fk",
-          "tableFrom": "resources",
+        "room_amenities_amenity_id_amenities_id_fk": {
+          "name": "room_amenities_amenity_id_amenities_id_fk",
+          "tableFrom": "room_amenities",
+          "columnsFrom": [
+            "amenity_id"
+          ],
+          "tableTo": "amenities",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "room_amenities_room_id_amenity_id_pk": {
+          "name": "room_amenities_room_id_amenity_id_pk",
+          "columns": [
+            "room_id",
+            "amenity_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rooms": {
+      "name": "rooms",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "floor_id": {
+          "name": "floor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "room_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_en": {
+          "name": "name_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_ar": {
+          "name": "name_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "x": {
+          "name": "x",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "y": {
+          "name": "y",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "width": {
+          "name": "width",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depth": {
+          "name": "depth",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "capacity": {
+          "name": "capacity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "booking_unit": {
+          "name": "booking_unit",
+          "type": "booking_unit",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "booking_mode": {
+          "name": "booking_mode",
+          "type": "booking_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "rooms_floor_idx": {
+          "name": "rooms_floor_idx",
+          "columns": [
+            {
+              "expression": "floor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "rooms_floor_id_floors_id_fk": {
+          "name": "rooms_floor_id_floors_id_fk",
+          "tableFrom": "rooms",
           "columnsFrom": [
             "floor_id"
           ],
@@ -1015,29 +1267,28 @@
             "id"
           ],
           "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "resources_space_name": {
-          "name": "resources_space_name",
-          "columns": [
-            "space_id",
-            "name"
-          ],
-          "nullsNotDistinct": false
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "resources_capacity_positive": {
-          "name": "resources_capacity_positive",
-          "value": "\"resources\".\"capacity\" > 0"
+        "rooms_size_positive": {
+          "name": "rooms_size_positive",
+          "value": "\"rooms\".\"width\" > 0 and \"rooms\".\"depth\" > 0"
         },
-        "resources_rotation_range": {
-          "name": "resources_rotation_range",
-          "value": "\"resources\".\"rotation\" between 0 and 359"
+        "rooms_position_nonnegative": {
+          "name": "rooms_position_nonnegative",
+          "value": "\"rooms\".\"x\" >= 0 and \"rooms\".\"y\" >= 0"
+        },
+        "rooms_capacity_positive": {
+          "name": "rooms_capacity_positive",
+          "value": "\"rooms\".\"capacity\" >= 1"
+        },
+        "rooms_solo_is_one": {
+          "name": "rooms_solo_is_one",
+          "value": "\"rooms\".\"type\" <> 'solo_room' or \"rooms\".\"capacity\" = 1"
         }
       },
       "isRLSEnabled": false
@@ -1119,21 +1370,34 @@
           "primaryKey": false,
           "notNull": true
         },
+        "room_id": {
+          "name": "room_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "url": {
           "name": "url",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "alt": {
-          "name": "alt",
+        "alt_en": {
+          "name": "alt_en",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "default": "''"
         },
-        "position": {
-          "name": "position",
+        "alt_ar": {
+          "name": "alt_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "sort_order": {
+          "name": "sort_order",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -1151,7 +1415,22 @@
               "nulls": "last"
             },
             {
-              "expression": "position",
+              "expression": "sort_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "space_images_room_idx": {
+          "name": "space_images_room_idx",
+          "columns": [
+            {
+              "expression": "room_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1171,6 +1450,19 @@
             "space_id"
           ],
           "tableTo": "spaces",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "space_images_room_id_rooms_id_fk": {
+          "name": "space_images_room_id_rooms_id_fk",
+          "tableFrom": "space_images",
+          "columnsFrom": [
+            "room_id"
+          ],
+          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
@@ -1699,11 +1991,18 @@
           "primaryKey": false,
           "notNull": true
         },
-        "resource_id": {
-          "name": "resource_id",
+        "room_id": {
+          "name": "room_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "seats": {
+          "name": "seats",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         },
         "starts_at": {
           "name": "starts_at",
@@ -1857,11 +2156,11 @@
           "method": "btree",
           "concurrently": false
         },
-        "bookings_resource_idx": {
-          "name": "bookings_resource_idx",
+        "bookings_room_idx": {
+          "name": "bookings_room_idx",
           "columns": [
             {
-              "expression": "resource_id",
+              "expression": "room_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1922,13 +2221,13 @@
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
-        "bookings_resource_id_resources_id_fk": {
-          "name": "bookings_resource_id_resources_id_fk",
+        "bookings_room_id_rooms_id_fk": {
+          "name": "bookings_room_id_rooms_id_fk",
           "tableFrom": "bookings",
           "columnsFrom": [
-            "resource_id"
+            "room_id"
           ],
-          "tableTo": "resources",
+          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
@@ -1969,6 +2268,10 @@
       },
       "policies": {},
       "checkConstraints": {
+        "bookings_seats_positive": {
+          "name": "bookings_seats_positive",
+          "value": "\"bookings\".\"seats\" >= 1"
+        },
         "bookings_valid_range": {
           "name": "bookings_valid_range",
           "value": "\"bookings\".\"ends_at\" > \"bookings\".\"starts_at\""
@@ -2074,6 +2377,21 @@
           "with": {},
           "method": "btree",
           "concurrently": false
+        },
+        "occupancy_booking_idx": {
+          "name": "occupancy_booking_idx",
+          "columns": [
+            {
+              "expression": "booking_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
         }
       },
       "foreignKeys": {
@@ -2118,15 +2436,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "occupancy_booking_id_unique": {
-          "name": "occupancy_booking_id_unique",
-          "columns": [
-            "booking_id"
-          ],
-          "nullsNotDistinct": false
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
         "occupancy_valid_range": {
@@ -2375,6 +2685,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "room_id": {
+          "name": "room_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "title": {
           "name": "title",
           "type": "text",
@@ -2450,6 +2766,19 @@
           ],
           "onUpdate": "no action",
           "onDelete": "cascade"
+        },
+        "events_room_id_rooms_id_fk": {
+          "name": "events_room_id_rooms_id_fk",
+          "tableFrom": "events",
+          "columnsFrom": [
+            "room_id"
+          ],
+          "tableTo": "rooms",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -2787,6 +3116,14 @@
         "approval"
       ]
     },
+    "public.booking_unit": {
+      "name": "booking_unit",
+      "schema": "public",
+      "values": [
+        "seat",
+        "whole"
+      ]
+    },
     "public.rate_unit": {
       "name": "rate_unit",
       "schema": "public",
@@ -2796,13 +3133,18 @@
         "month"
       ]
     },
-    "public.resource_type": {
-      "name": "resource_type",
+    "public.room_type": {
+      "name": "room_type",
       "schema": "public",
       "values": [
-        "desk",
-        "office",
-        "meeting_room"
+        "open_area",
+        "shared_lounge",
+        "private_lounge",
+        "zoom_pod",
+        "meeting_room",
+        "workshop_room",
+        "event_hall",
+        "solo_room"
       ]
     },
     "public.space_status": {

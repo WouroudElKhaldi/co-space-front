@@ -13,6 +13,7 @@ import {
   time,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   bigint,
 } from "drizzle-orm/pg-core";
@@ -21,7 +22,18 @@ import { user } from "./auth";
 
 export const spaceStatusEnum = pgEnum("space_status", ["pending", "approved", "rejected", "archived"]);
 export const bookingModeEnum = pgEnum("booking_mode", ["instant", "approval"]);
-export const resourceTypeEnum = pgEnum("resource_type", ["desk", "office", "meeting_room"]);
+export const roomTypeEnum = pgEnum("room_type", [
+  "open_area",
+  "shared_lounge",
+  "private_lounge",
+  "zoom_pod",
+  "meeting_room",
+  "workshop_room",
+  "event_hall",
+  "solo_room",
+]);
+// seat: one resource per seat, a guest asks for N seats. whole: the room is one resource.
+export const bookingUnitEnum = pgEnum("booking_unit", ["seat", "whole"]);
 export const rateUnitEnum = pgEnum("rate_unit", ["hour", "day", "month"]);
 
 export const cities = pgTable("cities", {
@@ -93,11 +105,14 @@ export const spaceImages = pgTable(
     spaceId: uuid("space_id")
       .notNull()
       .references(() => spaces.id, { onDelete: "cascade" }),
+    // Null means the main gallery of the space.
+    roomId: uuid("room_id").references(() => rooms.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
-    alt: text("alt").notNull().default(""),
-    position: integer("position").notNull().default(0),
+    altEn: text("alt_en").notNull().default(""),
+    altAr: text("alt_ar").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
   },
-  (t) => [index("space_images_space_idx").on(t.spaceId, t.position)],
+  (t) => [index("space_images_space_idx").on(t.spaceId, t.sortOrder), index("space_images_room_idx").on(t.roomId)],
 );
 
 export const amenities = pgTable("amenities", {
@@ -161,56 +176,113 @@ export const floors = pgTable(
     spaceId: uuid("space_id")
       .notNull()
       .references(() => spaces.id, { onDelete: "cascade" }),
-    name: text("name").notNull(),
+    nameEn: text("name_en").notNull(),
+    nameAr: text("name_ar").notNull(),
+    // Can be negative for a basement.
     level: integer("level").notNull().default(0),
-    // Size of the floor in metres. Positions of resources are measured from its top-left corner.
+    sortOrder: integer("sort_order").notNull().default(0),
+    // Size of the floor in metres. Everything on the floor is measured from its top-left corner.
     widthM: doublePrecision("width_m").notNull(),
     depthM: doublePrecision("depth_m").notNull(),
+    // Things that cannot be booked: doors, stairs, lifts, toilets, kitchen, plants, windows.
+    // A list of { kind, x, y, width, depth, rotation }, validated by src/features/spaces/floor-plan.ts.
+    fixtures: jsonb("fixtures").$type<unknown[]>().notNull().default([]),
   },
-  (t) => [index("floors_space_idx").on(t.spaceId), check("floors_size_positive", sql`${t.widthM} > 0 and ${t.depthM} > 0`)],
+  (t) => [
+    index("floors_space_idx").on(t.spaceId, t.sortOrder),
+    unique("floors_space_level").on(t.spaceId, t.level),
+    check("floors_size_positive", sql`${t.widthM} > 0 and ${t.depthM} > 0`),
+    check("floors_fixtures_array", sql`jsonb_typeof(${t.fixtures}) = 'array'`),
+  ],
 );
 
+// A part of a floor that people book: a lounge, a pod, a meeting room, an event hall...
+export const rooms = pgTable(
+  "rooms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    floorId: uuid("floor_id")
+      .notNull()
+      .references(() => floors.id, { onDelete: "cascade" }),
+    type: roomTypeEnum("type").notNull(),
+    nameEn: text("name_en").notNull(),
+    nameAr: text("name_ar").notNull(),
+    // Rectangle on the floor, in metres from its top-left corner.
+    x: doublePrecision("x").notNull(),
+    y: doublePrecision("y").notNull(),
+    width: doublePrecision("width").notNull(),
+    depth: doublePrecision("depth").notNull(),
+    capacity: integer("capacity").notNull(),
+    bookingUnit: bookingUnitEnum("booking_unit").notNull(),
+    // Overrides the space's mode, so an event hall can need approval while desks are instant.
+    bookingMode: bookingModeEnum("booking_mode"),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [
+    index("rooms_floor_idx").on(t.floorId),
+    check("rooms_size_positive", sql`${t.width} > 0 and ${t.depth} > 0`),
+    check("rooms_position_nonnegative", sql`${t.x} >= 0 and ${t.y} >= 0`),
+    check("rooms_capacity_positive", sql`${t.capacity} >= 1`),
+    check("rooms_solo_is_one", sql`${t.type} <> 'solo_room' or ${t.capacity} = 1`),
+  ],
+);
+
+export const roomAmenities = pgTable(
+  "room_amenities",
+  {
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    amenityId: uuid("amenity_id")
+      .notNull()
+      .references(() => amenities.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.roomId, t.amenityId] })],
+);
+
+// What a booking takes: one per seat (a seat room) or one for the whole room.
+// Seat resources of a lounge are not numbered for the guest; the service takes N free ones under a lock.
 export const resources = pgTable(
   "resources",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    spaceId: uuid("space_id")
+    roomId: uuid("room_id")
       .notNull()
-      .references(() => spaces.id, { onDelete: "cascade" }),
-    floorId: uuid("floor_id").references(() => floors.id, { onDelete: "set null" }),
-    type: resourceTypeEnum("type").notNull(),
+      .references(() => rooms.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    capacity: integer("capacity").notNull().default(1),
-    // Where it sits on its floor: metres from the top-left corner, and a turn in degrees.
+    // Where a seat sits, in metres from the floor's top-left corner, and a turn in degrees.
     x: doublePrecision("x"),
     y: doublePrecision("y"),
     rotation: integer("rotation").notNull().default(0),
-    // Part of the room, for filtering and for the layout (window, middle, lounge, quiet).
+    // Part of the room, for filtering (window, middle, lounge, quiet).
     zone: text("zone"),
     active: boolean("active").notNull().default(true),
-    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   },
   (t) => [
-    index("resources_space_idx").on(t.spaceId, t.type),
-    unique("resources_space_name").on(t.spaceId, t.name),
-    check("resources_capacity_positive", sql`${t.capacity} > 0`),
+    index("resources_room_idx").on(t.roomId),
+    unique("resources_room_name").on(t.roomId, t.name),
     check("resources_rotation_range", sql`${t.rotation} between 0 and 359`),
   ],
 );
 
+// A price belongs to a room, or to one resource to override the room's price.
 export const rates = pgTable(
   "rates",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    resourceId: uuid("resource_id")
-      .notNull()
-      .references(() => resources.id, { onDelete: "cascade" }),
+    roomId: uuid("room_id").references(() => rooms.id, { onDelete: "cascade" }),
+    resourceId: uuid("resource_id").references(() => resources.id, { onDelete: "cascade" }),
     unit: rateUnitEnum("unit").notNull(),
     // Whole cents.
     priceCents: bigint("price_cents", { mode: "number" }).notNull(),
     currency: text("currency").notNull().default("USD"),
   },
-  (t) => [unique("rates_resource_unit").on(t.resourceId, t.unit), check("rates_price_nonnegative", sql`${t.priceCents} >= 0`)],
+  (t) => [
+    uniqueIndex("rates_room_unit").on(t.roomId, t.unit).where(sql`${t.roomId} is not null`),
+    uniqueIndex("rates_resource_unit").on(t.resourceId, t.unit).where(sql`${t.resourceId} is not null`),
+    check("rates_one_owner", sql`(${t.roomId} is null) <> (${t.resourceId} is null)`),
+    check("rates_price_nonnegative", sql`${t.priceCents} >= 0`),
+  ],
 );
 
 export const offers = pgTable(

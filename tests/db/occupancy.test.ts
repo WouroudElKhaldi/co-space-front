@@ -16,7 +16,12 @@ beforeEach(async () => {
     `insert into spaces (owner_id, city_id, slug, address, lat, lng) values ('u1', $1, 't', 'x', 33, 35) returning id`,
     [city.rows[0].id],
   );
-  const resource = await client.query(`insert into resources (space_id, type, name) values ($1, 'desk', 'D1') returning id`, [space.rows[0].id]);
+  const floor = await client.query(`insert into floors (space_id, name_en, name_ar, width_m, depth_m) values ($1, 'F', 'ط', 10, 10) returning id`, [space.rows[0].id]);
+  const room = await client.query(
+    `insert into rooms (floor_id, type, name_en, name_ar, x, y, width, depth, capacity, booking_unit) values ($1, 'open_area', 'R', 'غ', 0, 0, 5, 5, 4, 'seat') returning id`,
+    [floor.rows[0].id],
+  );
+  const resource = await client.query(`insert into resources (room_id, name) values ($1, 'Seat 1') returning id`, [room.rows[0].id]);
   resourceId = resource.rows[0].id;
 });
 afterEach(() => client.query("rollback"));

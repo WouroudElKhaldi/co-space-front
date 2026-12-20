@@ -1,7 +1,7 @@
-import { bigint, boolean, check, index, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
-import { bookingModeEnum, rateUnitEnum, resources, spaces } from "./spaces";
+import { bookingModeEnum, rateUnitEnum, resources, rooms, spaces } from "./spaces";
 
 export const bookingStatusEnum = pgEnum("booking_status", ["held", "confirmed", "declined", "expired", "cancelled"]);
 export const occupancyKindEnum = pgEnum("occupancy_kind", ["booking", "closure"]);
@@ -16,9 +16,11 @@ export const bookings = pgTable(
     spaceId: uuid("space_id")
       .notNull()
       .references(() => spaces.id, { onDelete: "restrict" }),
-    resourceId: uuid("resource_id")
+    roomId: uuid("room_id")
       .notNull()
-      .references(() => resources.id, { onDelete: "restrict" }),
+      .references(() => rooms.id, { onDelete: "restrict" }),
+    // How many seats, for a seat room. A whole room is always 1.
+    seats: integer("seats").notNull().default(1),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
     status: bookingStatusEnum("status").notNull(),
@@ -43,7 +45,8 @@ export const bookings = pgTable(
   (t) => [
     index("bookings_user_idx").on(t.userId, t.startsAt),
     index("bookings_space_idx").on(t.spaceId, t.startsAt),
-    index("bookings_resource_idx").on(t.resourceId, t.startsAt),
+    index("bookings_room_idx").on(t.roomId, t.startsAt),
+    check("bookings_seats_positive", sql`${t.seats} >= 1`),
     index("bookings_hold_idx").on(t.holdExpiresAt).where(sql`${t.status} = 'held'`),
     unique("bookings_user_idempotency").on(t.userId, t.idempotencyKey),
     check("bookings_valid_range", sql`${t.endsAt} > ${t.startsAt}`),
@@ -66,8 +69,8 @@ export const occupancy = pgTable(
     kind: occupancyKindEnum("kind").notNull(),
     // False once the booking is declined, expired or cancelled; the row stays for history.
     active: boolean("active").notNull().default(true),
+    // One booking can hold several resources (several seats of a lounge).
     bookingId: uuid("booking_id")
-      .unique()
       .references(() => bookings.id, { onDelete: "cascade" }),
     reason: text("reason"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
@@ -75,6 +78,7 @@ export const occupancy = pgTable(
   },
   (t) => [
     index("occupancy_resource_idx").on(t.resourceId, t.startsAt),
+    index("occupancy_booking_idx").on(t.bookingId),
     check("occupancy_valid_range", sql`${t.endsAt} > ${t.startsAt}`),
     check("occupancy_kind_link", sql`(${t.kind} = 'booking') = (${t.bookingId} is not null)`),
   ],

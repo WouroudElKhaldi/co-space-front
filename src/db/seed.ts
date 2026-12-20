@@ -3,6 +3,7 @@
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { checkFloorPlan, type Fixture } from "../features/spaces/floor-plan";
 import * as s from "./schema/index";
 
 if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed in production");
@@ -18,6 +19,275 @@ const at = (daysFromNow: number, hour: number) => {
   d.setUTCHours(hour, 0, 0, 0);
   return d;
 };
+
+type RoomType = (typeof s.roomTypeEnum.enumValues)[number];
+type SeedRoom = {
+  type: RoomType;
+  en: string;
+  ar: string;
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  capacity: number;
+  mode?: "instant" | "approval";
+  amenities?: string[];
+};
+type SeedFloor = { en: string; ar: string; level: number; w: number; d: number; fixtures?: Fixture[]; rooms: SeedRoom[] };
+type SeedSpace = {
+  slug: string;
+  owner: string;
+  city: string;
+  status: "approved" | "pending";
+  mode: "instant" | "approval";
+  address: string;
+  lat: number;
+  lng: number;
+  en: [string, string];
+  ar: [string, string];
+  amenities: string[];
+  floors: SeedFloor[];
+};
+
+const fx = (kind: Fixture["kind"], x: number, y: number, width: number, depth: number): Fixture => ({ kind, x, y, width, depth, rotation: 0 });
+
+// A lounge or open area is booked by seat; everything else is booked whole.
+const seatTypes: RoomType[] = ["open_area", "shared_lounge", "private_lounge"];
+
+// Prices in cents per room type. A private lounge costs more than a shared one for its setup.
+const prices: Record<RoomType, Partial<Record<"hour" | "day" | "month", number>>> = {
+  open_area: { hour: 300, day: 1500, month: 15000 },
+  shared_lounge: { hour: 250, day: 1200 },
+  private_lounge: { hour: 600, day: 3000, month: 30000 },
+  zoom_pod: { hour: 800 },
+  meeting_room: { hour: 2000, day: 12000 },
+  workshop_room: { hour: 4000, day: 25000 },
+  event_hall: { hour: 8000, day: 50000 },
+  solo_room: { hour: 1500, day: 8000, month: 120000 },
+};
+
+const spacesToSeed: SeedSpace[] = [
+  {
+    slug: "shubbak",
+    owner: "u-owner1",
+    city: "beirut",
+    status: "approved",
+    mode: "instant",
+    address: "Armenia Street, Gemmayze, Beirut",
+    lat: 33.8972,
+    lng: 35.5171,
+    en: ["Shubbak", "Three floors in an old Gemmayze house: desks and lounges below, workshops above, an event hall on the roof."],
+    ar: ["شبّاك", "ثلاثة طوابق في بيت قديم في الجميزة: مكاتب وصالات في الأسفل، وورش في الأعلى، وقاعة فعاليات على السطح."],
+    amenities: ["wifi", "coffee", "printer", "ac", "generator", "kitchen"],
+    floors: [
+      {
+        en: "Ground floor",
+        ar: "الطابق الأرضي",
+        level: 0,
+        w: 18,
+        d: 12,
+        fixtures: [fx("door", 8, 11.8, 2, 0.2), fx("stairs", 15, 8, 2.5, 3), fx("toilet", 12, 8, 2, 3), fx("kitchen", 0, 10, 5, 2), fx("plant", 9, 5.5, 0.6, 0.6)],
+        rooms: [
+          { type: "open_area", en: "Open desks", ar: "المكاتب المفتوحة", x: 0, y: 0, w: 10, d: 6, capacity: 12, amenities: ["screen"] },
+          { type: "shared_lounge", en: "Garden lounge", ar: "صالة الحديقة", x: 10, y: 0, w: 8, d: 6, capacity: 8, amenities: ["coffee-service"] },
+          { type: "zoom_pod", en: "Pod 1", ar: "كبينة 1", x: 0, y: 6, w: 3, d: 3, capacity: 1, amenities: ["soundproof", "screen"] },
+          { type: "zoom_pod", en: "Pod 2", ar: "كبينة 2", x: 3, y: 6, w: 3, d: 3, capacity: 1, amenities: ["soundproof", "screen"] },
+          { type: "solo_room", en: "Quiet room", ar: "الغرفة الهادئة", x: 6, y: 6, w: 3, d: 3, capacity: 1, amenities: ["soundproof"] },
+        ],
+      },
+      {
+        en: "First floor",
+        ar: "الطابق الأول",
+        level: 1,
+        w: 18,
+        d: 12,
+        fixtures: [fx("stairs", 15, 8, 2.5, 3), fx("window", 0, 0, 18, 0.2), fx("lift", 12, 9, 2, 2.5)],
+        rooms: [
+          { type: "private_lounge", en: "Library lounge", ar: "صالة المكتبة", x: 0, y: 0, w: 9, d: 7, capacity: 10, mode: "approval", amenities: ["screen", "coffee-service", "soundproof"] },
+          { type: "meeting_room", en: "Brick room", ar: "غرفة الطوب", x: 9, y: 0, w: 6, d: 5, capacity: 8, amenities: ["screen", "whiteboard"] },
+          { type: "workshop_room", en: "Workshop", ar: "الورشة", x: 9, y: 5, w: 9, d: 7, capacity: 14, mode: "approval", amenities: ["projector", "whiteboard", "standing-desks"] },
+        ],
+      },
+      {
+        en: "Roof",
+        ar: "السطح",
+        level: 2,
+        w: 16,
+        d: 12,
+        fixtures: [fx("stairs", 13, 9, 2.5, 3), fx("plant", 1, 11, 1, 1)],
+        rooms: [
+          { type: "event_hall", en: "Roof hall", ar: "قاعة السطح", x: 0, y: 0, w: 13, d: 9, capacity: 80, mode: "approval", amenities: ["sound-system", "projector", "coffee-service"] },
+          { type: "solo_room", en: "Sky room", ar: "غرفة السماء", x: 13, y: 0, w: 3, d: 3, capacity: 1, amenities: ["soundproof"] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "warak",
+    owner: "u-owner1",
+    city: "beirut",
+    status: "approved",
+    mode: "instant",
+    address: "Hamra Street, Hamra, Beirut",
+    lat: 33.8959,
+    lng: 35.4829,
+    en: ["Warak", "A bright floor in the middle of Hamra, quiet by the windows and busy by the coffee."],
+    ar: ["ورق", "طابق مشرق في قلب الحمرا، هادئ قرب النوافذ وحيوي قرب القهوة."],
+    amenities: ["wifi", "coffee", "ac", "generator"],
+    floors: [
+      {
+        en: "Main floor",
+        ar: "الطابق الرئيسي",
+        level: 0,
+        w: 16,
+        d: 10,
+        fixtures: [fx("door", 7, 9.8, 2, 0.2), fx("toilet", 13, 7, 3, 3), fx("window", 0, 0, 16, 0.2)],
+        rooms: [
+          { type: "open_area", en: "Open desks", ar: "المكاتب المفتوحة", x: 0, y: 0, w: 10, d: 6, capacity: 12, amenities: ["screen"] },
+          { type: "meeting_room", en: "Cedar room", ar: "غرفة الأرز", x: 10, y: 0, w: 6, d: 5, capacity: 6, amenities: ["screen", "whiteboard"] },
+          { type: "zoom_pod", en: "Call pod", ar: "كبينة المكالمات", x: 10, y: 5, w: 3, d: 2, capacity: 1, amenities: ["soundproof"] },
+          { type: "solo_room", en: "Focus room", ar: "غرفة التركيز", x: 0, y: 6, w: 3, d: 4, capacity: 1, amenities: ["soundproof"] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "warsheh",
+    owner: "u-owner2",
+    city: "tripoli",
+    status: "approved",
+    mode: "instant",
+    address: "El Mina, Tripoli",
+    lat: 34.4528,
+    lng: 35.8187,
+    en: ["Warsheh", "A workshop-style space near the old port of Tripoli, made for teams that build things."],
+    ar: ["ورشة", "مساحة بطابع الورشة قرب الميناء القديم في طرابلس، لفرق تصنع الأشياء."],
+    amenities: ["wifi", "coffee", "parking", "generator"],
+    floors: [
+      {
+        en: "Workshop floor",
+        ar: "طابق الورشة",
+        level: 0,
+        w: 14,
+        d: 9,
+        fixtures: [fx("door", 6, 8.8, 2, 0.2), fx("kitchen", 8, 6, 3, 3)],
+        rooms: [
+          { type: "workshop_room", en: "Main workshop", ar: "الورشة الرئيسية", x: 0, y: 0, w: 8, d: 9, capacity: 16, amenities: ["projector", "whiteboard", "standing-desks"] },
+          { type: "shared_lounge", en: "Harbour lounge", ar: "صالة الميناء", x: 8, y: 0, w: 6, d: 5, capacity: 6, amenities: ["coffee-service"] },
+          { type: "meeting_room", en: "Soap room", ar: "غرفة الصابون", x: 11, y: 6, w: 3, d: 3, capacity: 4, amenities: ["whiteboard"] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "tawleh",
+    owner: "u-owner2",
+    city: "beirut",
+    status: "approved",
+    mode: "approval",
+    address: "Badaro Street, Badaro, Beirut",
+    lat: 33.8748,
+    lng: 35.5148,
+    en: ["Tawleh", "Long shared tables in Badaro. Everyone works at the same table, and the owner approves each booking."],
+    ar: ["طاولة", "طاولات مشتركة طويلة في بدارو. الجميع يعمل على الطاولة نفسها، ويوافق المالك على كل حجز."],
+    amenities: ["wifi", "coffee", "ac", "printer"],
+    floors: [
+      {
+        en: "Ground floor",
+        ar: "الطابق الأرضي",
+        level: 0,
+        w: 12,
+        d: 8,
+        fixtures: [fx("door", 5, 7.8, 2, 0.2), fx("stairs", 9, 4, 2.5, 3)],
+        rooms: [
+          { type: "open_area", en: "The long table", ar: "الطاولة الطويلة", x: 0, y: 0, w: 12, d: 4, capacity: 14, amenities: ["screen"] },
+          { type: "shared_lounge", en: "Sofa corner", ar: "ركن الأرائك", x: 0, y: 4, w: 6, d: 4, capacity: 5, amenities: ["coffee-service"] },
+          { type: "zoom_pod", en: "Pod", ar: "كبينة", x: 6, y: 4, w: 2.5, d: 2.5, capacity: 1, amenities: ["soundproof"] },
+        ],
+      },
+      {
+        en: "Upstairs",
+        ar: "الطابق العلوي",
+        level: 1,
+        w: 12,
+        d: 8,
+        fixtures: [fx("stairs", 9, 4, 2.5, 3)],
+        rooms: [
+          { type: "meeting_room", en: "Room A", ar: "غرفة أ", x: 0, y: 0, w: 5, d: 4, capacity: 6, amenities: ["screen"] },
+          { type: "meeting_room", en: "Room B", ar: "غرفة ب", x: 5, y: 0, w: 5, d: 4, capacity: 6, amenities: ["whiteboard"] },
+          { type: "private_lounge", en: "Quiet lounge", ar: "الصالة الهادئة", x: 0, y: 4, w: 8, d: 4, capacity: 6, mode: "approval", amenities: ["soundproof", "screen"] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "rasif",
+    owner: "u-owner1",
+    city: "byblos",
+    status: "approved",
+    mode: "instant",
+    address: "Old Port, Byblos",
+    lat: 34.121,
+    lng: 35.648,
+    en: ["Rasif", "Desks on the quay at the old port of Byblos, with the boats just outside."],
+    ar: ["رصيف", "مكاتب على الرصيف عند الميناء القديم في جبيل، والقوارب خارج النافذة مباشرة."],
+    amenities: ["wifi", "coffee", "ac"],
+    floors: [
+      {
+        en: "Quay floor",
+        ar: "طابق الرصيف",
+        level: 0,
+        w: 12,
+        d: 8,
+        fixtures: [fx("door", 5, 7.8, 2, 0.2), fx("window", 0, 0, 12, 0.2)],
+        rooms: [
+          { type: "open_area", en: "Sea desks", ar: "مكاتب البحر", x: 0, y: 0, w: 8, d: 8, capacity: 8, amenities: ["screen"] },
+          { type: "solo_room", en: "Lighthouse room", ar: "غرفة المنارة", x: 8, y: 0, w: 4, d: 4, capacity: 1, amenities: ["soundproof"] },
+          { type: "zoom_pod", en: "Pod", ar: "كبينة", x: 8, y: 4, w: 4, d: 4, capacity: 1, amenities: ["soundproof"] },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "fanous",
+    owner: "u-owner2",
+    city: "batroun",
+    status: "pending",
+    mode: "approval",
+    address: "Old Town, Batroun",
+    lat: 34.2553,
+    lng: 35.6585,
+    en: ["Fanous", "A small lantern-lit space in the old town of Batroun, opening soon."],
+    ar: ["فانوس", "مساحة صغيرة مضاءة بالفوانيس في البلدة القديمة في البترون، تفتح قريباً."],
+    amenities: ["wifi", "ac"],
+    floors: [
+      {
+        en: "Main floor",
+        ar: "الطابق الرئيسي",
+        level: 0,
+        w: 10,
+        d: 8,
+        fixtures: [fx("door", 4, 7.8, 2, 0.2)],
+        rooms: [
+          { type: "open_area", en: "Lantern desks", ar: "مكاتب الفانوس", x: 0, y: 0, w: 6, d: 8, capacity: 6 },
+          { type: "meeting_room", en: "Small room", ar: "الغرفة الصغيرة", x: 6, y: 0, w: 4, d: 4, capacity: 4, amenities: ["screen"] },
+        ],
+      },
+    ],
+  },
+];
+
+// Seats of a seat room, in a grid inside the room.
+function seatPositions(room: SeedRoom) {
+  const cols = Math.max(1, Math.ceil(Math.sqrt((room.capacity * room.w) / room.d)));
+  const rows = Math.ceil(room.capacity / cols);
+  return Array.from({ length: room.capacity }, (_, i) => ({
+    name: `Seat ${i + 1}`,
+    x: Math.round((room.x + ((i % cols) + 0.5) * (room.w / cols)) * 100) / 100,
+    y: Math.round((room.y + (Math.floor(i / cols) + 0.5) * (room.d / rows)) * 100) / 100,
+    zone: room.type === "open_area" ? (i % cols < cols / 2 ? "window" : "middle") : "lounge",
+  }));
+}
 
 async function main() {
   await db.execute(sql`truncate "user", cities, amenities restart identity cascade`);
@@ -35,11 +305,11 @@ async function main() {
     .values([
       { slug: "beirut", nameEn: "Beirut", nameAr: "بيروت", lat: 33.8938, lng: 35.5018 },
       { slug: "tripoli", nameEn: "Tripoli", nameAr: "طرابلس", lat: 34.4367, lng: 35.8497 },
-      { slug: "jounieh", nameEn: "Jounieh", nameAr: "جونية", lat: 33.9808, lng: 35.6178 },
-      { slug: "saida", nameEn: "Saida", nameAr: "صيدا", lat: 33.5631, lng: 35.3689 },
+      { slug: "byblos", nameEn: "Byblos", nameAr: "جبيل", lat: 34.123, lng: 35.6519 },
+      { slug: "batroun", nameEn: "Batroun", nameAr: "البترون", lat: 34.2553, lng: 35.6581 },
     ])
     .returning();
-  const city = (slug: string) => cities.find((c) => c.slug === slug)!.id;
+  const cityId = (slug: string) => cities.find((c) => c.slug === slug)!.id;
 
   const amenities = await db
     .insert(s.amenities)
@@ -50,88 +320,50 @@ async function main() {
       { slug: "parking", nameEn: "Parking", nameAr: "موقف سيارات", icon: "parking" },
       { slug: "ac", nameEn: "Air conditioning", nameAr: "تكييف", icon: "snowflake" },
       { slug: "generator", nameEn: "Backup power", nameAr: "كهرباء احتياطية", icon: "zap" },
-      { slug: "phone-booth", nameEn: "Phone booths", nameAr: "كبائن هاتف", icon: "phone" },
       { slug: "kitchen", nameEn: "Kitchen", nameAr: "مطبخ", icon: "utensils" },
+      { slug: "screen", nameEn: "Screen", nameAr: "شاشة", icon: "monitor" },
+      { slug: "whiteboard", nameEn: "Whiteboard", nameAr: "سبورة", icon: "presentation" },
+      { slug: "projector", nameEn: "Projector", nameAr: "جهاز عرض", icon: "projector" },
+      { slug: "sound-system", nameEn: "Sound system", nameAr: "نظام صوت", icon: "speaker" },
+      { slug: "soundproof", nameEn: "Soundproof", nameAr: "عازل للصوت", icon: "volume-x" },
+      { slug: "coffee-service", nameEn: "Coffee service", nameAr: "خدمة قهوة", icon: "coffee" },
+      { slug: "standing-desks", nameEn: "Standing desks", nameAr: "مكاتب للوقوف", icon: "arrow-up" },
     ])
     .returning();
-  const amenityIds = (...slugs: string[]) => slugs.map((slug) => amenities.find((a) => a.slug === slug)!.id);
+  const amenityId = (slug: string) => amenities.find((a) => a.slug === slug)!.id;
 
   const spaceRows = await db
     .insert(s.spaces)
-    .values([
-      {
-        ownerId: "u-owner1",
-        cityId: city("beirut"),
-        slug: "hamra-hub",
-        status: "approved",
-        bookingMode: "instant",
-        address: "Hamra Street, Beirut",
-        lat: 33.8959,
-        lng: 35.4829,
-      },
-      {
-        ownerId: "u-owner1",
-        cityId: city("beirut"),
-        slug: "gemmayze-loft",
-        status: "approved",
-        bookingMode: "approval",
-        address: "Armenia Street, Gemmayze, Beirut",
-        lat: 33.8972,
-        lng: 35.5171,
-      },
-      {
-        ownerId: "u-owner2",
-        cityId: city("tripoli"),
-        slug: "mina-workspace",
-        status: "approved",
-        bookingMode: "instant",
-        address: "Al Mina, Tripoli",
-        lat: 34.4528,
-        lng: 35.8187,
-      },
-      {
-        ownerId: "u-owner2",
-        cityId: city("jounieh"),
-        slug: "bay-desk",
-        status: "pending",
-        bookingMode: "approval",
-        address: "Jounieh Bay Road",
-        lat: 33.9745,
-        lng: 35.6091,
-      },
-    ])
+    .values(
+      spacesToSeed.map((x) => ({
+        ownerId: x.owner,
+        cityId: cityId(x.city),
+        slug: x.slug,
+        status: x.status,
+        bookingMode: x.mode,
+        address: x.address,
+        lat: x.lat,
+        lng: x.lng,
+      })),
+    )
     .returning();
-  const space = (slug: string) => spaceRows.find((r) => r.slug === slug)!;
+  const spaceId = (slug: string) => spaceRows.find((r) => r.slug === slug)!.id;
 
-  const names: Record<string, [string, string, string, string]> = {
-    "hamra-hub": ["Hamra Hub", "A bright open floor in the middle of Hamra, with quiet desks by the windows.", "حمرا هب", "طابق مفتوح ومشرق في قلب الحمرا، مع مكاتب هادئة قرب النوافذ."],
-    "gemmayze-loft": ["Gemmayze Loft", "A loft with exposed brick, private offices and a meeting room.", "غاليري لوفت", "لوفت بجدران من الطوب، ومكاتب خاصة وغرفة اجتماعات."],
-    "mina-workspace": ["Mina Workspace", "A calm workspace near the old port of Tripoli.", "مساحة الميناء", "مساحة عمل هادئة قرب الميناء القديم في طرابلس."],
-    "bay-desk": ["Bay Desk", "Desks with a sea view, opening soon.", "باي ديسك", "مكاتب مطلة على البحر، تفتح قريباً."],
-  };
   await db.insert(s.spaceTranslations).values(
-    Object.entries(names).flatMap(([slug, [nameEn, descEn, nameAr, descAr]]) => [
-      { spaceId: space(slug).id, locale: "en", name: nameEn, description: descEn },
-      { spaceId: space(slug).id, locale: "ar", name: nameAr, description: descAr },
+    spacesToSeed.flatMap((x) => [
+      { spaceId: spaceId(x.slug), locale: "en", name: x.en[0], description: x.en[1] },
+      { spaceId: spaceId(x.slug), locale: "ar", name: x.ar[0], description: x.ar[1] },
     ]),
   );
-
-  await db.insert(s.spaceAmenities).values([
-    ...amenityIds("wifi", "coffee", "ac", "generator", "phone-booth").map((amenityId) => ({ spaceId: space("hamra-hub").id, amenityId })),
-    ...amenityIds("wifi", "coffee", "printer", "ac", "generator", "kitchen").map((amenityId) => ({ spaceId: space("gemmayze-loft").id, amenityId })),
-    ...amenityIds("wifi", "coffee", "parking", "generator").map((amenityId) => ({ spaceId: space("mina-workspace").id, amenityId })),
-    ...amenityIds("wifi", "ac").map((amenityId) => ({ spaceId: space("bay-desk").id, amenityId })),
-  ]);
-
+  await db.insert(s.spaceAmenities).values(spacesToSeed.flatMap((x) => x.amenities.map((a) => ({ spaceId: spaceId(x.slug), amenityId: amenityId(a) }))));
   await db.insert(s.spaceRules).values(
     spaceRows.flatMap((r) => [
-      { spaceId: r.id, locale: "en", text: "Keep calls to the phone booths.", position: 0 },
-      { spaceId: r.id, locale: "en", text: "Clean your desk before you leave.", position: 1 },
+      { spaceId: r.id, locale: "en", text: "Take calls in the pods or the phone areas.", position: 0 },
+      { spaceId: r.id, locale: "en", text: "Clean your seat before you leave.", position: 1 },
       { spaceId: r.id, locale: "ar", text: "الرجاء إجراء المكالمات في الكبائن المخصصة.", position: 0 },
-      { spaceId: r.id, locale: "ar", text: "الرجاء ترك المكتب نظيفاً عند المغادرة.", position: 1 },
+      { spaceId: r.id, locale: "ar", text: "الرجاء ترك المقعد نظيفاً عند المغادرة.", position: 1 },
     ]),
   );
-
   // Monday to Friday 08:00-20:00, Saturday 09:00-14:00 (weekday 0 is Sunday).
   await db.insert(s.openingHours).values(
     spaceRows.flatMap((r) => [
@@ -140,53 +372,62 @@ async function main() {
     ]),
   );
 
-  // One floor per space with a grid of desks, plus an office and a meeting room where the space has them.
-  const resourceIds: Record<string, string[]> = {};
-  for (const r of spaceRows) {
-    const [floor] = await db.insert(s.floors).values({ spaceId: r.id, name: "Main floor", level: 0, widthM: 14, depthM: 9 }).returning();
-    const zones = ["window", "window", "middle", "middle", "lounge"] as const;
-    const desks = Array.from({ length: 10 }, (_, i) => ({
-      spaceId: r.id,
-      floorId: floor!.id,
-      type: "desk" as const,
-      name: `Desk ${i + 1}`,
-      capacity: 1,
-      x: 2 + (i % 5) * 2.4,
-      y: i < 5 ? 1.5 : 4,
-      rotation: i < 5 ? 0 : 180,
-      zone: zones[i % 5],
-    }));
-    const extras =
-      r.slug === "gemmayze-loft"
-        ? [
-            { spaceId: r.id, floorId: floor!.id, type: "office" as const, name: "Office A", capacity: 4, x: 11, y: 2, rotation: 0, zone: "private" },
-            { spaceId: r.id, floorId: floor!.id, type: "meeting_room" as const, name: "Brick Room", capacity: 8, x: 11, y: 6.5, rotation: 0, zone: "private" },
-          ]
-        : r.slug === "hamra-hub"
-          ? [{ spaceId: r.id, floorId: floor!.id, type: "meeting_room" as const, name: "Cedar Room", capacity: 6, x: 11, y: 6.5, rotation: 0, zone: "private" }]
-          : [];
-    const rows = await db.insert(s.resources).values([...desks, ...extras]).returning();
-    resourceIds[r.slug] = rows.map((x) => x.id);
-    await db.insert(s.rates).values(
-      rows.flatMap((x) =>
-        x.type === "desk"
-          ? [
-              { resourceId: x.id, unit: "hour" as const, priceCents: 300 },
-              { resourceId: x.id, unit: "day" as const, priceCents: 1500 },
-              { resourceId: x.id, unit: "month" as const, priceCents: 15000 },
-            ]
-          : x.type === "office"
-            ? [
-                { resourceId: x.id, unit: "day" as const, priceCents: 9000 },
-                { resourceId: x.id, unit: "month" as const, priceCents: 90000 },
-              ]
-            : [{ resourceId: x.id, unit: "hour" as const, priceCents: 2000 }],
-      ),
-    );
+  // Floors, rooms, seats and prices. Every floor goes through the same plan check the owner's editor will use.
+  const roomIds = new Map<string, string>(); // "slug/room name" -> id
+  const resourceIdsByRoom = new Map<string, string[]>();
+  for (const sp of spacesToSeed) {
+    for (const [index, f] of sp.floors.entries()) {
+      const problems = checkFloorPlan({
+        floor: { widthM: f.w, depthM: f.d },
+        rooms: f.rooms.map((r) => ({ id: r.en, x: r.x, y: r.y, width: r.w, depth: r.d })),
+        fixtures: f.fixtures,
+      });
+      if (problems.length) throw new Error(`${sp.slug} / ${f.en}: ${JSON.stringify(problems)}`);
+
+      const [floor] = await db
+        .insert(s.floors)
+        .values({ spaceId: spaceId(sp.slug), nameEn: f.en, nameAr: f.ar, level: f.level, sortOrder: index, widthM: f.w, depthM: f.d, fixtures: f.fixtures ?? [] })
+        .returning();
+      const rooms = await db
+        .insert(s.rooms)
+        .values(
+          f.rooms.map((r) => ({
+            floorId: floor!.id,
+            type: r.type,
+            nameEn: r.en,
+            nameAr: r.ar,
+            x: r.x,
+            y: r.y,
+            width: r.w,
+            depth: r.d,
+            capacity: r.capacity,
+            bookingUnit: seatTypes.includes(r.type) ? ("seat" as const) : ("whole" as const),
+            bookingMode: r.mode ?? null,
+          })),
+        )
+        .returning();
+
+      for (const [i, room] of rooms.entries()) {
+        const def = f.rooms[i]!;
+        roomIds.set(`${sp.slug}/${def.en}`, room.id);
+        if (def.amenities?.length) await db.insert(s.roomAmenities).values(def.amenities.map((a) => ({ roomId: room.id, amenityId: amenityId(a) })));
+        await db.insert(s.rates).values(
+          Object.entries(prices[def.type]).map(([unit, priceCents]) => ({ roomId: room.id, unit: unit as "hour" | "day" | "month", priceCents: priceCents! })),
+        );
+        const seats =
+          room.bookingUnit === "seat"
+            ? seatPositions(def)
+            : [{ name: def.en, x: def.x + def.w / 2, y: def.y + def.d / 2, zone: null as string | null }];
+        const resources = await db.insert(s.resources).values(seats.map((p) => ({ roomId: room.id, name: p.name, x: p.x, y: p.y, zone: p.zone }))).returning();
+        resourceIdsByRoom.set(room.id, resources.map((x) => x.id));
+      }
+    }
   }
+  const room = (key: string) => roomIds.get(key)!;
+  const firstResources = (key: string, n = 1) => resourceIdsByRoom.get(room(key))!.slice(0, n);
 
   await db.insert(s.offers).values({
-    spaceId: space("hamra-hub").id,
+    spaceId: spaceId("warak"),
     title: "First week 20% off",
     description: "For new members in their first week.",
     percentOff: 20,
@@ -194,69 +435,88 @@ async function main() {
     endsAt: at(60, 0),
   });
 
-  // A confirmed booking, a held one waiting for the owner, and a closure, each with its occupancy row.
-  const loftDesk = resourceIds["gemmayze-loft"]![0]!;
-  const hamraDesk = resourceIds["hamra-hub"]![0]!;
-  const [confirmed] = await db
+  // Bookings, each with its occupancy rows: one for a whole room, one per seat for a lounge.
+  const [seatBooking] = await db
     .insert(s.bookings)
     .values({
       userId: "u-member1",
-      spaceId: space("hamra-hub").id,
-      resourceId: hamraDesk,
+      spaceId: spaceId("shubbak"),
+      roomId: room("shubbak/Garden lounge"),
+      seats: 2,
       startsAt: at(-3, 8),
       endsAt: at(-3, 12),
       status: "confirmed",
       bookingMode: "instant",
       rateUnit: "hour",
-      priceCents: 1200,
+      priceCents: 2000,
       checkInCode: "4821",
       publicToken: "seed-token-confirmed",
     })
     .returning();
-  const [held] = await db
+  const [hallBooking] = await db
     .insert(s.bookings)
     .values({
       userId: "u-member2",
-      spaceId: space("gemmayze-loft").id,
-      resourceId: loftDesk,
-      startsAt: at(2, 9),
-      endsAt: at(2, 13),
+      spaceId: spaceId("shubbak"),
+      roomId: room("shubbak/Roof hall"),
+      startsAt: at(14, 16),
+      endsAt: at(14, 20),
       status: "held",
       bookingMode: "approval",
       rateUnit: "hour",
-      priceCents: 1200,
+      priceCents: 32000,
       checkInCode: "7305",
       publicToken: "seed-token-held",
-      holdExpiresAt: at(1, 9),
+      holdExpiresAt: at(2, 9),
     })
     .returning();
   await db.insert(s.occupancy).values([
-    { resourceId: hamraDesk, startsAt: confirmed!.startsAt, endsAt: confirmed!.endsAt, kind: "booking", bookingId: confirmed!.id },
-    { resourceId: loftDesk, startsAt: held!.startsAt, endsAt: held!.endsAt, kind: "booking", bookingId: held!.id },
-    { resourceId: resourceIds["mina-workspace"]![0]!, startsAt: at(5, 8), endsAt: at(5, 20), kind: "closure", reason: "Cleaning day", createdBy: "u-owner2" },
+    ...firstResources("shubbak/Garden lounge", 2).map((resourceId) => ({
+      resourceId,
+      startsAt: seatBooking!.startsAt,
+      endsAt: seatBooking!.endsAt,
+      kind: "booking" as const,
+      bookingId: seatBooking!.id,
+    })),
+    ...firstResources("shubbak/Roof hall").map((resourceId) => ({
+      resourceId,
+      startsAt: hallBooking!.startsAt,
+      endsAt: hallBooking!.endsAt,
+      kind: "booking" as const,
+      bookingId: hallBooking!.id,
+    })),
+    ...firstResources("warsheh/Main workshop").map((resourceId) => ({
+      resourceId,
+      startsAt: at(5, 8),
+      endsAt: at(5, 20),
+      kind: "closure" as const,
+      reason: "Cleaning day",
+      createdBy: "u-owner2",
+    })),
   ]);
 
-  await db.insert(s.reviews).values({ userId: "u-member1", spaceId: space("hamra-hub").id, bookingId: confirmed!.id, rating: 5, body: "Quiet, fast Wi-Fi, great coffee." });
+  await db.insert(s.reviews).values({ userId: "u-member1", spaceId: spaceId("shubbak"), bookingId: seatBooking!.id, rating: 5, body: "Quiet, fast Wi-Fi, great coffee." });
   await db.insert(s.savedSpaces).values([
-    { userId: "u-member1", spaceId: space("gemmayze-loft").id },
-    { userId: "u-member2", spaceId: space("hamra-hub").id },
+    { userId: "u-member1", spaceId: spaceId("tawleh") },
+    { userId: "u-member2", spaceId: spaceId("shubbak") },
   ]);
 
   const [event] = await db
     .insert(s.events)
     .values({
-      spaceId: space("hamra-hub").id,
+      spaceId: spaceId("shubbak"),
+      roomId: room("shubbak/Roof hall"),
       title: "Freelancers meetup",
       description: "Meet other people who work on their own. Coffee included.",
       startsAt: at(10, 17),
       endsAt: at(10, 19),
-      capacity: 20,
+      capacity: 40,
     })
     .returning();
   await db.insert(s.eventRsvps).values({ eventId: event!.id, userId: "u-member1" });
 
-  await db.insert(s.notifications).values({ userId: "u-owner1", type: "booking.requested", title: "New booking request", body: "Omar Fares asked for Desk 1.", data: { bookingId: held!.id } });
-  await db.insert(s.enquiries).values({ kind: "yearly", spaceId: space("gemmayze-loft").id, userId: "u-member1", name: "Lina Khoury", email: "lina@cospace.test", message: "Can I rent Office A for a year?" });
+  await db.insert(s.notifications).values({ userId: "u-owner1", type: "booking.requested", title: "New booking request", body: "Omar Fares asked for the Roof hall.", data: { bookingId: hallBooking!.id } });
+  await db.insert(s.enquiries).values({ kind: "yearly", spaceId: spaceId("warak"), userId: "u-member1", name: "Lina Khoury", email: "lina@cospace.test", message: "Can I rent the Focus room for a year?" });
 
   console.log("sample data added");
 }

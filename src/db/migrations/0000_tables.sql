@@ -1,7 +1,8 @@
 CREATE TYPE "public"."role" AS ENUM('member', 'owner', 'admin');--> statement-breakpoint
 CREATE TYPE "public"."booking_mode" AS ENUM('instant', 'approval');--> statement-breakpoint
+CREATE TYPE "public"."booking_unit" AS ENUM('seat', 'whole');--> statement-breakpoint
 CREATE TYPE "public"."rate_unit" AS ENUM('hour', 'day', 'month');--> statement-breakpoint
-CREATE TYPE "public"."resource_type" AS ENUM('desk', 'office', 'meeting_room');--> statement-breakpoint
+CREATE TYPE "public"."room_type" AS ENUM('open_area', 'shared_lounge', 'private_lounge', 'zoom_pod', 'meeting_room', 'workshop_room', 'event_hall', 'solo_room');--> statement-breakpoint
 CREATE TYPE "public"."space_status" AS ENUM('pending', 'approved', 'rejected', 'archived');--> statement-breakpoint
 CREATE TYPE "public"."booking_status" AS ENUM('held', 'confirmed', 'declined', 'expired', 'cancelled');--> statement-breakpoint
 CREATE TYPE "public"."occupancy_kind" AS ENUM('booking', 'closure');--> statement-breakpoint
@@ -88,11 +89,16 @@ CREATE TABLE "cities" (
 CREATE TABLE "floors" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"space_id" uuid NOT NULL,
-	"name" text NOT NULL,
+	"name_en" text NOT NULL,
+	"name_ar" text NOT NULL,
 	"level" integer DEFAULT 0 NOT NULL,
+	"sort_order" integer DEFAULT 0 NOT NULL,
 	"width_m" double precision NOT NULL,
 	"depth_m" double precision NOT NULL,
-	CONSTRAINT "floors_size_positive" CHECK ("floors"."width_m" > 0 and "floors"."depth_m" > 0)
+	"fixtures" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	CONSTRAINT "floors_space_level" UNIQUE("space_id","level"),
+	CONSTRAINT "floors_size_positive" CHECK ("floors"."width_m" > 0 and "floors"."depth_m" > 0),
+	CONSTRAINT "floors_fixtures_array" CHECK (jsonb_typeof("floors"."fixtures") = 'array')
 );
 --> statement-breakpoint
 CREATE TABLE "offers" (
@@ -120,30 +126,52 @@ CREATE TABLE "opening_hours" (
 --> statement-breakpoint
 CREATE TABLE "rates" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"resource_id" uuid NOT NULL,
+	"room_id" uuid,
+	"resource_id" uuid,
 	"unit" "rate_unit" NOT NULL,
 	"price_cents" bigint NOT NULL,
 	"currency" text DEFAULT 'USD' NOT NULL,
-	CONSTRAINT "rates_resource_unit" UNIQUE("resource_id","unit"),
+	CONSTRAINT "rates_one_owner" CHECK (("rates"."room_id" is null) <> ("rates"."resource_id" is null)),
 	CONSTRAINT "rates_price_nonnegative" CHECK ("rates"."price_cents" >= 0)
 );
 --> statement-breakpoint
 CREATE TABLE "resources" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"space_id" uuid NOT NULL,
-	"floor_id" uuid,
-	"type" "resource_type" NOT NULL,
+	"room_id" uuid NOT NULL,
 	"name" text NOT NULL,
-	"capacity" integer DEFAULT 1 NOT NULL,
 	"x" double precision,
 	"y" double precision,
 	"rotation" integer DEFAULT 0 NOT NULL,
 	"zone" text,
 	"active" boolean DEFAULT true NOT NULL,
-	"metadata" jsonb DEFAULT '{}'::jsonb NOT NULL,
-	CONSTRAINT "resources_space_name" UNIQUE("space_id","name"),
-	CONSTRAINT "resources_capacity_positive" CHECK ("resources"."capacity" > 0),
+	CONSTRAINT "resources_room_name" UNIQUE("room_id","name"),
 	CONSTRAINT "resources_rotation_range" CHECK ("resources"."rotation" between 0 and 359)
+);
+--> statement-breakpoint
+CREATE TABLE "room_amenities" (
+	"room_id" uuid NOT NULL,
+	"amenity_id" uuid NOT NULL,
+	CONSTRAINT "room_amenities_room_id_amenity_id_pk" PRIMARY KEY("room_id","amenity_id")
+);
+--> statement-breakpoint
+CREATE TABLE "rooms" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"floor_id" uuid NOT NULL,
+	"type" "room_type" NOT NULL,
+	"name_en" text NOT NULL,
+	"name_ar" text NOT NULL,
+	"x" double precision NOT NULL,
+	"y" double precision NOT NULL,
+	"width" double precision NOT NULL,
+	"depth" double precision NOT NULL,
+	"capacity" integer NOT NULL,
+	"booking_unit" "booking_unit" NOT NULL,
+	"booking_mode" "booking_mode",
+	"active" boolean DEFAULT true NOT NULL,
+	CONSTRAINT "rooms_size_positive" CHECK ("rooms"."width" > 0 and "rooms"."depth" > 0),
+	CONSTRAINT "rooms_position_nonnegative" CHECK ("rooms"."x" >= 0 and "rooms"."y" >= 0),
+	CONSTRAINT "rooms_capacity_positive" CHECK ("rooms"."capacity" >= 1),
+	CONSTRAINT "rooms_solo_is_one" CHECK ("rooms"."type" <> 'solo_room' or "rooms"."capacity" = 1)
 );
 --> statement-breakpoint
 CREATE TABLE "space_amenities" (
@@ -155,9 +183,11 @@ CREATE TABLE "space_amenities" (
 CREATE TABLE "space_images" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"space_id" uuid NOT NULL,
+	"room_id" uuid,
 	"url" text NOT NULL,
-	"alt" text DEFAULT '' NOT NULL,
-	"position" integer DEFAULT 0 NOT NULL
+	"alt_en" text DEFAULT '' NOT NULL,
+	"alt_ar" text DEFAULT '' NOT NULL,
+	"sort_order" integer DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "space_rules" (
@@ -221,7 +251,8 @@ CREATE TABLE "bookings" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" text NOT NULL,
 	"space_id" uuid NOT NULL,
-	"resource_id" uuid NOT NULL,
+	"room_id" uuid NOT NULL,
+	"seats" integer DEFAULT 1 NOT NULL,
 	"starts_at" timestamp with time zone NOT NULL,
 	"ends_at" timestamp with time zone NOT NULL,
 	"status" "booking_status" NOT NULL,
@@ -241,6 +272,7 @@ CREATE TABLE "bookings" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "bookings_public_token_unique" UNIQUE("public_token"),
 	CONSTRAINT "bookings_user_idempotency" UNIQUE("user_id","idempotency_key"),
+	CONSTRAINT "bookings_seats_positive" CHECK ("bookings"."seats" >= 1),
 	CONSTRAINT "bookings_valid_range" CHECK ("bookings"."ends_at" > "bookings"."starts_at"),
 	CONSTRAINT "bookings_price_nonnegative" CHECK ("bookings"."price_cents" >= 0),
 	CONSTRAINT "bookings_held_has_expiry" CHECK ("bookings"."status" <> 'held' or "bookings"."hold_expires_at" is not null)
@@ -257,7 +289,6 @@ CREATE TABLE "occupancy" (
 	"reason" text,
 	"created_by" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "occupancy_booking_id_unique" UNIQUE("booking_id"),
 	CONSTRAINT "occupancy_valid_range" CHECK ("occupancy"."ends_at" > "occupancy"."starts_at"),
 	CONSTRAINT "occupancy_kind_link" CHECK (("occupancy"."kind" = 'booking') = ("occupancy"."booking_id" is not null))
 );
@@ -285,6 +316,7 @@ CREATE TABLE "event_rsvps" (
 CREATE TABLE "events" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"space_id" uuid NOT NULL,
+	"room_id" uuid,
 	"title" text NOT NULL,
 	"description" text DEFAULT '' NOT NULL,
 	"starts_at" timestamp with time zone NOT NULL,
@@ -330,12 +362,16 @@ ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("
 ALTER TABLE "floors" ADD CONSTRAINT "floors_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "offers" ADD CONSTRAINT "offers_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "opening_hours" ADD CONSTRAINT "opening_hours_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "rates" ADD CONSTRAINT "rates_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "public"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "rates" ADD CONSTRAINT "rates_resource_id_resources_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."resources"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "resources" ADD CONSTRAINT "resources_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "resources" ADD CONSTRAINT "resources_floor_id_floors_id_fk" FOREIGN KEY ("floor_id") REFERENCES "public"."floors"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "resources" ADD CONSTRAINT "resources_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "public"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "room_amenities" ADD CONSTRAINT "room_amenities_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "public"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "room_amenities" ADD CONSTRAINT "room_amenities_amenity_id_amenities_id_fk" FOREIGN KEY ("amenity_id") REFERENCES "public"."amenities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "rooms" ADD CONSTRAINT "rooms_floor_id_floors_id_fk" FOREIGN KEY ("floor_id") REFERENCES "public"."floors"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_amenities" ADD CONSTRAINT "space_amenities_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_amenities" ADD CONSTRAINT "space_amenities_amenity_id_amenities_id_fk" FOREIGN KEY ("amenity_id") REFERENCES "public"."amenities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_images" ADD CONSTRAINT "space_images_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "space_images" ADD CONSTRAINT "space_images_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "public"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_rules" ADD CONSTRAINT "space_rules_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "space_translations" ADD CONSTRAINT "space_translations_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "spaces" ADD CONSTRAINT "spaces_owner_id_user_id_fk" FOREIGN KEY ("owner_id") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -343,7 +379,7 @@ ALTER TABLE "spaces" ADD CONSTRAINT "spaces_city_id_cities_id_fk" FOREIGN KEY ("
 ALTER TABLE "audit_log" ADD CONSTRAINT "audit_log_actor_id_user_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bookings" ADD CONSTRAINT "bookings_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bookings" ADD CONSTRAINT "bookings_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "bookings" ADD CONSTRAINT "bookings_resource_id_resources_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."resources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "public"."rooms"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bookings" ADD CONSTRAINT "bookings_decided_by_user_id_fk" FOREIGN KEY ("decided_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "occupancy" ADD CONSTRAINT "occupancy_resource_id_resources_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."resources"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "occupancy" ADD CONSTRAINT "occupancy_booking_id_bookings_id_fk" FOREIGN KEY ("booking_id") REFERENCES "public"."bookings"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -353,6 +389,7 @@ ALTER TABLE "enquiries" ADD CONSTRAINT "enquiries_user_id_user_id_fk" FOREIGN KE
 ALTER TABLE "event_rsvps" ADD CONSTRAINT "event_rsvps_event_id_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "event_rsvps" ADD CONSTRAINT "event_rsvps_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "events" ADD CONSTRAINT "events_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "public"."rooms"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_space_id_spaces_id_fk" FOREIGN KEY ("space_id") REFERENCES "public"."spaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -362,11 +399,15 @@ ALTER TABLE "saved_spaces" ADD CONSTRAINT "saved_spaces_space_id_spaces_id_fk" F
 CREATE INDEX "account_user_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "session_user_idx" ON "session" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("identifier");--> statement-breakpoint
-CREATE INDEX "floors_space_idx" ON "floors" USING btree ("space_id");--> statement-breakpoint
+CREATE INDEX "floors_space_idx" ON "floors" USING btree ("space_id","sort_order");--> statement-breakpoint
 CREATE INDEX "offers_space_idx" ON "offers" USING btree ("space_id");--> statement-breakpoint
 CREATE INDEX "opening_hours_space_idx" ON "opening_hours" USING btree ("space_id","weekday");--> statement-breakpoint
-CREATE INDEX "resources_space_idx" ON "resources" USING btree ("space_id","type");--> statement-breakpoint
-CREATE INDEX "space_images_space_idx" ON "space_images" USING btree ("space_id","position");--> statement-breakpoint
+CREATE UNIQUE INDEX "rates_room_unit" ON "rates" USING btree ("room_id","unit") WHERE "rates"."room_id" is not null;--> statement-breakpoint
+CREATE UNIQUE INDEX "rates_resource_unit" ON "rates" USING btree ("resource_id","unit") WHERE "rates"."resource_id" is not null;--> statement-breakpoint
+CREATE INDEX "resources_room_idx" ON "resources" USING btree ("room_id");--> statement-breakpoint
+CREATE INDEX "rooms_floor_idx" ON "rooms" USING btree ("floor_id");--> statement-breakpoint
+CREATE INDEX "space_images_space_idx" ON "space_images" USING btree ("space_id","sort_order");--> statement-breakpoint
+CREATE INDEX "space_images_room_idx" ON "space_images" USING btree ("room_id");--> statement-breakpoint
 CREATE INDEX "space_rules_space_idx" ON "space_rules" USING btree ("space_id");--> statement-breakpoint
 CREATE INDEX "spaces_owner_idx" ON "spaces" USING btree ("owner_id");--> statement-breakpoint
 CREATE INDEX "spaces_city_status_idx" ON "spaces" USING btree ("city_id","status");--> statement-breakpoint
@@ -374,9 +415,10 @@ CREATE INDEX "audit_entity_idx" ON "audit_log" USING btree ("entity","entity_id"
 CREATE INDEX "audit_actor_idx" ON "audit_log" USING btree ("actor_id");--> statement-breakpoint
 CREATE INDEX "bookings_user_idx" ON "bookings" USING btree ("user_id","starts_at");--> statement-breakpoint
 CREATE INDEX "bookings_space_idx" ON "bookings" USING btree ("space_id","starts_at");--> statement-breakpoint
-CREATE INDEX "bookings_resource_idx" ON "bookings" USING btree ("resource_id","starts_at");--> statement-breakpoint
+CREATE INDEX "bookings_room_idx" ON "bookings" USING btree ("room_id","starts_at");--> statement-breakpoint
 CREATE INDEX "bookings_hold_idx" ON "bookings" USING btree ("hold_expires_at") WHERE "bookings"."status" = 'held';--> statement-breakpoint
 CREATE INDEX "occupancy_resource_idx" ON "occupancy" USING btree ("resource_id","starts_at");--> statement-breakpoint
+CREATE INDEX "occupancy_booking_idx" ON "occupancy" USING btree ("booking_id");--> statement-breakpoint
 CREATE INDEX "enquiries_space_idx" ON "enquiries" USING btree ("space_id","status");--> statement-breakpoint
 CREATE INDEX "event_rsvps_event_idx" ON "event_rsvps" USING btree ("event_id","status");--> statement-breakpoint
 CREATE INDEX "events_space_idx" ON "events" USING btree ("space_id","starts_at");--> statement-breakpoint
