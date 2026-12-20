@@ -15,6 +15,9 @@ if (process.env.DATABASE_URL) {
   process.env.DATABASE_URL = url.toString();
 }
 
+// The tests send requests from http://localhost:3000, so the site address is fixed to it whatever .env.local says.
+process.env.BETTER_AUTH_URL = "http://localhost:3000";
+
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
