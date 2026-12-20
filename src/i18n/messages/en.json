@@ -35,7 +35,61 @@
     "legal": "© {year} CoSpace. Coworking spaces in Lebanon."
   },
   "home": {
-    "title": "CoSpace"
+    "title": "CoSpace",
+    "hero": {
+      "title": "Pick a desk. Any desk.",
+      "lead": "Desks, lounges, meeting rooms and whole halls across Lebanon. See the floor plan, choose your spot, pay when you arrive."
+    },
+    "find": {
+      "where": "Where",
+      "what": "What",
+      "any": "Anything",
+      "search": "Search"
+    },
+    "window": {
+      "title": "By the window, or near the coffee.",
+      "lead": "Go on, tap someone. They have opinions."
+    },
+    "lamps": {
+      "title": "Stay till the lamps come on.",
+      "lead": "An hour, a day or a month. No membership.",
+      "cta": "See the spaces"
+    },
+    "deskFree": "Desk {id} is free",
+    "coffee": "Coffee is on",
+    "cat": "Zaatar was asleep. Was.",
+    "says": [
+      "Thesis. Chapter four. Send coffee.",
+      "I only came for an hour. That was yesterday.",
+      "Shh, I finally understood it.",
+      "My kitchen table is jealous.",
+      "Two more emails, then lunch.",
+      "The cat approved my design.",
+      "First client call today!"
+    ],
+    "today": {
+      "title": "Where are you working today?",
+      "all": "All spaces"
+    },
+    "fromPrice": "From {price} an hour",
+    "kinds": {
+      "title": "What kind of room do you need?",
+      "lead": "One seat, one pod, or the whole hall."
+    },
+    "inside": {
+      "title": "Know the place before you walk in.",
+      "lead": "Every owner draws their real floor plan: each floor, each room, each seat. No more hunting for the Zoom pod one minute before the call.",
+      "cta": "Look inside Shubbak"
+    },
+    "planLabel": "Floor plan of Shubbak",
+    "tips": {
+      "title": "Good to know before you go.",
+      "lead": "The house rules of Shubbak, in the owner's words."
+    },
+    "events": {
+      "title": "Stick around after work.",
+      "all": "All events"
+    }
   },
   "plan": {
     "kinds": {
