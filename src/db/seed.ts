@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { checkFloorPlan, type Fixture } from "../features/spaces/floor-plan";
+import { galleries, roomPhotos } from "./seed-photos";
 import * as s from "./schema/index";
 
 if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed in production");
@@ -364,6 +365,9 @@ async function main() {
       { spaceId: r.id, locale: "ar", text: "الرجاء ترك المقعد نظيفاً عند المغادرة.", position: 1 },
     ]),
   );
+  await db.insert(s.spaceImages).values(
+    spacesToSeed.flatMap((x) => (galleries[x.slug] ?? []).map((photo, sortOrder) => ({ spaceId: spaceId(x.slug), ...photo, sortOrder }))),
+  );
   // Monday to Friday 08:00-20:00, Saturday 09:00-14:00 (weekday 0 is Sunday).
   await db.insert(s.openingHours).values(
     spaceRows.flatMap((r) => [
@@ -410,6 +414,7 @@ async function main() {
       for (const [i, room] of rooms.entries()) {
         const def = f.rooms[i]!;
         roomIds.set(`${sp.slug}/${def.en}`, room.id);
+        await db.insert(s.spaceImages).values((roomPhotos[def.type] ?? []).map((photo, sortOrder) => ({ spaceId: spaceId(sp.slug), roomId: room.id, ...photo, sortOrder })));
         if (def.amenities?.length) await db.insert(s.roomAmenities).values(def.amenities.map((a) => ({ roomId: room.id, amenityId: amenityId(a) })));
         await db.insert(s.rates).values(
           Object.entries(prices[def.type]).map(([unit, priceCents]) => ({ roomId: room.id, unit: unit as "hour" | "day" | "month", priceCents: priceCents! })),
