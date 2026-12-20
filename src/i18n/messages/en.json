@@ -181,5 +181,47 @@
       "find": "Find a desk",
       "hello": "Say hello"
     }
+  },
+  "events": {
+    "meta": "Events",
+    "title": "Events",
+    "lead": "Talks, workshops and quiet evenings in the places you work. Free to join.",
+    "details": "Details",
+    "save": "Save my seat",
+    "going": "You're in",
+    "full": "Full",
+    "seeYou": "See you there",
+    "left": "{count, plural, one {# seat left} other {# seats left}}",
+    "events": "{count, plural, one {# event} other {# events}}",
+    "calendarHint": "The small number is how many events that day has.",
+    "all": "All",
+    "city": "City",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "everyDay": "Show every day",
+    "showMore": "Show {count} more on this day",
+    "loadMore": "Show more days",
+    "nothing": "Nothing matches yet. Try another city or kind.",
+    "with": "with {name}",
+    "close": "Close",
+    "kinds": {
+      "social": "Meet people",
+      "learn": "Learn something",
+      "talk": "Talks",
+      "quiet": "Quiet"
+    },
+    "errors": {
+      "full": "Sorry, the last seat was just taken.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "give": {
+      "title": "Got something to share?",
+      "lead": "We have the hall, the chairs and the coffee. You bring the idea.",
+      "hall": "The hall, Shubbak",
+      "workshop": "The workshop, Shubbak",
+      "salon": "The salon, Shubbak",
+      "people": "{count} people",
+      "pitch": "Pitch an event"
+    }
   }
 }
