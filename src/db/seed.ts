@@ -516,9 +516,27 @@ async function main() {
       startsAt: at(10, 17),
       endsAt: at(10, 19),
       capacity: 40,
+      kind: "social",
+      hostName: "Lina Khoury",
+      schedule: [
+        { time: "17:00", textEn: "Doors open, coffee", textAr: "فتح الأبواب والقهوة" },
+        { time: "17:30", textEn: "Short introductions", textAr: "تعارف سريع" },
+        { time: "18:15", textEn: "Open tables", textAr: "طاولات مفتوحة" },
+      ],
     })
     .returning();
   await db.insert(s.eventRsvps).values({ eventId: event!.id, userId: "u-member1" });
+  // An event in a room holds the room, so nothing can be booked over it.
+  await db.insert(s.occupancy).values(
+    firstResources("shubbak/Roof hall").map((resourceId) => ({ resourceId, startsAt: event!.startsAt, endsAt: event!.endsAt, kind: "event" as const, eventId: event!.id, reason: "event", createdBy: "u-owner1" })),
+  );
+  // Busy days: several events on the same day, in the same space and in others, with and without a room.
+  await db.insert(s.events).values([
+    { spaceId: spaceId("warak"), title: "Quiet morning", titleAr: "صباح هادئ", description: "Two hours of silent work together.", descriptionAr: "ساعتان من العمل الهادئ معاً.", startsAt: at(10, 9), endsAt: at(10, 11), capacity: 12, kind: "quiet" as const },
+    { spaceId: spaceId("warsheh"), title: "Calligraphy for beginners", titleAr: "الخط العربي للمبتدئين", description: "Learn the basic strokes with a pen and ink.", descriptionAr: "تعلّم الضربات الأساسية بالقلم والحبر.", startsAt: at(10, 18), endsAt: at(10, 20), capacity: 16, kind: "learn" as const, hostName: "Rima Saad" },
+    { spaceId: spaceId("shubbak"), title: "Small business talk", titleAr: "حديث عن الأعمال الصغيرة", description: "Three owners share what worked and what did not.", descriptionAr: "ثلاثة أصحاب أعمال يشاركون ما نجح وما لم ينجح.", startsAt: at(10, 12), endsAt: at(10, 13), capacity: 30, kind: "talk" as const, hostName: "Karim Nasr" },
+    { spaceId: spaceId("tawleh"), title: "Friday breakfast table", titleAr: "طاولة فطور الجمعة", description: "Bring your laptop or just come to eat.", descriptionAr: "أحضر حاسوبك أو تعال لتناول الفطور فقط.", startsAt: at(11, 8), endsAt: at(11, 10), capacity: 20, kind: "social" as const },
+  ]);
 
   await db.insert(s.notifications).values({ userId: "u-owner1", type: "booking.requested", title: "New booking request", body: "Omar Fares asked for the Roof hall.", data: { bookingId: hallBooking!.id } });
   await db.insert(s.enquiries).values({ kind: "yearly", spaceId: spaceId("warak"), userId: "u-member1", name: "Lina Khoury", email: "lina@cospace.test", message: "Can I rent the Focus room for a year?" });
