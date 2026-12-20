@@ -43,7 +43,7 @@ Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. S
 
 ## Studio: the floor plan (space owner or admin)
 All sizes in metres from the floor's top-left corner, in steps of 0.25.
-- `GET /studio/spaces/:slug/floors` every floor with all rooms (inactive ones too, with `active`), their `seats`, `rates`, `amenities` (slugs) and the floor `version`.
+- `GET /studio/spaces/:slug/floors` returns floors in the same shape `PUT` takes, so a floor can be sent back as it is (keys the save does not know, such as `id` and `spaceId`, are ignored). Seat rooms list their seats in use (`id, name, x, y, rotation, zone`); a whole room has `seats: []` because its one place is not a seat. Every floor with all rooms (inactive ones too, with `active`), their `seats`, `rates`, `amenities` (slugs) and the floor `version`.
 - `POST /studio/spaces/:slug/floors` adds a floor. `PUT /studio/spaces/:slug/floors/:floorId` saves the whole floor in one transaction. Body: `{ version, nameEn, nameAr, level, sortOrder, widthM, depthM, fixtures, rooms: [{ id?, type, nameEn, nameAr, x, y, width, depth, capacity, bookingUnit, bookingMode?, active, amenities, rates: [{unit, priceCents}], seats? }] }`.
   - A room with an `id` is updated, one without is added, one left out is removed.
   - A save made from an old `version` is refused with 409 and `details.currentVersion`.

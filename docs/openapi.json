@@ -5242,8 +5242,7 @@
                   "widthM",
                   "depthM",
                   "rooms"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
@@ -5607,8 +5606,7 @@
                   "widthM",
                   "depthM",
                   "rooms"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
