@@ -5,6 +5,7 @@
 @import "../styles/themes.css" layer(base);
 @import "../styles/base.css" layer(base);
 @import "../styles/chrome.css" layer(components);
+@import "../styles/gloss.css" layer(components);
 @import "../styles/plan.css" layer(components);
 @import "../styles/people-events.css" layer(components);
 @import "../styles/map.css" layer(components);
