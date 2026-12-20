@@ -95,3 +95,8 @@ export function decodeCursor<T>(cursor: string | undefined, schema: z.ZodType<T>
     throw invalid("Invalid cursor");
   }
 }
+
+/** The caller's address, for rate limits. Behind a proxy it comes from the forwarded header. */
+export function clientIp(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+}
