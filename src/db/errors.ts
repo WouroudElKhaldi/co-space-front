@@ -12,3 +12,13 @@ function pgCode(error: unknown): string | undefined {
 export const isOverlapError = (error: unknown) => pgCode(error) === "23P01";
 /** A unique constraint refused a second copy. */
 export const isUniqueViolation = (error: unknown) => pgCode(error) === "23505";
+
+/** The name of the constraint a database error is about, when it has one. */
+export function constraintName(error: unknown): string | undefined {
+  for (let e: unknown = error, depth = 0; e && depth < 5; depth++) {
+    const name = (e as { constraint?: unknown }).constraint;
+    if (typeof name === "string") return name;
+    e = (e as { cause?: unknown }).cause;
+  }
+  return undefined;
+}

@@ -3,6 +3,7 @@
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { seatGrid } from "../features/floorplan/layout";
 import { checkFloorPlan, type Fixture } from "../features/spaces/floor-plan";
 import { galleries, roomPhotos } from "./seed-photos";
 import * as s from "./schema/index";
@@ -280,13 +281,10 @@ const spacesToSeed: SeedSpace[] = [
 
 // Seats of a seat room, in a grid inside the room.
 function seatPositions(room: SeedRoom) {
-  const cols = Math.max(1, Math.ceil(Math.sqrt((room.capacity * room.w) / room.d)));
-  const rows = Math.ceil(room.capacity / cols);
-  return Array.from({ length: room.capacity }, (_, i) => ({
+  return seatGrid({ x: room.x, y: room.y, width: room.w, depth: room.d }, room.capacity).map((p, i) => ({
     name: `Seat ${i + 1}`,
-    x: Math.round((room.x + ((i % cols) + 0.5) * (room.w / cols)) * 100) / 100,
-    y: Math.round((room.y + (Math.floor(i / cols) + 0.5) * (room.d / rows)) * 100) / 100,
-    zone: room.type === "open_area" ? (i % cols < cols / 2 ? "window" : "middle") : "lounge",
+    ...p,
+    zone: room.type === "open_area" ? (p.x < room.x + room.w / 2 ? "window" : "middle") : "lounge",
   }));
 }
 
