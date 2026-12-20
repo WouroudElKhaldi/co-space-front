@@ -84,3 +84,7 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 - `PATCH /reviews/:id` (the author) any of the same fields; a score can be cleared with `null`. `DELETE /reviews/:id` (the author or an admin); after that the booking can be reviewed again.
 - `GET /spaces/:slug/reviews?limit=&cursor=` public, newest first: `{ summary: { count, average, scores: { internet, quiet, daylight, coffee } (average of those who gave one, else null), spread: {"1":n,...,"5":n} }, items: [{ id, bookingId, rating, body, scores, author ("Lina K."), room: { id, nameEn, nameAr, type }, createdAt, updatedAt }], nextCursor }`.
 - `GET /me/reviewable` my confirmed bookings that are over and have no review yet: `{ items: [{ bookingId, spaceSlug, spaceName, roomId, roomNameEn, roomNameAr, startsAt, endsAt }] }`.
+
+## Notifications (signed in)
+- `GET /me/notifications?unread=true&limit=&cursor=` newest first: `{ unreadCount, items: [{ id, type, title, body, data, read, readAt, createdAt }], nextCursor }`. Types so far: `booking.requested`, `booking.confirmed`, `booking.declined`, `booking.cancelled`, `event.cancelled`, `review.added`; `data` holds the ids to link to (`bookingId`, `eventId`, `reviewId`, `spaceSlug`).
+- `POST /me/notifications/read` with `{ "ids": [...] }` marks those read, with no body marks every unread one. Returns `{ marked, unreadCount }`. `PATCH /me/notifications/:id` marks one (404 when it is not yours).
