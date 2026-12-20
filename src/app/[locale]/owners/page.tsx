@@ -70,7 +70,7 @@ export default async function OwnersPage({ params }: { params: Promise<{ locale:
 
       <section className="sec cta">
         <h2 className="lg">{t("cta.title")}</h2>
-        <Link className="btn" style={{ background: "#2a0e19", color: "#fff1e6" }} href="/contact?topic=listing">{t("cta.button")}</Link>
+        <Link className="btn" style={{ background: "#2a0e19", color: "#fff1e6" }} href="/studio/new">{t("cta.button")}</Link>
       </section>
     </main>
   );

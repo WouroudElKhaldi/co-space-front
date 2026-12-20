@@ -100,6 +100,7 @@ export function SiteHeader() {
           {user && (
             <>
               <Link className="l" href="/bookings" aria-current={current("/bookings")} onClick={() => menu.current?.close()}>{t("bookings")}</Link>
+              <Link className="l" href="/studio" aria-current={current("/studio")} onClick={() => menu.current?.close()}>{t("studio")}</Link>
               <Link className="l" href="/notifications" aria-current={current("/notifications")} onClick={() => menu.current?.close()}>{t("bell")}</Link>
             </>
           )}

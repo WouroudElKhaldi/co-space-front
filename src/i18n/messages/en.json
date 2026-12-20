@@ -470,7 +470,17 @@
       "remove": "Remove",
       "noSpace": "No room left on this floor. Make something smaller, or add a floor.",
       "wentBack": "That spot is taken, so it went back.",
-      "full": "It is full at this size. Pull the corner to make it bigger."
+      "full": "It is full at this size. Pull the corner to make it bigger.",
+      "loading": "Loading your floors…",
+      "loadFailed": "We could not load your floor plan.",
+      "save": "Save this floor",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveHint": "Changes are not saved until you press save.",
+      "saveFailed": "Could not save. Try again.",
+      "stale": "Someone changed this floor while you were editing. Reload the page, then make your changes again.",
+      "problems": "Two rooms overlap, or one is outside the floor. Fix it and save again.",
+      "floorHasBookings": "This floor has had bookings, so it cannot be removed."
     },
     "day": {
       "title": "Then run the day from one page.",
@@ -614,6 +624,25 @@
       "sending": "Sending…",
       "failed": "Could not send your space. Check the fields and try again.",
       "tooMany": "You have sent a lot of spaces. Try again later."
+    },
+    "space": {
+      "title": "Studio",
+      "back": "Your spaces",
+      "loading": "Loading…",
+      "tabs": {
+        "today": "Bookings",
+        "plan": "Floor plan"
+      },
+      "waiting": "{n} waiting for your answer.",
+      "prev": "Previous day",
+      "next": "Next day",
+      "today": "Today",
+      "nothing": "No bookings on this day.",
+      "yes": "Say yes",
+      "no": "Not this time",
+      "loadFailed": "We could not load the bookings.",
+      "answerFailed": "Could not send your answer. Try again.",
+      "howFull": "How full you were, last 14 days"
     }
   }
 }
