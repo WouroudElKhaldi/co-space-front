@@ -65,7 +65,11 @@ export function AuthForm({ mode, next, token, tokenError, google }: Props) {
       error = { message: "network" };
     }
     if (!error) {
-      if (mode === "sign-in") return router.push(safe(next));
+      if (mode === "sign-in") {
+        // A new owner meets the welcome screen first.
+        const me = (await fetch("/api/v1/me").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { onboarding?: { show?: boolean } } | null;
+        return router.push(me?.onboarding?.show ? "/welcome" : safe(next));
+      }
       return setState("done");
     }
     setState("idle");
