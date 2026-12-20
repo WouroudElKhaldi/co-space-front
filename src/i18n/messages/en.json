@@ -771,5 +771,28 @@
       "failed": "Could not save. Try again.",
       "unsaved": "This is only a preview. Nothing changed for visitors yet."
     }
+  },
+  "welcome": {
+    "title": "Welcome",
+    "count": "{n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "skipQ": "Skip",
+    "readyTitle": "You are all set",
+    "readyText": "Your answers are saved. Want a quick tour of your studio? It shows every part and every button, and you can open it again any time from the Help button.",
+    "startTour": "Show me around",
+    "noTour": "Not now"
+  },
+  "tour": {
+    "help": "Help",
+    "tour": "Studio tour",
+    "takeTour": "Take the studio tour",
+    "welcomeAgain": "Read the welcome again",
+    "step": "Step {n} of {total}",
+    "tip": "Tip:",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip the tour"
   }
 }

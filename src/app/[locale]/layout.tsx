@@ -7,6 +7,8 @@ import { ChromeGate } from "@/components/site/chrome-gate";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Reveal } from "@/components/ui/reveal";
+import { TourHost } from "@/features/onboarding/components/tour-host";
+import { getSiteSettings } from "@/features/settings/service";
 import { env } from "@/lib/env";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -46,8 +48,9 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const t = await getTranslations("nav");
 
+  const { theme } = await getSiteSettings();
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable}`} suppressHydrationWarning>
+    <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <body>
         {/* The browser runs it once from the server's page; the copy React builds later is inert. */}
         <script suppressHydrationWarning type={typeof window === "undefined" ? undefined : "application/json"} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
@@ -58,6 +61,7 @@ export default async function LocaleLayout({
           <ChromeGate header={<SiteHeader />} footer={<SiteFooter />}>
             {children}
           </ChromeGate>
+          <TourHost />
           <Reveal />
         </NextIntlClientProvider>
       </body>

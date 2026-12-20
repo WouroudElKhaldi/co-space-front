@@ -42,13 +42,13 @@ export function AccountForm() {
   return (
     <div className="sform">
       <form className="sform" onSubmit={save}>
-        <fieldset>
+        <fieldset data-tour="account-details">
           <legend>{t("details")}</legend>
           <label>{t("name")}<input name="name" defaultValue={me.name} required maxLength={80} /></label>
           <label>{t("email")}<input value={me.email} readOnly disabled /></label>
           <label>
             {t("language")}
-            <select name="locale" defaultValue={me.locale === "ar" ? "ar" : "en"}>
+            <select data-tour="account-language" name="locale" defaultValue={me.locale === "ar" ? "ar" : "en"}>
               <option value="en">English</option>
               <option value="ar">العربية</option>
             </select>
@@ -60,7 +60,7 @@ export function AccountForm() {
         </div>
       </form>
 
-      <section className="danger">
+      <section className="danger" data-tour="account-delete">
         <h2 className="md">{t("deleteTitle")}</h2>
         <p>{t("deleteText")}</p>
         {del === "closed" ? (

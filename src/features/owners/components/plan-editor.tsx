@@ -161,6 +161,13 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
   const box = useRef<HTMLDivElement>(null);
   const floor = floors[ix] ?? EMPTY_FLOOR;
   const room = floor.rooms.find((r) => r.id === sel) ?? null;
+  // The guided tour asks for a room to be opened, so its controls can be shown.
+  const firstRoom = floor.rooms[0]?.id;
+  useEffect(() => {
+    const open = () => firstRoom && setSel((s) => s ?? firstRoom);
+    addEventListener("tour:select-room", open);
+    return () => removeEventListener("tour:select-room", open);
+  }, [firstRoom]);
   const floorName = (i: number) => floors[i]?.name || (i === 0 ? t("ground") : t("floorN", { n: i }));
 
   const patch = (fn: (f: EditFloor) => EditFloor) => setFloors((all) => all.map((f, i) => (i === ix ? fn(f) : f)));
@@ -286,14 +293,14 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
     <section className="stu">
       {!loaded && <p className="note">{t("loading")}</p>}
       <div className="tb">
-        <div className="chips">
+        <div className="chips" data-tour="plan-floors">
           {floors.map((_, i) => (
             <button key={i} aria-pressed={i === ix} onClick={() => (setIx(i), setSel(null), setNote(""))}>
               {floorName(i)}
             </button>
           ))}
-          {floors.length < 6 && <button onClick={addFloor}>+ {t("addFloor")}</button>}
-          {floors.length > 1 && <button onClick={() => void dropFloor()}>{t("removeFloor")}</button>}
+          {floors.length < 6 && <button data-tour="plan-add-floor" onClick={addFloor}>+ {t("addFloor")}</button>}
+          {floors.length > 1 && <button data-tour="plan-remove-floor" onClick={() => void dropFloor()}>{t("removeFloor")}</button>}
         </div>
         <div className="sum" aria-live="polite">
           <span><b>{floors.length}</b>{t("floors")}</span>
@@ -303,13 +310,13 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
       </div>
 
       {studio && (
-        <div className="savebar">
+        <div className="savebar" data-tour="plan-save">
           <button className="btn" disabled={saveState === "saving" || !loaded} onClick={() => void save()}>{saveState === "saving" ? t("saving") : t("save")}</button>
           <span className={saveState === "error" ? "note bad" : "note"} role="status">{saveNote || t("saveHint")}</span>
         </div>
       )}
 
-      <div className="cnv" ref={box} onPointerDown={grab} onKeyDown={key}>
+      <div className="cnv" data-tour="plan-canvas" ref={box} onPointerDown={grab} onKeyDown={key}>
         <FloorPlan floor={floor} floorKey={`${ix}-${floors.length}`} label={t("planLabel")} view={{ edit: true, selected: sel, bad }} />
       </div>
 
@@ -317,7 +324,7 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
         {!room ? (
           <>
             <h2>{t("addRoom")}</h2>
-            <div className="addg">
+            <div className="addg" data-tour="plan-add-room">
               {ROOM_KINDS.map((k) => (
                 <button key={k} className={KIND_INFO[k].dark ? "dk" : ""} style={{ background: `var(${KIND_INFO[k].fill})` }} onClick={() => add(k)}>
                   {tp(`kinds.${k}`)}
@@ -329,14 +336,14 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
         ) : (
           <>
             <h2>{tp(`kinds.${room.kind}`)}</h2>
-            <label>
+            <label data-tour="plan-room-name">
               {t("nameIt")}
               <input maxLength={24} value={room.name} placeholder={tp(`kinds.${room.kind}`)} onChange={(e) => patchRoom(room.id, { name: e.target.value })} />
             </label>
             {!KIND_INFO[room.kind].fixed && (
               <>
                 <label>{t("howMany")}</label>
-                <div className="rw">
+                <div className="rw" data-tour="plan-room-people">
                   <button aria-label={t("fewer")} onClick={() => patchRoom(room.id, { cap: Math.max(1, room.cap - 1) })}>−</button>
                   <b>{room.cap}</b>
                   <button
@@ -349,7 +356,7 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
                     +
                   </button>
                 </div>
-                <label>
+                <label data-tour="plan-booking-unit">
                   {t("bookedBy")}
                   <select value={unit === "whole" ? "whole" : "seat"} onChange={(e) => patchRoom(room.id, { unit: e.target.value === "whole" ? "whole" : KIND_INFO[room.kind].unit === "whole" ? "seat" : KIND_INFO[room.kind].unit })}>
                     <option value="seat">{t("bySeat")}</option>
@@ -358,11 +365,11 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
                 </label>
               </>
             )}
-            <label>
+            <label data-tour="plan-price">
               {t("price")}
               <input type="number" min={0} inputMode="decimal" value={room.price ?? KIND_INFO[room.kind].price} onChange={(e) => patchRoom(room.id, { price: Number(e.target.value) })} />
             </label>
-            <p className="msg" role="status">{note || t("size", { w: room.w, h: room.h })}</p>
+            <p className="msg" role="status" data-tour="plan-size">{note || t("size", { w: room.w, h: room.h })}</p>
             <div className="tb" style={{ marginTop: ".8rem" }}>
               <button className="btn" onClick={() => (setSel(null), setNote(""))}>{t("done")}</button>
               <button className="btn soft" onClick={remove}>{t("remove")}</button>

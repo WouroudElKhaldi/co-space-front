@@ -42,23 +42,23 @@ export function MySpaces() {
           <p>{t("empty")}</p>
         </div>
       )}
-      <ul className="rows">
-        {items.map((s) => (
+      <ul className="rows" data-tour="studio-list">
+        {items.map((s, i) => (
           <li key={s.slug} className="row">
             <div className="what">
               {s.status === "approved" ? <Link href={`/studio/${s.slug}`}>{s.name}</Link> : <b>{s.name}</b>}
-              {s.status === "rejected" && s.reviewNote && <span>{t("note")}: {s.reviewNote}</span>}
+              {s.status === "rejected" && s.reviewNote && <span data-tour="studio-card-note">{t("note")}: {s.reviewNote}</span>}
             </div>
             <div className="side">
-              <span className={`st ${s.status}`}>{t(`status.${s.status}`)}</span>
-              {s.status === "approved" && <Link className="btn" href={`/studio/${s.slug}`}>{t("manage")}</Link>}
-              {s.status === "pending" && <Link className="btn soft" href={`/studio/${s.slug}`}>{t("draw")}</Link>}
-              {s.status === "rejected" && <button className="btn soft" onClick={() => void resubmit(s.slug)}>{t("resubmit")}</button>}
+              <span className={`st ${s.status}`} data-tour={i === 0 ? "studio-card-status" : undefined}>{t(`status.${s.status}`)}</span>
+              {s.status === "approved" && <Link className="btn" href={`/studio/${s.slug}`} data-tour="studio-open-button">{t("manage")}</Link>}
+              {s.status === "pending" && <Link className="btn soft" href={`/studio/${s.slug}`} data-tour="studio-draw-button">{t("draw")}</Link>}
+              {s.status === "rejected" && <button className="btn soft" data-tour="studio-resubmit" onClick={() => void resubmit(s.slug)}>{t("resubmit")}</button>}
             </div>
           </li>
         ))}
       </ul>
-      <Link className="btn more" href="/studio/new">{t("add")}</Link>
+      <Link className="btn more" href="/studio/new" data-tour="studio-new-button">{t("add")}</Link>
     </>
   );
 }

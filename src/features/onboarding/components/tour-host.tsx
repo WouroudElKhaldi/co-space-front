@@ -1,0 +1,202 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "@/lib/auth-client";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import "@/styles/tour.css";
+import { pick, STEPS, tourAction, type Onboarding, type Step } from "../content";
+
+type Box = { top: number; left: number; width: number; height: number };
+const HIDDEN_ON = ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/welcome"];
+const PAD = 8;
+
+/** Where a step lives, once the owner's first space is known. */
+function target(step: Step, slug: string | null) {
+  if (step.page === "any") return null;
+  const [path, hash] = step.page.split("#");
+  if (path!.includes("[slug]")) return slug ? { path: path!.replace("[slug]", slug), hash: hash ? `#${hash}` : "" } : undefined;
+  return { path: path!, hash: "" };
+}
+
+const whenFound = (anchor: string, wait = 4500) =>
+  new Promise<Element | null>((resolve) => {
+    const start = Date.now();
+    const look = () => {
+      if (anchor.startsWith("plan-room")) dispatchEvent(new Event("tour:select-room"));
+      const el = document.querySelector(`[data-tour="${anchor}"]`);
+      if (el && (el as HTMLElement).getClientRects().length) return resolve(el);
+      if (Date.now() - start > wait) return resolve(null);
+      setTimeout(look, 150);
+    };
+    look();
+  });
+
+/** The owner's Help button and the spotlight tour that walks through every part of the studio. */
+export function TourHost() {
+  const t = useTranslations("tour");
+  const locale = useLocale();
+  const router = useRouter();
+  const path = usePathname();
+  const { data } = useSession();
+  const user = data?.user;
+  const [info, setInfo] = useState<Onboarding | null>(null);
+  const [slug, setSlug] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [at, setAt] = useState<number | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const dir = useRef(1);
+  const seen = useRef(new Set<string>());
+  const card = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let live = true;
+    void Promise.all([fetch("/api/v1/me/onboarding").then((r) => (r.ok ? r.json() : null)), fetch("/api/v1/me/spaces").then((r) => (r.ok ? r.json() : null))]).then(([ob, sp]) => {
+      if (!live) return;
+      setInfo(ob as Onboarding | null);
+      const items = ((sp as { items?: { slug: string; status: string }[] } | null)?.items ?? []);
+      setSlug((items.find((s) => s.status === "approved") ?? items[0])?.slug ?? null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [user]);
+
+  const begin = useCallback((from = 0) => {
+    dir.current = 1;
+    seen.current.clear();
+    setMenu(false);
+    void tourAction(from === 0 ? "restart" : "start", from ? { step: from } : {}).then(() => tourAction("start", { step: from }));
+    setAt(from);
+  }, []);
+  // The welcome screen sends people here with ?tour=1.
+  useEffect(() => {
+    if (!info?.isOwner || new URLSearchParams(location.search).get("tour") !== "1") return;
+    history.replaceState(null, "", location.pathname + location.hash);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starting is a reaction to arriving with ?tour=1
+    begin(0);
+  }, [info, begin, path]);
+
+  const close = useCallback((how: "skip" | "finish") => {
+    setAt(null);
+    setBox(null);
+    void tourAction(how);
+  }, []);
+  const go = useCallback((n: number) => {
+    if (n >= STEPS.length) return close("finish");
+    if (n < 0) return;
+    setAt(n);
+  }, [close]);
+
+  // Take the owner to the step's page, wait for the part to appear, then light it up. A part that is not there is skipped.
+  useEffect(() => {
+    if (at === null) return;
+    let live = true;
+    const step = STEPS[at]!;
+    const dest = target(step, slug);
+    const skip = () => live && go(at + dir.current);
+    if (dest === undefined) {
+      skip();
+      return;
+    }
+    if (dest) {
+      if (path !== dest.path) router.push(dest.path + dest.hash);
+      else if ((location.hash || "") !== dest.hash) {
+        history.replaceState(null, "", location.pathname + location.search + dest.hash);
+        dispatchEvent(new Event("hashchange"));
+      }
+    }
+    void whenFound(step.anchor, dest && path !== dest.path ? 7000 : 3500).then((el) => {
+      if (!live) return;
+      if (!el) {
+        skip();
+        return;
+      }
+      el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      setTimeout(() => live && place(el), 420);
+      if (!seen.current.has(step.section)) {
+        seen.current.add(step.section);
+        void tourAction("section", { section: step.section });
+      }
+      void tourAction("step", { step: at });
+    });
+    const place = (el: Element) => {
+      const measure = () => {
+        const r = el.getBoundingClientRect();
+        setBox({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
+      };
+      measure();
+      addEventListener("resize", measure);
+      addEventListener("scroll", measure, true);
+      cleanup = () => {
+        removeEventListener("resize", measure);
+        removeEventListener("scroll", measure, true);
+      };
+    };
+    let cleanup = () => {};
+    return () => {
+      live = false;
+      cleanup();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the step, not the path, drives the walk
+  }, [at, slug]);
+
+  useEffect(() => {
+    if (at === null) return;
+    card.current?.querySelector<HTMLElement>("[data-next]")?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close("skip");
+      if (e.key === "ArrowRight") (dir.current = 1, go(at + 1));
+      if (e.key === "ArrowLeft") (dir.current = -1, go(at - 1));
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [at, box, go, close]);
+
+  if (!user || !info?.isOwner || HIDDEN_ON.includes(path)) return null;
+  const step = at === null ? null : STEPS[at]!;
+  const vw = typeof window === "undefined" ? 1200 : innerWidth;
+  const vh = typeof window === "undefined" ? 800 : innerHeight;
+  const below = box ? box.top + box.height + 16 + 230 < vh : true;
+  const style: React.CSSProperties | undefined = box
+    ? vw < 700
+      ? undefined
+      : { top: below ? box.top + box.height + 16 : Math.max(12, box.top - 16 - 230), left: Math.min(Math.max(12, box.left), vw - 400) }
+    : undefined;
+
+  return (
+    <>
+      <div className="help">
+        <button type="button" data-tour="help-button" className="helpbtn" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+          <span aria-hidden="true">?</span>
+          {t("help")}
+        </button>
+        {menu && (
+          <div className="helpmenu" role="menu">
+            <button role="menuitem" onClick={() => begin(0)}>{t("takeTour")}</button>
+            <Link role="menuitem" href="/welcome" onClick={() => setMenu(false)}>{t("welcomeAgain")}</Link>
+          </div>
+        )}
+      </div>
+      {step && (
+        <div className="tour" role="dialog" aria-modal="false" aria-label={t("tour")}>
+          {box && <div className="spot" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
+          {!box && <div className="tourveil" />}
+          <div className="tourcard" ref={card} style={style} key={step.id}>
+            <p className="tcount">{t("step", { n: (at ?? 0) + 1, total: STEPS.length })}</p>
+            <div className="tbar" aria-hidden="true"><i style={{ width: `${(((at ?? 0) + 1) / STEPS.length) * 100}%` }} /></div>
+            <h3>{pick(locale, step.titleEn, step.titleAr)}</h3>
+            <p>{pick(locale, step.bodyEn, step.bodyAr)}</p>
+            {step.tip && <p className="ttip"><b>{t("tip")}</b> {pick(locale, step.tip.en, step.tip.ar)}</p>}
+            <div className="tbtns">
+              <button className="btn soft" disabled={(at ?? 0) === 0} onClick={() => (dir.current = -1, go((at ?? 0) - 1))}>{t("back")}</button>
+              <button className="btn" data-next onClick={() => (dir.current = 1, go((at ?? 0) + 1))}>{(at ?? 0) + 1 >= STEPS.length ? t("finish") : t("next")}</button>
+              <button className="tskip" onClick={() => close("skip")}>{t("skip")}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

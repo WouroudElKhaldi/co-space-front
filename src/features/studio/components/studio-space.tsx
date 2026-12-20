@@ -27,11 +27,18 @@ const REFRESH_EVERY_MS = 30_000;
 export function StudioSpace({ slug, name }: { slug: string; name: string }) {
   const t = useTranslations("studio.space");
   const [tab, setTab] = useState<"today" | "plan">("today");
+  // The guided tour (and a shared link) can open the floor plan with #plan.
+  useEffect(() => {
+    const sync = () => setTab(location.hash === "#plan" ? "plan" : "today");
+    sync();
+    addEventListener("hashchange", sync);
+    return () => removeEventListener("hashchange", sync);
+  }, []);
   return (
     <>
-      <p className="crumb"><Link href="/studio">← {t("back")}</Link></p>
+      <p className="crumb" data-tour="studio-back"><Link href="/studio">← {t("back")}</Link></p>
       <h1 className="xl">{name}</h1>
-      <div className="chips" role="tablist">
+      <div className="chips" role="tablist" data-tour="studio-tabs">
         {(["today", "plan"] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>
         ))}
@@ -57,14 +64,14 @@ function BookingRow({ b, tz, locale, busy, onAnswer, showDate }: { b: Row; tz: s
         <b>{b.memberName}</b>
         <span>{(locale === "ar" && b.roomNameAr) || b.roomNameEn}{b.seats > 1 ? ` · ${ts("places", { n: b.seats })}` : ""}</span>
         {b.note && <span>“{b.note}”</span>}
-        {b.status === "confirmed" && b.checkInCode && <span className="code">{ts("code")} <b className="num">{b.checkInCode}</b></span>}
+        {b.status === "confirmed" && b.checkInCode && <span className="code" data-tour="studio-checkin-code">{ts("code")} <b className="num">{b.checkInCode}</b></span>}
       </div>
       <div className="side">
         {!showDate && <span className={`st ${b.status}`}>{ts(`status.${b.status}`)}</span>}
         {b.status === "held" && (
           <>
-            <button className="btn" disabled={busy} onClick={() => onAnswer(b.id, "confirm")}>{t("yes")}</button>
-            <button className="btn soft" disabled={busy} onClick={() => onAnswer(b.id, "decline")}>{t("no")}</button>
+            <button className="btn" data-tour="studio-queue-yes" disabled={busy} onClick={() => onAnswer(b.id, "confirm")}>{t("yes")}</button>
+            <button className="btn soft" data-tour="studio-queue-no" disabled={busy} onClick={() => onAnswer(b.id, "decline")}>{t("no")}</button>
           </>
         )}
       </div>
@@ -156,7 +163,7 @@ function DayView({ slug }: { slug: string }) {
 
   return (
     <>
-      <ul className="tiles" aria-label={t("summary")}>
+      <ul className="tiles" aria-label={t("summary")} data-tour="studio-tiles">
         {tiles.map((x) => (
           <li key={x.k} className={x.hot ? "hot" : ""}>
             <b className="num">{x.v}</b>
@@ -165,23 +172,23 @@ function DayView({ slug }: { slug: string }) {
         ))}
       </ul>
       {queue.length > 0 && (
-        <section className="queue" aria-label={t("queueTitle")}>
+        <section className="queue" aria-label={t("queueTitle")} data-tour="studio-queue">
           <h2 className="md">{t("queueTitle")}</h2>
           <ul className="rows">{queue.map((b) => row(b, true))}</ul>
         </section>
       )}
-      <div className="daynav">
+      <div className="daynav" data-tour="studio-daynav">
         <button className="btn soft" onClick={() => setPicked(addDays(date, -1))} aria-label={t("prev")}>‹</button>
         <b>{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`))}</b>
         <button className="btn soft" onClick={() => setPicked(addDays(date, 1))} aria-label={t("next")}>›</button>
-        <button className="btn soft" onClick={() => setPicked(null)}>{t("today")}</button>
+        <button className="btn soft" data-tour="studio-today-button" onClick={() => setPicked(null)}>{t("today")}</button>
       </div>
       {error && <p className="note bad" role="alert">{error}</p>}
       {rows?.length === 0 && <div className="empty"><p>{t("nothing")}</p></div>}
-      <ul className="rows">{(rows ?? []).map((b) => row(b))}</ul>
+      <ul className="rows" data-tour="studio-day-list">{(rows ?? []).map((b) => row(b))}</ul>
 
       <h2 className="md sub">{t("howFull")}</h2>
-      <div className="bars" role="img" aria-label={t("howFull")}>
+      <div className="bars" role="img" aria-label={t("howFull")} data-tour="studio-howfull">
         {days.map((d) => (
           <div key={d.date} className={`bar ${d.date === today ? "today" : d.date > today ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
             <em className="num">{d.occupancy > 0 ? Math.round(d.occupancy * 100) : ""}</em>
