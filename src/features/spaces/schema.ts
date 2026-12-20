@@ -18,3 +18,10 @@ export const availabilityQuery = z.object({
   seats: z.coerce.number().int().min(1).max(500).default(1),
   durationMinutes: z.coerce.number().int().min(30).max(24 * 60).optional(),
 });
+
+// There is no small limit on photos: a space can have as many as its owner adds, read a page at a time.
+export const photosQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(60),
+  cursor: z.string().max(200).optional(),
+  roomId: z.string().uuid().optional(),
+});

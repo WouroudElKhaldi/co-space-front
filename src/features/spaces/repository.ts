@@ -19,6 +19,7 @@ export async function listApproved(filters: { city?: string; q?: string; roomTyp
       lat: s.spaces.lat,
       lng: s.spaces.lng,
       bookingMode: s.spaces.bookingMode,
+      timezone: s.spaces.timezone,
       citySlug: s.cities.slug,
       cityNameEn: s.cities.nameEn,
       cityNameAr: s.cities.nameAr,
@@ -66,11 +67,12 @@ export async function summaries(spaceIds: string[]) {
       .from(s.reviews)
       .where(inArray(s.reviews.spaceId, spaceIds))
       .groupBy(s.reviews.spaceId),
+    // Photos of the main gallery first, then of the rooms; the service keeps the first few of each space.
     db
-      .selectDistinctOn([s.spaceImages.spaceId], { spaceId: s.spaceImages.spaceId, url: s.spaceImages.url, altEn: s.spaceImages.altEn, altAr: s.spaceImages.altAr })
+      .select({ spaceId: s.spaceImages.spaceId, url: s.spaceImages.url, altEn: s.spaceImages.altEn, altAr: s.spaceImages.altAr, roomId: s.spaceImages.roomId })
       .from(s.spaceImages)
-      .where(and(inArray(s.spaceImages.spaceId, spaceIds), sql`${s.spaceImages.roomId} is null`))
-      .orderBy(s.spaceImages.spaceId, asc(s.spaceImages.sortOrder)),
+      .where(inArray(s.spaceImages.spaceId, spaceIds))
+      .orderBy(s.spaceImages.spaceId, sql`${s.spaceImages.roomId} is not null`, asc(s.spaceImages.sortOrder), asc(s.spaceImages.id)),
   ]);
   return { prices, ratings, covers };
 }
@@ -172,3 +174,60 @@ export async function detailParts(spaceId: string) {
   ]);
   return { translations, amenityRows, rules, hours, images, floorRows, roomRows, roomAmenityRows, rateRows, resourceRows, offerRows, rating: ratingRows[0]! };
 }
+
+export const openingHoursFor = (spaceIds: string[]) =>
+  spaceIds.length === 0
+    ? Promise.resolve([])
+    : db.select({ spaceId: s.openingHours.spaceId, weekday: s.openingHours.weekday, opensAt: s.openingHours.opensAt, closesAt: s.openingHours.closesAt }).from(s.openingHours).where(inArray(s.openingHours.spaceId, spaceIds));
+
+export const placeCounts = (spaceIds: string[]) =>
+  spaceIds.length === 0
+    ? Promise.resolve([])
+    : db
+        .select({ spaceId: s.floors.spaceId, places: sql<number>`count(*)::int` })
+        .from(s.resources)
+        .innerJoin(s.rooms, eq(s.rooms.id, s.resources.roomId))
+        .innerJoin(s.floors, eq(s.floors.id, s.rooms.floorId))
+        .where(and(inArray(s.floors.spaceId, spaceIds), eq(s.rooms.active, true), eq(s.resources.active, true)))
+        .groupBy(s.floors.spaceId);
+
+/** Occupancy (bookings and closures) that touches a window, for a set of spaces. An unanswered request that ran out is free. */
+export const occupancyBetween = (spaceIds: string[], from: Date, to: Date, now: Date) =>
+  spaceIds.length === 0
+    ? Promise.resolve([])
+    : db
+        .select({ spaceId: s.floors.spaceId, startsAt: s.occupancy.startsAt, endsAt: s.occupancy.endsAt })
+        .from(s.occupancy)
+        .innerJoin(s.resources, eq(s.resources.id, s.occupancy.resourceId))
+        .innerJoin(s.rooms, eq(s.rooms.id, s.resources.roomId))
+        .innerJoin(s.floors, eq(s.floors.id, s.rooms.floorId))
+        .leftJoin(s.bookings, eq(s.bookings.id, s.occupancy.bookingId))
+        .where(
+          and(
+            inArray(s.floors.spaceId, spaceIds),
+            eq(s.occupancy.active, true),
+            sql`${s.occupancy.startsAt} < ${to} and ${s.occupancy.endsAt} > ${from}`,
+            sql`not coalesce(${s.bookings.status} = 'held' and ${s.bookings.holdExpiresAt} <= ${now}, false)`,
+          ),
+        );
+
+/** The photos of a space, gallery first and then room by room, with the room each one belongs to. */
+export const photosOf = (spaceId: string, limit: number, offset: number, roomId?: string) =>
+  db
+    .select({
+      id: s.spaceImages.id,
+      url: s.spaceImages.url,
+      altEn: s.spaceImages.altEn,
+      altAr: s.spaceImages.altAr,
+      sortOrder: s.spaceImages.sortOrder,
+      roomId: s.spaceImages.roomId,
+      roomNameEn: s.rooms.nameEn,
+      roomNameAr: s.rooms.nameAr,
+      roomType: s.rooms.type,
+    })
+    .from(s.spaceImages)
+    .leftJoin(s.rooms, eq(s.rooms.id, s.spaceImages.roomId))
+    .where(and(eq(s.spaceImages.spaceId, spaceId), roomId ? eq(s.spaceImages.roomId, roomId) : undefined))
+    .orderBy(sql`${s.spaceImages.roomId} is not null`, asc(s.rooms.nameEn), asc(s.spaceImages.sortOrder), asc(s.spaceImages.id))
+    .limit(limit + 1)
+    .offset(offset);
