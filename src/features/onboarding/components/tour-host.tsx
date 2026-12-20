@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import "@/styles/tour.css";
@@ -126,8 +126,11 @@ export function TourHost() {
         skip();
         return;
       }
-      el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      setTimeout(() => live && place(el), 420);
+      // The part goes high on a phone (the card takes the bottom) and a little above the middle on a desktop.
+      const r = el.getBoundingClientRect();
+      const lift = innerWidth < 700 ? 96 : Math.min(innerHeight * 0.3, Math.max(96, (innerHeight - r.height) / 2));
+      scrollTo({ top: Math.max(0, r.top + scrollY - lift), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      place(el);
       if (closed.current) return;
       if (!seen.current.has(step.section)) {
         seen.current.add(step.section);
@@ -170,19 +173,40 @@ export function TourHost() {
     return () => removeEventListener("keydown", key);
   }, [at, box, go, close]);
 
+  // Put the card where it can be read in full and does not cover the part it explains.
+  useLayoutEffect(() => {
+    const c = card.current;
+    if (!c || !box) return;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    if (vw < 700) {
+      c.style.top = c.style.left = "";
+      return;
+    }
+    const h = c.offsetHeight;
+    const w = c.offsetWidth;
+    const gap = 16;
+    const clampX = (x: number) => Math.min(Math.max(12, x), vw - w - 12);
+    const clampY = (y: number) => Math.min(Math.max(12, y), vh - h - 12);
+    const tries = [
+      { top: box.top + box.height + gap, left: clampX(box.left) },
+      { top: box.top - gap - h, left: clampX(box.left) },
+      { top: clampY(box.top), left: box.left + box.width + gap },
+      { top: clampY(box.top), left: box.left - gap - w },
+    ];
+    const fits = (t: { top: number; left: number }) =>
+      t.top >= 12 && t.left >= 12 && t.top + h <= vh - 12 && t.left + w <= vw - 12 && (t.top >= box.top + box.height || t.top + h <= box.top || t.left >= box.left + box.width || t.left + w <= box.left);
+    const spot = tries.find(fits) ?? { top: clampY(vh - h - 12), left: clampX(vw - w - 12) };
+    c.style.translate = "none";
+    c.style.top = `${spot.top}px`;
+    c.style.left = `${spot.left}px`;
+  }, [box, at]);
+
   if (!user || !info?.isOwner || HIDDEN_ON.includes(path)) return null;
   const step = at === null ? null : STEPS[at]!;
-  const vw = typeof window === "undefined" ? 1200 : innerWidth;
-  const vh = typeof window === "undefined" ? 800 : innerHeight;
-  const below = box ? box.top + box.height + 16 + 230 < vh : true;
-  const style: React.CSSProperties | undefined = box
-    ? vw < 700
-      ? undefined
-      : { top: below ? box.top + box.height + 16 : Math.max(12, box.top - 16 - 230), left: Math.min(Math.max(12, box.left), vw - 400) }
-    : undefined;
-
   return (
     <>
+      {at === null && (
       <div className="help">
         <button type="button" data-tour="help-button" className="helpbtn" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
           <span aria-hidden="true">?</span>
@@ -195,11 +219,17 @@ export function TourHost() {
           </div>
         )}
       </div>
+      )}
       {step && (
         <div className="tour" role="dialog" aria-modal="false" aria-label={t("tour")}>
-          {box && <div className="spot" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
+          {box && (
+            <>
+              <div className="spot" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
+              <div className="ring" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
+            </>
+          )}
           {!box && <div className="tourveil" />}
-          <div className="tourcard" ref={card} style={style} key={step.id} tabIndex={-1} aria-labelledby="tour-title" aria-describedby="tour-text">
+          <div className="tourcard" ref={card} key={step.id} tabIndex={-1} aria-labelledby="tour-title" aria-describedby="tour-text">
             <p className="tcount">{t("step", { n: (at ?? 0) + 1, total: STEPS.length })}</p>
             <div className="tbar" aria-hidden="true"><i style={{ width: `${(((at ?? 0) + 1) / STEPS.length) * 100}%` }} /></div>
             <h3 id="tour-title">{pick(locale, step.titleEn, step.titleAr)}</h3>
