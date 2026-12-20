@@ -22,3 +22,9 @@ export async function rateLimit(key: string, options: { windowSeconds: number; m
     throw rateLimited(Math.max(1, Math.ceil((Number(row.last_request) + windowMs - now) / 1000)));
   }
 }
+
+/** Removes counters nobody has touched for two days (the daily cron calls this). */
+export async function purgeOldRateLimits(now = Date.now()): Promise<number> {
+  const result = await db.execute(sql`delete from rate_limit where last_request < ${now - 2 * 24 * 60 * 60 * 1000}`);
+  return result.rowCount ?? 0;
+}

@@ -314,3 +314,22 @@ describe("events and the room they use", () => {
     expect((results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason).toMatchObject({ code: "CONFLICT" });
   });
 });
+
+describe("my place in the list", () => {
+  it("shows a signed-in person their own place on every item, and nothing for a visitor", async () => {
+    const d = dayFromNow(50);
+    const a = await make({ title: "Mine", startsAt: at(d, 10), endsAt: at(d, 11) });
+    const b = await make({ title: "Left", startsAt: at(d, 12), endsAt: at(d, 13) });
+    const c = await make({ title: "Never", startsAt: at(d, 14), endsAt: at(d, 15) });
+    await rsvp({ user: f.users.member, eventId: a.id });
+    await rsvp({ user: f.users.member, eventId: b.id });
+    await cancelRsvp({ user: f.users.member, eventId: b.id });
+    const query = { city: f.tag, from: d, to: d, limit: 10, locale: "en" as const };
+
+    const mine = await listEvents(query, new Date(), f.users.member);
+    expect(Object.fromEntries(mine.items.map((e) => [e.id, e.myRsvp]))).toEqual({ [a.id]: "going", [b.id]: "cancelled", [c.id]: null });
+    // Someone else's place is not shown to me.
+    expect((await listEvents(query, new Date(), f.users.otherMember)).items.every((e) => e.myRsvp === null)).toBe(true);
+    expect((await listEvents(query)).items.every((e) => !("myRsvp" in e))).toBe(true);
+  });
+});

@@ -38,8 +38,10 @@ export async function roomContext(ex: Executor, spaceSlug: string, roomId: strin
 export const openingHours = (ex: Executor, spaceId: string) =>
   ex.select({ weekday: s.openingHours.weekday, opensAt: s.openingHours.opensAt, closesAt: s.openingHours.closesAt }).from(s.openingHours).where(eq(s.openingHours.spaceId, spaceId));
 
-export const activeResources = (ex: Executor, roomId: string) =>
-  ex.select({ id: s.resources.id, name: s.resources.name }).from(s.resources).where(and(eq(s.resources.roomId, roomId), eq(s.resources.active, true))).orderBy(asc(s.resources.name));
+// Seats are numbered by their names (Seat 1, Seat 2 ... Seat 10), so they are put in that order, not in text order.
+const byName = new Intl.Collator("en", { numeric: true });
+export const activeResources = async (ex: Executor, roomId: string) =>
+  (await ex.select({ id: s.resources.id, name: s.resources.name, x: s.resources.x, y: s.resources.y, rotation: s.resources.rotation, zone: s.resources.zone }).from(s.resources).where(and(eq(s.resources.roomId, roomId), eq(s.resources.active, true)))).sort((a, b) => byName.compare(a.name, b.name));
 
 /** Active occupancy of a room inside a range. A hold whose time ran out counts as free. */
 export const busyRanges = (ex: Executor, roomId: string, from: Date, to: Date, now: Date) =>

@@ -7,6 +7,9 @@ export type Executor = typeof db | Tx;
 
 const going = sql<number>`(select count(*)::int from event_rsvps r where r.event_id = ${s.events.id} and r.status = 'going')`;
 
+/** The signed-in person's own place at an event: 'going', 'cancelled', or null when they never took one. */
+export const rsvpOf = (userId: string) => sql<"going" | "cancelled" | null>`(select r.status from event_rsvps r where r.event_id = ${s.events.id} and r.user_id = ${userId})`;
+
 export const eventColumns = {
   id: s.events.id,
   spaceId: s.events.spaceId,
@@ -33,9 +36,9 @@ export const eventColumns = {
   seatsTaken: going,
 };
 
-const base = (ex: Executor, locale: string) =>
+const base = (ex: Executor, locale: string, viewerId?: string) =>
   ex
-    .select(eventColumns)
+    .select(viewerId ? { ...eventColumns, myRsvp: rsvpOf(viewerId) } : eventColumns)
     .from(s.events)
     .innerJoin(s.spaces, eq(s.spaces.id, s.events.spaceId))
     .innerJoin(s.cities, eq(s.cities.id, s.spaces.cityId))
@@ -64,8 +67,8 @@ const where = (f: Filters) =>
   );
 
 /** Events in start order, from `from` (and before `to`), one page at a time. */
-export function listEventsBetween(ex: Executor, f: Filters & { locale: string; limit: number; after?: { startsAt: string; id: string } }) {
-  return base(ex, f.locale)
+export function listEventsBetween(ex: Executor, f: Filters & { locale: string; limit: number; viewerId?: string; after?: { startsAt: string; id: string } }) {
+  return base(ex, f.locale, f.viewerId)
     .where(and(where(f), f.after ? sql`(${s.events.startsAt}, ${s.events.id}) > (${new Date(f.after.startsAt)}, ${f.after.id})` : undefined))
     .orderBy(asc(s.events.startsAt), asc(s.events.id))
     .limit(f.limit + 1);

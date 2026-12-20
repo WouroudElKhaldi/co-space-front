@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { db } from "@/db/client";
-import { notFound } from "@/lib/errors";
+import { invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
 import { localParts, timeToMinutes, zonedInstant } from "@/lib/time";
 import { canViewSpace } from "@/features/spaces/policy";
@@ -43,4 +43,20 @@ export async function getAvailability(input: { slug: string; roomId: string; que
     }
   }
   return { date, timezone: ctx.timezone, durationMinutes: duration, seats, totalPlaces: resources.length, slots };
+}
+
+/**
+ * The seats of a room for one time range, each free or not, to draw the floor plan. Taken means a booking,
+ * an owner closure or an event that holds the room, the same as when booking. The range is also checked against
+ * the booking rules, so the page can tell "that time is not bookable" from "every seat is taken".
+ */
+export async function getSeats(input: { slug: string; roomId: string; startsAt: Date; endsAt: Date; viewer: SessionUser | null; now?: Date }) {
+  const now = input.now ?? new Date();
+  const ctx = await repo.roomContext(db, input.slug, input.roomId);
+  if (!ctx || !canViewSpace(input.viewer, ctx) || !ctx.roomActive) throw notFound("Room not found");
+  if (!(input.endsAt > input.startsAt) || input.endsAt.getTime() - input.startsAt.getTime() > 31 * 24 * 60 * MINUTE) throw invalid("Give a start and an end, at most a month apart");
+  const [hours, resources, busy] = await Promise.all([repo.openingHours(db, ctx.spaceId), repo.activeResources(db, ctx.roomId), repo.busyRanges(db, ctx.roomId, input.startsAt, input.endsAt, now)]);
+  const problem = checkBookable({ space: ctx, room: { capacity: ctx.capacity, bookingUnit: ctx.bookingUnit, active: ctx.roomActive }, hours, startsAt: input.startsAt, endsAt: input.endsAt, seats: 1, now });
+  const seats = resources.map((r) => ({ ...r, free: !busy.some((b) => b.resourceId === r.id) }));
+  return { bookingUnit: ctx.bookingUnit, startsAt: input.startsAt, endsAt: input.endsAt, bookable: problem === null, reason: problem?.code ?? null, seats };
 }

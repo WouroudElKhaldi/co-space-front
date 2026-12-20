@@ -30,13 +30,13 @@ A thing you may not see is a 404, not a 403.
 Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. Sign-in and the rest are in `src/lib/auth.ts`.
 
 ## Cron
-`GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking.
+`GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking. It also removes request counters untouched for two days.
 
 ## Events (public, and owner side)
 - `GET /events?spaceSlug=&city=&kind=social|learn|talk|quiet&from=YYYY-MM-DD&to=YYYY-MM-DD&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, kind, coverUrl, hostName, schedule [{time:"HH:MM",textEn,textAr}], city {slug,nameEn,nameAr}, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
   Many events can happen on one day, in one space or across spaces. Sorted by start time. `from`/`to` are Beirut days, both included (past days too, max a year); without `from` it is what is still to come. Each item has `day` (its Beirut day) and the response has `dayTotals: { "YYYY-MM-DD": n }` for the days on the page: how many events that whole day has under the same filters, so a page cut in the middle of a day says so. To see the rest of a day, ask again with `from` and `to` set to that day. An event belongs to the day it starts on.
 - `GET /events/calendar?month=YYYY-MM&city=&kind=&spaceSlug=` `{ month, timezone, days: [{ date, count }] }`, every day of the month listed, count 0 when empty.
-- `GET /events/:id` the same, plus `myRsvp` (`going` | `cancelled` | `null`) when signed in.
+- `GET /events/:id` the same, plus `myRsvp` (`going` | `cancelled` | `null`) when signed in. `GET /events` carries `myRsvp` on every item too when signed in (absent for visitors).
 - `POST /events/:id/rsvp` takes a place (repeating it is fine; 409 when full, started or cancelled). `DELETE /events/:id/rsvp` gives it back.
 - An event with a `roomId` takes every place of that room for its time, like a booking: two events cannot overlap in one room (409), bookings of the room are refused and its availability shows it full while the event lasts, an event cannot be put over an existing booking (409 with the bookings in `details`). Cancelling, moving, or removing the room (`roomId: null`) frees it. Events without a room never conflict.
 - Owner or admin: `POST /spaces/:slug/events`, `PATCH /events/:id`, `POST /events/:id/cancel`, `GET /events/:id/attendees`.
@@ -69,3 +69,18 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 - `GET /studio/spaces/:slug/enquiries?status=&limit=&cursor=` the enquiries about my space (owner or admin, anyone else gets 404): `{ items: [{ id, kind, topic, name, email, message, extra, status new|answered|closed, createdAt, spaceSlug }], nextCursor }`.
 - `GET /admin/enquiries` the same for messages that are not about one space (admin only).
 - `PATCH /enquiries/:id` body `{ status }` for the owner of the space (or an admin; general messages: admin only).
+
+## Saved spaces (signed in)
+- `PUT /spaces/:slug/save` saves an approved space (saving again is fine), `DELETE /spaces/:slug/save` removes it (also fine when it was not saved). Both return `{ saved: true|false }`. A space that is not approved gives 404.
+- `GET /me/saved?locale=&limit=&cursor=` my saved spaces as the same cards as `GET /spaces`, ordered by slug. A saved space that is no longer approved is left out.
+- `GET /me/saved/slugs` `{ slugs: [...] }` all my saved slugs, to fill in the hearts on any page with one call.
+
+## Picking exact seats
+- `POST /bookings` and `GET /bookings/quote` take an optional `resourceIds` (seat ids of that room; in the quote's query string comma separated). Its length must equal `seats`, with no repeats. A seat that is not in the room, or a room booked as a whole, gives 400 (`details.rule` is `seat_not_in_room` or `whole_room`); a seat that is taken gives 409 and nothing is booked; the quote says `bookable: false, issue.rule: "full"`. Each seat is priced at its own rate. Without it the server takes the first free seats in seat order.
+- `GET /spaces/:slug/rooms/:roomId/seats?startsAt=&endsAt=` returns `{ bookingUnit, startsAt, endsAt, bookable, reason, seats: [{ id, name, x, y, rotation, zone, free }] }`. `free` is false for a booking, an owner closure or an event that holds the room, overlapping the range. `bookable` and `reason` say whether the time itself passes the booking rules (opening hours, minimum length...), so "closed then" is different from "every seat taken". Seats are in number order by name (Seat 1, Seat 2 ... Seat 10).
+
+## Reviews
+- `POST /bookings/:id/review` (signed in; the person who made a confirmed booking that is over; once per booking, else 409) body `{ rating 1-5, body? (max 1000), internet?, quiet?, daylight?, coffee? }` with each score 1-5 or left out. Returns 201 with the review. The owner gets a notification. A booking that is not yours gives 404.
+- `PATCH /reviews/:id` (the author) any of the same fields; a score can be cleared with `null`. `DELETE /reviews/:id` (the author or an admin); after that the booking can be reviewed again.
+- `GET /spaces/:slug/reviews?limit=&cursor=` public, newest first: `{ summary: { count, average, scores: { internet, quiet, daylight, coffee } (average of those who gave one, else null), spread: {"1":n,...,"5":n} }, items: [{ id, bookingId, rating, body, scores, author ("Lina K."), room: { id, nameEn, nameAr, type }, createdAt, updatedAt }], nextCursor }`.
+- `GET /me/reviewable` my confirmed bookings that are over and have no review yet: `{ items: [{ bookingId, spaceSlug, spaceName, roomId, roomNameEn, roomNameAr, startsAt, endsAt }] }`.

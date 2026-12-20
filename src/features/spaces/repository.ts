@@ -7,7 +7,7 @@ import * as s from "@/db/schema";
 
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-export async function listApproved(filters: { city?: string; q?: string; roomType?: string; locale: string; limit: number; afterSlug?: string }) {
+export async function listApproved(filters: { city?: string; q?: string; roomType?: string; locale: string; limit: number; afterSlug?: string; savedBy?: string }) {
   const roomTypeFilter = filters.roomType
     ? sql`exists (select 1 from rooms r join floors f on f.id = r.floor_id where f.space_id = ${s.spaces.id} and r.active and r.type = ${filters.roomType})`
     : undefined;
@@ -36,6 +36,7 @@ export async function listApproved(filters: { city?: string; q?: string; roomTyp
         filters.q ? ilike(s.spaceTranslations.name, `%${escapeLike(filters.q)}%`) : undefined,
         filters.afterSlug ? gt(s.spaces.slug, filters.afterSlug) : undefined,
         roomTypeFilter,
+        filters.savedBy ? sql`exists (select 1 from saved_spaces v where v.space_id = ${s.spaces.id} and v.user_id = ${filters.savedBy})` : undefined,
       ),
     )
     .orderBy(asc(s.spaces.slug))

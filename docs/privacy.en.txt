@@ -1,0 +1,39 @@
+Privacy
+
+Last updated: [date]
+
+CoSpace helps people find and book places to work. This page says what we keep about you and why. We keep as little as we can.
+
+What we keep
+- Your account: your name, your email address, and your password (we never see it; we only store a scrambled form of it). If you sign in with Google, we receive your name and email from Google.
+- Your bookings: the place, the room, the seats, the time, the price, and the check-in code.
+- Your events: which events you took a place at.
+- Your saved spaces and your reviews.
+- Messages you send us through the contact form: your name, your email and your message.
+- If you own a space: the details of your space, and a record of changes made to it and to its bookings.
+- Technical records: a short-lived count of requests from your network address, used only to stop abuse, and a sign-in cookie.
+
+What we use it for
+- To run your account, take your bookings and send you the emails about them (confirmation, a request waiting for the owner, a decision, a reset link).
+- To pass your booking to the owner of the space you booked: they see your name, your email, the time, the seats and your note.
+- To answer your messages.
+- To keep the service safe.
+
+What we do not do
+- We do not sell your data.
+- We do not show you ads and we do not track you across other sites.
+- We only use the cookie that keeps you signed in. We do not use advertising or analytics cookies.
+
+Who else sees it
+- The owner of a space sees the bookings and messages made for their space.
+- The services that run CoSpace for us: the host of the site and its database, and the service that sends our emails. They handle your data only to do that job.
+
+How long we keep it
+- We keep your account and bookings while your account exists. Request counts used against abuse are removed within a day or two. Records of changes are kept so that disputes about a booking can be settled.
+
+Your choices
+- You can ask to see what we hold about you, to correct it, or to delete your account. Deleting your account removes your name, email, saved spaces and sign-in. Bookings that already took place may be kept without your name where the owner needs them for their records.
+- Write to us at [contact address].
+
+Changes
+If this page changes in a way that matters, we will say so on the site.

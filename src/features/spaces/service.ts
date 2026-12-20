@@ -30,7 +30,7 @@ function busyToday(space: { id: string; timezone: string }, hours: Hours[], plac
   return result;
 }
 
-export async function listSpaces(query: ListSpacesQuery, now = new Date()) {
+export async function listSpaces(query: ListSpacesQuery & { savedBy?: string }, now = new Date()) {
   const after = decodeCursor(query.cursor, cursorSchema);
   const rows = await repo.listApproved({ ...query, afterSlug: after?.slug });
   const page = rows.slice(0, query.limit);

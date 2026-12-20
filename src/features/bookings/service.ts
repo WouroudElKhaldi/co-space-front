@@ -57,6 +57,19 @@ async function announce(kind: "confirmed" | "requested" | "declined" | "cancelle
   }
 }
 
+/**
+ * Which places a request gets. With seat ids, exactly those: one that is not in the room is a 400, one that is taken a 409.
+ * Without them, the first free ones in seat order. Returns what is missing instead of throwing, so a quote can describe it.
+ */
+function pickPlaces(body: CreateBookingBody, bookingUnit: string, resources: { id: string }[], busy: { resourceId: string }[]) {
+  const free = resources.filter((r) => !busy.some((b) => b.resourceId === r.id));
+  if (!body.resourceIds) return { free, chosen: free.slice(0, body.seats), notInRoom: false, taken: false };
+  if (bookingUnit === "whole") throw invalid("This room is booked as a whole, so seats cannot be picked", { rule: "whole_room" });
+  const inRoom = body.resourceIds.every((id) => resources.some((r) => r.id === id));
+  const taken = inRoom && body.resourceIds.some((id) => !free.some((r) => r.id === id));
+  return { free, chosen: inRoom && !taken ? resources.filter((r) => body.resourceIds!.includes(r.id)) : [], notInRoom: !inRoom, taken };
+}
+
 /** The price of taking these places for this long: each place at its own rate, or the room's rate. */
 async function priceFor(ex: repo.Executor, roomId: string, resourceIds: string[], unit: "hour" | "day", minutes: number) {
   const rates = await repo.ratesFor(ex, roomId, resourceIds, unit);
@@ -113,11 +126,12 @@ export async function createBooking(input: { user: SessionUser; body: CreateBook
         repo.activeResources(tx, ctx.roomId),
         repo.busyRanges(tx, ctx.roomId, body.startsAt, body.endsAt, now),
       ]);
-      const free = resources.filter((r) => !busy.some((b) => b.resourceId === r.id));
+      const { free, chosen, notInRoom, taken } = pickPlaces(body, ctx.bookingUnit, resources, busy);
+      if (notInRoom) throw invalid("One of those seats is not in this room", { rule: "seat_not_in_room" });
+      if (taken) throw conflict("One of those seats was just taken");
       if (free.length < body.seats) {
         throw conflict(ctx.bookingUnit === "whole" ? "That room was just taken" : body.seats > 1 ? "Not enough free places at that time" : "That place was just taken");
       }
-      const chosen = free.slice(0, body.seats);
 
       const { priceCents, currency } = await priceFor(tx, ctx.roomId, chosen.map((r) => r.id), body.unit, minutes);
 
@@ -254,11 +268,13 @@ export async function quoteBooking(input: { body: CreateBookingBody; now?: Date 
   if (problem) return { ...base, bookable: false, issue: { rule: problem.code, message: problem.message }, priceCents: null, currency: null };
 
   const [resources, busy] = await Promise.all([repo.activeResources(db, ctx.roomId), repo.busyRanges(db, ctx.roomId, body.startsAt, body.endsAt, now)]);
-  const free = resources.filter((r) => !busy.some((b) => b.resourceId === r.id));
-  const chosen = (free.length >= body.seats ? free : resources).slice(0, body.seats);
+  const picked = pickPlaces(body, ctx.bookingUnit, resources, busy);
+  if (picked.notInRoom) throw invalid("One of those seats is not in this room", { rule: "seat_not_in_room" });
+  const { free } = picked;
+  const chosen = body.resourceIds ? (picked.chosen.length ? picked.chosen : resources.filter((r) => body.resourceIds!.includes(r.id))) : (free.length >= body.seats ? free : resources).slice(0, body.seats);
   const minutes = (body.endsAt.getTime() - body.startsAt.getTime()) / MINUTE;
   const price = await priceFor(db, ctx.roomId, chosen.map((r) => r.id), body.unit, minutes).catch((error) => (error instanceof AppError ? null : Promise.reject(error)));
   if (!price) return { ...base, bookable: false, issue: { rule: "no_price", message: `This room has no ${body.unit} price` }, priceCents: null, currency: null };
-  const full = free.length < body.seats;
-  return { ...base, bookable: !full, issue: full ? { rule: "full", message: "Not enough free places at that time" } : null, priceCents: price.priceCents, currency: price.currency };
+  const full = picked.taken || free.length < body.seats;
+  return { ...base, bookable: !full, issue: full ? { rule: "full", message: picked.taken ? "One of those seats is taken" : "Not enough free places at that time" } : null, priceCents: price.priceCents, currency: price.currency };
 }
