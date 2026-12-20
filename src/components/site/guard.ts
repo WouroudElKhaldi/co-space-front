@@ -10,7 +10,7 @@ type Role = "member" | "owner" | "admin";
  */
 export async function guard(locale: string, next: string, roles?: Role[]) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return redirect({ href: `/sign-in?next=${next}`, locale });
+  if (!session) return redirect({ href: `/sign-in?next=${encodeURIComponent(next)}`, locale });
   const role = ((session.user as { role?: Role }).role ?? "member") as Role;
   if (roles && !roles.includes(role)) return redirect({ href: "/", locale });
 }

@@ -22,37 +22,58 @@ export function usePaged<T>(url: string, { next, tick = 0, homeOn404, onPage }: 
   const [more, setMore] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const onPageRef = useRef(onPage);
+  const latest = useRef(0); // only the newest question may change the list
+  const busy = useRef(false); // one "load more" at a time
+  const extra = useRef(false); // true once the reader has loaded beyond the first page
+  const shown = useRef(false);
   useEffect(() => {
     onPageRef.current = onPage;
   });
 
-  const request = useCallback(
-    async (cursor?: string): Promise<Page<T> | number | null> => {
+  /** Ask for a page; the answer carries a number so a newer question can make it stale. */
+  const ask = useCallback(
+    async (cursor?: string) => {
+      const id = ++latest.current;
       const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}limit=30${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`).catch(() => null);
-      return res?.ok ? ((await res.json()) as Page<T>) : (res?.status ?? null);
+      return { id, cursor, status: res?.status, page: res?.ok ? ((await res.json()) as Page<T>) : null };
     },
     [url],
   );
-  const apply = useCallback(
-    (result: Page<T> | number | null, cursor?: string) => {
-      if (result === 401) return router.replace(`/sign-in?next=${next}`);
-      if (result === 404 && homeOn404) return router.replace("/");
-      if (result === null || typeof result === "number") return setFailed(true);
-      setItems((old) => (cursor ? [...(old ?? []), ...result.items] : result.items));
-      setMore(result.nextCursor);
+  /** Use an answer. A timer refresh (`quiet`) leaves a longer list and a good list alone. */
+  const settle = useCallback(
+    ({ id, cursor, status, page }: Awaited<ReturnType<typeof ask>>, quiet = false) => {
+      if (id !== latest.current || (quiet && extra.current)) return;
+      if (status === 401) return router.replace(`/sign-in?next=${encodeURIComponent(next)}`);
+      if (status === 404 && homeOn404) return router.replace("/");
+      if (!page) return quiet && shown.current ? undefined : setFailed(true);
+      extra.current = Boolean(cursor);
+      shown.current = true;
+      setItems((old) => (cursor ? [...(old ?? []), ...page.items] : page.items));
+      setMore(page.nextCursor);
       setFailed(false);
-      onPageRef.current?.(result, !cursor);
+      onPageRef.current?.(page, !cursor);
     },
     [next, homeOn404, router],
   );
 
   useEffect(() => {
-    let live = true;
-    void request().then((result) => live && apply(result));
+    const token = latest;
+    extra.current = false;
+    shown.current = false;
+    void ask().then((r) => settle(r));
     return () => {
-      live = false;
+      token.current++;
     };
-  }, [request, apply, tick]);
+  }, [ask, settle]);
+  useEffect(() => {
+    if (tick && !extra.current) void ask().then((r) => settle(r, true));
+  }, [tick, ask, settle]);
 
-  return { items, setItems, more, failed, reload: () => request().then((result) => apply(result)), loadMore: () => (more ? request(more).then((result) => apply(result, more)) : undefined) };
+  const loadMore = async () => {
+    if (!more || busy.current) return;
+    busy.current = true;
+    await ask(more).then((r) => settle(r));
+    busy.current = false;
+  };
+  return { items, setItems, more, failed, loadMore, reload: () => ask().then((r) => settle(r)) };
 }
