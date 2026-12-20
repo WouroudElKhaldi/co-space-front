@@ -12,6 +12,8 @@ const schema = z
     // In development a fixed value is used so nobody has to set one. Production must provide its own.
     BETTER_AUTH_SECRET: z.string().min(32).default("dev-only-secret-dev-only-secret-0000"),
     RESEND_API_KEY: z.string().min(1).optional(),
+    // Vercel sends this as a bearer token to the cron routes.
+    CRON_SECRET: z.string().min(16).optional(),
     EMAIL_FROM: z.string().min(3).default("CoSpace <onboarding@resend.dev>"),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
