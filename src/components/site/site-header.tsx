@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Bell } from "@/features/notifications/components/bell";
 import { signOut, useSession } from "@/lib/auth-client";
 import { Wordmark } from "./wordmark";
 
@@ -57,6 +58,8 @@ export function SiteHeader() {
               {t(p.key)}
             </Link>
           ))}
+          {user && <Link className="w" href="/bookings" aria-current={current("/bookings")}>{t("bookings")}</Link>}
+          {user && <Bell />}
           <button type="button" className="theme" onClick={switchTheme} aria-label={t("theme")}>
             <Icon name="moon" className="t-moon" />
             <Icon name="sun" className="t-sun" />
@@ -94,6 +97,12 @@ export function SiteHeader() {
               {t(p.key)}
             </Link>
           ))}
+          {user && (
+            <>
+              <Link className="l" href="/bookings" aria-current={current("/bookings")} onClick={() => menu.current?.close()}>{t("bookings")}</Link>
+              <Link className="l" href="/notifications" aria-current={current("/notifications")} onClick={() => menu.current?.close()}>{t("bell")}</Link>
+            </>
+          )}
           {user ? (
             <button type="button" className="l" onClick={leave}>
               {t("signOut")}
