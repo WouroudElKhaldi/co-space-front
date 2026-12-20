@@ -11,7 +11,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local src/db/migrate.mts",
-    "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.mts",
+    "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.ts",
     "db:start": "tsx scripts/local-db.mts"
   },
   "dependencies": {
