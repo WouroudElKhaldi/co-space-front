@@ -30,3 +30,21 @@ Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. S
 
 ## Cron
 `GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking.
+
+## Events (public, and owner side)
+- `GET /events?spaceSlug=&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
+- `GET /events/:id` the same, plus `myRsvp` (`going` | `cancelled` | `null`) when signed in.
+- `POST /events/:id/rsvp` takes a place (repeating it is fine; 409 when full, started or cancelled). `DELETE /events/:id/rsvp` gives it back.
+- Owner or admin: `POST /spaces/:slug/events`, `PATCH /events/:id`, `POST /events/:id/cancel`, `GET /events/:id/attendees`.
+
+## Studio: the floor plan (space owner or admin)
+All sizes in metres from the floor's top-left corner, in steps of 0.25.
+- `GET /studio/spaces/:slug/floors` every floor with all rooms (inactive ones too, with `active`), their `seats`, `rates`, `amenities` (slugs) and the floor `version`.
+- `POST /studio/spaces/:slug/floors` adds a floor. `PUT /studio/spaces/:slug/floors/:floorId` saves the whole floor in one transaction. Body: `{ version, nameEn, nameAr, level, sortOrder, widthM, depthM, fixtures, rooms: [{ id?, type, nameEn, nameAr, x, y, width, depth, capacity, bookingUnit, bookingMode?, active, amenities, rates: [{unit, priceCents}], seats? }] }`.
+  - A room with an `id` is updated, one without is added, one left out is removed.
+  - A save made from an old `version` is refused with 409 and `details.currentVersion`.
+  - A room that ever had a booking is never deleted: it is deactivated. The same goes for a seat. The answer lists `removedRooms` (deleted or deactivated) and `affectedBookings` (future held or confirmed bookings in what was hidden). Those bookings stay valid.
+  - Without `seats` the seats of a seat room follow `capacity` and are laid out in a grid; give `seats` to place them yourself (their number must equal `capacity`).
+  - Refused with 400 and `details.problems`: a room outside the floor, two rooms overlapping (touching edges is fine).
+  - A room with bookings cannot change between `seat` and `whole` (409).
+- `DELETE /studio/spaces/:slug/floors/:floorId` only when no room ever had a booking.
