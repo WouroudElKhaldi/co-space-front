@@ -51,7 +51,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="top">
+      <header className="top" style={{ viewTransitionName: "site-header" }}>
         <Link className="logo" href="/" aria-label="CoSpace">
           <Wordmark />
         </Link>
