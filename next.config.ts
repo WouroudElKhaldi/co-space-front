@@ -10,7 +10,7 @@ const dev = process.env.NODE_ENV !== "production";
 // script tag cannot send data to another site, load a frame, or be framed itself.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://unpkg.com${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.unsplash.com https://tiles.openfreemap.org",
   "font-src 'self' data:",
