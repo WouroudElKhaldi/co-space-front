@@ -24,7 +24,14 @@ export const listEventsQuery = pageQuery.extend({
 
 const text = (max: number) => z.string().trim().max(max);
 
-const httpsUrl = z.string().trim().max(500).url().refine((u) => u.startsWith("https://"), "Use an https link");
+// Only hosts the site's image settings and content policy allow; uploads will add their own host.
+const imageHosts = ["images.unsplash.com"];
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .url()
+  .refine((u) => u.startsWith("https://") && imageHosts.includes(new URL(u).hostname), "Use a photo link from an allowed site");
 
 export const scheduleSchema = z
   .array(z.object({ time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM"), textEn: text(200).min(1), textAr: text(200).min(1) }))
