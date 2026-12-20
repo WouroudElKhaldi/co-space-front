@@ -17,7 +17,10 @@
     "theme": "Switch between light and dark",
     "otherLanguage": "عربي",
     "otherLanguageLong": "بالعربي",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "bookings": "My bookings",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {n} new"
   },
   "cities": {
     "all": "All of Lebanon",
@@ -504,6 +507,62 @@
     "cta": {
       "title": "Got empty desks?",
       "button": "List your space"
+    }
+  },
+  "account": {
+    "bookings": {
+      "title": "My bookings",
+      "lead": "What is coming up, what you have done, and what to do next. You pay at the space.",
+      "tabs": {
+        "next": "Coming up",
+        "past": "Past"
+      },
+      "loading": "Loading your bookings…",
+      "loadFailed": "We could not load your bookings. Try again in a moment.",
+      "emptyNext": "Nothing booked yet.",
+      "emptyPast": "No past bookings yet.",
+      "browse": "Find a place",
+      "places": "{n} places",
+      "code": "Check-in code",
+      "cancel": "Cancel",
+      "review": "Leave a review",
+      "more": "Show more",
+      "cannotCancel": "This booking can no longer be cancelled.",
+      "cancelFailed": "Could not cancel. Try again.",
+      "status": {
+        "held": "Waiting for the owner",
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "expired": "No answer in time",
+        "cancelled": "Cancelled"
+      },
+      "reviewForm": {
+        "rating": "How was it?",
+        "stars": "{n} out of 5",
+        "body": "What should the next person know?",
+        "send": "Send review",
+        "failed": "Could not send. Try again.",
+        "pickRating": "Pick a rating first."
+      }
+    },
+    "notices": {
+      "title": "Notifications",
+      "loading": "Loading…",
+      "failed": "We could not load your notifications.",
+      "empty": "Nothing new. We will tell you here when something happens.",
+      "open": "Open",
+      "more": "Show more",
+      "types": {
+        "booking_requested": "Someone asked to book a room",
+        "booking_cancelled": "A booking was cancelled",
+        "booking_confirmed": "Your booking is confirmed",
+        "booking_declined": "Your booking was declined",
+        "event_cancelled": "An event you joined was cancelled",
+        "review_added": "Someone reviewed your space",
+        "space_approved": "Your space is approved",
+        "space_rejected": "Your space needs changes",
+        "space_archived": "Your space was archived"
+      }
     }
   }
 }
