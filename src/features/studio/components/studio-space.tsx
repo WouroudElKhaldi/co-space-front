@@ -126,12 +126,12 @@ function Day({ slug }: { slug: string }) {
   const confirmed = (rows ?? []).filter((r) => r.status === "confirmed");
   const next = confirmed.find((r) => new Date(r.startsAt).getTime() > pulse && date === iso(new Date(pulse)));
   const full = days.find((d) => d.date === date);
-  const tiles: { k: string; v: string; hot?: boolean }[] = [
+  const tiles: { k: string; v: string; hot?: boolean; sub?: string }[] = [
     { k: "tileWaiting", v: String(queue.length), hot: queue.length > 0 },
     { k: "tileConfirmed", v: String(confirmed.length) },
     { k: "tilePlaces", v: String(confirmed.reduce((n, r) => n + r.seats, 0)) },
     { k: "tileFull", v: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
-    { k: "tileNext", v: next ? clock(next.startsAt) : "–" },
+    { k: "tileNext", v: next ? clock(next.startsAt) : "–", sub: next?.memberName.split(" ")[0] },
   ];
 
   return (
@@ -140,7 +140,7 @@ function Day({ slug }: { slug: string }) {
         {tiles.map((x) => (
           <li key={x.k} className={x.hot ? "hot" : ""}>
             <b className="num">{x.v}</b>
-            <span>{t(x.k)}</span>
+            <span>{t(x.k)}{x.sub ? ` · ${x.sub}` : ""}</span>
           </li>
         ))}
       </ul>
