@@ -1,4 +1,4 @@
-import { check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, smallint, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
 import { bookings } from "./bookings";
@@ -21,9 +21,19 @@ export const reviews = pgTable(
       .references(() => bookings.id, { onDelete: "cascade" }),
     rating: integer("rating").notNull(),
     body: text("body").notNull().default(""),
+    // Optional scores from 1 to 5 for what people look for in a place to work.
+    internet: smallint("internet"),
+    quiet: smallint("quiet"),
+    daylight: smallint("daylight"),
+    coffee: smallint("coffee"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("reviews_space_idx").on(t.spaceId, t.createdAt), check("reviews_rating_range", sql`${t.rating} between 1 and 5`)],
+  (t) => [
+    index("reviews_space_idx").on(t.spaceId, t.createdAt),
+    check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
+    check("reviews_scores_range", sql`coalesce(${t.internet} between 1 and 5, true) and coalesce(${t.quiet} between 1 and 5, true) and coalesce(${t.daylight} between 1 and 5, true) and coalesce(${t.coffee} between 1 and 5, true)`),
+  ],
 );
 
 export const savedSpaces = pgTable(
