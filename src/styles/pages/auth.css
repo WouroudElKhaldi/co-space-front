@@ -88,3 +88,27 @@
 .p-auth .side{overflow:visible}
 }
 @media(max-height:760px) and (min-width:901px){.p-auth .pts{display:none}.p-auth h1{font-size:2rem}.p-auth .lead{margin-bottom:1rem}}
+
+/* One scroll at most, and the page itself: no scrolling box inside the page.
+   Wide screens: the picture stays in view while the form can run past the bottom.
+   Phones and narrow windows: the form is the whole page, tight enough to fit a short screen. */
+@media(min-width:901px){
+.p-auth{height:auto;min-height:100dvh;overflow:clip}
+.p-auth .side{overflow:visible}
+.p-auth .aside{position:sticky;inset-block-start:1rem;height:calc(100dvh - 2rem);align-self:start}
+}
+@media(max-width:900px){
+.p-auth{display:block;padding:.6rem;overflow:clip}
+.p-auth .aside{display:none}
+.p-auth .side{min-height:calc(100dvh - 1.2rem);display:grid;place-items:center}
+.p-auth .card{padding:1.1rem 1.2rem}
+.p-auth .logo{margin-bottom:.4rem;min-height:2.25rem;font-size:1.5rem}
+.p-auth h1{font-size:1.9rem}
+.p-auth .lead{margin:.4rem 0 .9rem}
+.p-auth input{min-height:2.8rem}
+.p-auth .er{min-height:.9em}
+.p-auth .alt{margin-top:.7rem}
+}
+@media(max-width:900px) and (max-height:680px){.p-auth .lead{display:none}.p-auth h1{font-size:1.6rem}}
+@media(min-width:901px) and (max-height:700px){.p-auth .lead{display:none}.p-auth .card{padding:1.1rem 1.6rem}.p-auth input{min-height:2.7rem}.p-auth .logo{margin-bottom:.2rem;min-height:2.25rem}.p-auth h1{font-size:1.7rem;margin-bottom:.6rem}.p-auth .alt{margin-top:.6rem}.p-auth .er{min-height:.9em}}
+@media(max-height:680px){.p-auth .fd{gap:.2rem;margin-bottom:0}.p-auth input{min-height:2.5rem}.p-auth form>.btn{min-height:2.9rem;margin-top:.2rem}.p-auth .alt{margin-top:.4rem}.p-auth .card{padding-block:.9rem}.p-auth .logo{margin-bottom:0}}
