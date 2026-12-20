@@ -133,5 +133,53 @@
         "a": "Draw your floor plan on the owners page, then send it to us. We check every place before it goes live."
       }
     }
+  },
+  "about": {
+    "meta": "About",
+    "title": "We started because a kitchen table is not a desk.",
+    "story": {
+      "title": "Five phone calls and an Instagram message",
+      "one": "That is what finding a seat in a good workspace in Lebanon used to take. You never knew if there was a chair left, what the room looked like, or what you would pay.",
+      "two": "CoSpace began as a bootcamp project that tried to fix it. It worked, mostly. So we built it again, properly this time.",
+      "y2024": "A bootcamp project, and a first test booking.",
+      "y2026": "We start over: real floor plans, and no double bookings.",
+      "next": "Next",
+      "nextText": "The first real spaces open their doors here."
+    },
+    "day": {
+      "title": "A day at a CoSpace space",
+      "lead": "From the first coffee to the last lamp.",
+      "h0800": "Doors open. The machine is louder than the traffic.",
+      "h1000": "Window seats go first. They always do.",
+      "h1300": "Somebody brought too much food. Somebody always does.",
+      "h1600": "The workshop wall runs out of sticky notes.",
+      "h1900": "Reading hour. Phones sleep in a basket.",
+      "h2200": "Last lamp off. See you tomorrow."
+    },
+    "promise": {
+      "plan": {
+        "title": "See it before you book it",
+        "text": "A real floor plan and photos of each room. No surprises at the door."
+      },
+      "price": {
+        "title": "The price is the price",
+        "text": "You pay at the space, straight to the people who run it.",
+        "desk": "Desk 4",
+        "fees": "Extra fees",
+        "pay": "Pay there"
+      },
+      "tips": {
+        "title": "Leave it a little nicer",
+        "text": "A small tip for whoever sits there next.",
+        "a": "The left socket is loose. Use the right one.",
+        "b": "The window sticks. Lift it a little.",
+        "c": "The back corner is quietest after 3."
+      }
+    },
+    "end": {
+      "text": "If you are reading this from an uncomfortable chair, come over. We were making coffee anyway.",
+      "find": "Find a desk",
+      "hello": "Say hello"
+    }
   }
 }
