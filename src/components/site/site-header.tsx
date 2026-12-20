@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { signOut, useSession } from "@/lib/auth-client";
 import { Wordmark } from "./wordmark";
 
 const PAGES = [
@@ -19,6 +20,13 @@ export function SiteHeader() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session } = useSession();
+  const user = session?.user;
+  const leave = async () => {
+    menu.current?.close();
+    await signOut();
+    router.refresh();
+  };
   const menu = useRef<HTMLDialogElement>(null);
 
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
@@ -56,9 +64,15 @@ export function SiteHeader() {
           <button type="button" className="lang" onClick={switchLanguage} lang={locale === "ar" ? "en" : "ar"}>
             {t("otherLanguage")}
           </button>
-          <Link className="go" href="/sign-in">
-            {t("signIn")}
-          </Link>
+          {user ? (
+            <button type="button" className="go" onClick={leave}>
+              {t("signOut")}
+            </button>
+          ) : (
+            <Link className="go" href="/sign-in">
+              {t("signIn")}
+            </Link>
+          )}
           <button type="button" className="bg" onClick={() => menu.current?.showModal()} aria-label={t("menu")}>
             <Icon name="menu" />
           </button>
@@ -80,9 +94,15 @@ export function SiteHeader() {
               {t(p.key)}
             </Link>
           ))}
-          <Link className="l" href="/sign-in" onClick={() => menu.current?.close()}>
-            {t("signIn")}
-          </Link>
+          {user ? (
+            <button type="button" className="l" onClick={leave}>
+              {t("signOut")}
+            </button>
+          ) : (
+            <Link className="l" href="/sign-in" onClick={() => menu.current?.close()}>
+              {t("signIn")}
+            </Link>
+          )}
           <button type="button" className="btn" style={{ marginTop: "1.25rem" }} onClick={switchLanguage} lang={locale === "ar" ? "en" : "ar"}>
             {t("otherLanguageLong")}
           </button>

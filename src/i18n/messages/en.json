@@ -16,7 +16,8 @@
     "close": "Close",
     "theme": "Switch between light and dark",
     "otherLanguage": "عربي",
-    "otherLanguageLong": "بالعربي"
+    "otherLanguageLong": "بالعربي",
+    "signOut": "Sign out"
   },
   "cities": {
     "all": "All of Lebanon",
@@ -314,6 +315,57 @@
       "code": "Check-in code",
       "hostAnswers": "The host answers within a day. Nothing to pay until then.",
       "another": "Book another"
+    }
+  },
+  "auth": {
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "hint": "At least 10 characters.",
+    "sending": "One moment…",
+    "google": "Continue with Google",
+    "or": "or",
+    "signIn": {
+      "title": "Sign in",
+      "lead": "Welcome back. Your bookings are waiting.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "new": "New here?"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "lead": "Book a desk in a minute. No card needed.",
+      "submit": "Create account",
+      "have": "Already have an account?",
+      "doneTitle": "Check your email.",
+      "done": "We sent a link to {email}. Click it to confirm your address and you are in."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lead": "Tell us your email and we will send you a link.",
+      "submit": "Send the link",
+      "doneTitle": "Check your email.",
+      "done": "If {email} has an account, a link is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "lead": "Pick something you have not used before.",
+      "submit": "Save password",
+      "doneTitle": "Password saved.",
+      "done": "You can sign in with it now.",
+      "badTitle": "That link did not work.",
+      "bad": "It may have expired or been used already. Ask for a new one."
+    },
+    "errors": {
+      "empty": "This one is empty.",
+      "email": "That does not look like an email.",
+      "short": "Use at least 10 characters.",
+      "wrong": "The email or password is not right.",
+      "unverified": "Please confirm your email first. We sent you a new link.",
+      "exists": "There is already an account with this email.",
+      "tooMany": "Too many tries. Please wait a little.",
+      "failed": "Something went wrong. Please try again."
     }
   }
 }
