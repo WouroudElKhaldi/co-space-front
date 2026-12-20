@@ -103,6 +103,8 @@ describe("password reset", () => {
 
 describe("rate limits", () => {
   it("slows down repeated sign-in attempts from one address", async () => {
+    // The counters live in the database, so clear the ones this test uses.
+    await client.query(`delete from rate_limit where key like '10.9.9.9%'`);
     const limited = createAuth({ rateLimit: true });
     const statuses: number[] = [];
     for (let i = 0; i < 7; i++) {
