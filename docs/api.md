@@ -30,7 +30,7 @@ A thing you may not see is a 404, not a 403.
 Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. Sign-in and the rest are in `src/lib/auth.ts`.
 
 ## Cron
-`GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking.
+`GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking. It also removes request counters untouched for two days.
 
 ## Events (public, and owner side)
 - `GET /events?spaceSlug=&city=&kind=social|learn|talk|quiet&from=YYYY-MM-DD&to=YYYY-MM-DD&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, kind, coverUrl, hostName, schedule [{time:"HH:MM",textEn,textAr}], city {slug,nameEn,nameAr}, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
@@ -78,3 +78,9 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 ## Picking exact seats
 - `POST /bookings` and `GET /bookings/quote` take an optional `resourceIds` (seat ids of that room; in the quote's query string comma separated). Its length must equal `seats`, with no repeats. A seat that is not in the room, or a room booked as a whole, gives 400 (`details.rule` is `seat_not_in_room` or `whole_room`); a seat that is taken gives 409 and nothing is booked; the quote says `bookable: false, issue.rule: "full"`. Each seat is priced at its own rate. Without it the server takes the first free seats in seat order.
 - `GET /spaces/:slug/rooms/:roomId/seats?startsAt=&endsAt=` returns `{ bookingUnit, startsAt, endsAt, bookable, reason, seats: [{ id, name, x, y, rotation, zone, free }] }`. `free` is false for a booking, an owner closure or an event that holds the room, overlapping the range. `bookable` and `reason` say whether the time itself passes the booking rules (opening hours, minimum length...), so "closed then" is different from "every seat taken". Seats are in number order by name (Seat 1, Seat 2 ... Seat 10).
+
+## Reviews
+- `POST /bookings/:id/review` (signed in; the person who made a confirmed booking that is over; once per booking, else 409) body `{ rating 1-5, body? (max 1000), internet?, quiet?, daylight?, coffee? }` with each score 1-5 or left out. Returns 201 with the review. The owner gets a notification. A booking that is not yours gives 404.
+- `PATCH /reviews/:id` (the author) any of the same fields; a score can be cleared with `null`. `DELETE /reviews/:id` (the author or an admin); after that the booking can be reviewed again.
+- `GET /spaces/:slug/reviews?limit=&cursor=` public, newest first: `{ summary: { count, average, scores: { internet, quiet, daylight, coffee } (average of those who gave one, else null), spread: {"1":n,...,"5":n} }, items: [{ id, bookingId, rating, body, scores, author ("Lina K."), room: { id, nameEn, nameAr, type }, createdAt, updatedAt }], nextCursor }`.
+- `GET /me/reviewable` my confirmed bookings that are over and have no review yet: `{ items: [{ bookingId, spaceSlug, spaceName, roomId, roomNameEn, roomNameAr, startsAt, endsAt }] }`.
