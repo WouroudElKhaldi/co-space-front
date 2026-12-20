@@ -728,6 +728,17 @@
     },
     "summary": "Waiting for the team",
     "tileSpaces": "Spaces waiting",
-    "tileMessages": "New messages"
+    "tileMessages": "New messages",
+    "stats": {
+      "title": "The platform at a glance",
+      "users": "People",
+      "spaces": "Live spaces",
+      "week": "Bookings this week",
+      "bookings": "Bookings made, last 14 days",
+      "instant": "Booked at once",
+      "asked": "Needed an answer",
+      "people": "New people, last 14 days",
+      "top": "Busiest spaces, last 30 days"
+    }
   }
 }

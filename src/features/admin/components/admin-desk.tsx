@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { usePaged } from "@/components/ui/use-paged";
+import { AdminStats } from "./admin-stats";
 import { Link } from "@/i18n/navigation";
 
 type Status = "pending" | "approved" | "rejected" | "archived";
@@ -39,9 +40,10 @@ export function AdminDesk() {
         <li className={waiting ? "hot" : ""}><b className="num">{waiting ?? "–"}</b><span>{t("tileSpaces")}</span></li>
         <li className={fresh ? "hot" : ""}><b className="num">{fresh === null ? "–" : fresh >= 50 ? "50+" : fresh}</b><span>{t("tileMessages")}</span></li>
       </ul>
-      <div className="chips">
-        <button aria-pressed={tab === "spaces"} onClick={() => setTab("spaces")}>{t("tabs.spaces")}{waiting ? ` (${waiting})` : ""}</button>
-        <button aria-pressed={tab === "enquiries"} onClick={() => setTab("enquiries")}>{t("tabs.enquiries")}{fresh ? ` (${fresh >= 50 ? "50+" : fresh})` : ""}</button>
+      <AdminStats tick={tick} />
+      <div className="chips" role="tablist">
+        <button role="tab" aria-selected={tab === "spaces"} onClick={() => setTab("spaces")}>{t("tabs.spaces")}{waiting ? ` (${waiting})` : ""}</button>
+        <button role="tab" aria-selected={tab === "enquiries"} onClick={() => setTab("enquiries")}>{t("tabs.enquiries")}{fresh ? ` (${fresh >= 50 ? "50+" : fresh})` : ""}</button>
       </div>
       {tab === "spaces" ? <Spaces onWaiting={setWaiting} tick={tick} /> : <Enquiries tick={tick} />}
     </>
