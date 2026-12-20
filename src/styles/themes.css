@@ -1,0 +1,15 @@
+/* Colour themes. The default ("ember") lives in tokens.css; each theme below swaps the same variables, in light and in dark. */
+[data-palette=olive]{--bg:#fbf9f1;--ink:#23301f;--muted:#667060;--soft:#eef0e1;--line:#dfe3cf;--hot:#e08a1e;--on-hot:#23301f;--deep:#2b3a26;--on-deep:#f6f2e2}
+[data-palette=olive][data-theme=dark]{--bg:#11170f;--ink:#f2f0e2;--muted:#b3bba6;--panel:#1a2217;--soft:#1f2a1c;--line:#34432f;--hot:#f0a23a;--deep:#2b3a26}
+
+[data-palette=ocean]{--bg:#f6fafb;--ink:#0f2a3d;--muted:#56707f;--soft:#e4f0f3;--line:#d0e3e8;--hot:#2bb8b0;--on-hot:#08222f;--deep:#0f3347;--on-deep:#e8f6f7}
+[data-palette=ocean][data-theme=dark]{--bg:#07151f;--ink:#e6f4f6;--muted:#9bb7c0;--panel:#0e2330;--soft:#112b3a;--line:#1f4256;--hot:#3fd0c5;--deep:#0f3347}
+
+[data-palette=gold]{--bg:#faf8f2;--ink:#1c1b2e;--muted:#6b6a7d;--soft:#f1eee3;--line:#e4dfce;--hot:#e3a82b;--on-hot:#1c1b2e;--deep:#1d1c33;--on-deep:#f7f1de}
+[data-palette=gold][data-theme=dark]{--bg:#0e0e1a;--ink:#f5f0e0;--muted:#b0aec3;--panel:#181828;--soft:#1d1d30;--line:#302f48;--hot:#efb93e;--deep:#1d1c33}
+
+[data-palette=berry]{--bg:#fff7f9;--ink:#3a0f2b;--muted:#86566f;--soft:#fbe8ee;--line:#f1d3de;--hot:#e2356f;--on-hot:#fff;--deep:#4a1236;--on-deep:#ffe9f1}
+[data-palette=berry][data-theme=dark]{--bg:#1a0914;--ink:#ffeaf2;--muted:#d2a5ba;--panel:#2a1020;--soft:#321427;--line:#4f2340;--hot:#ff5c93;--on-hot:#2a0a18;--deep:#4a1236}
+
+[data-palette=slate]{--bg:#f7f8f7;--ink:#1d2528;--muted:#647074;--soft:#e9edeb;--line:#d9dfdc;--hot:#9bd02b;--on-hot:#1d2528;--deep:#232d31;--on-deep:#eef2ee}
+[data-palette=slate][data-theme=dark]{--bg:#0f1416;--ink:#eef2ee;--muted:#a2adb0;--panel:#182024;--soft:#1c262a;--line:#2f3d42;--hot:#b3e445;--deep:#232d31}

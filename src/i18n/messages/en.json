@@ -434,7 +434,20 @@
       "exists": "There is already an account with this email.",
       "tooMany": "Too many tries. Please wait a little.",
       "failed": "Something went wrong. Please try again."
-    }
+    },
+    "aside": {
+      "title": "A desk, a quiet corner or a whole room.",
+      "points": {
+        "seat": "Pick your exact seat on the floor plan",
+        "pay": "Pay at the space, nothing online",
+        "cancel": "Cancel any time before it starts"
+      },
+      "open": "Open on CoSpace",
+      "from": "from {price}"
+    },
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show the password"
   },
   "owners": {
     "meta": "For owners",
@@ -743,6 +756,20 @@
       "failed": "Could not load the numbers. They will try again soon.",
       "bookingsAria": "Bookings made in the last 14 days: {total} in all, {asked} needed an answer.",
       "peopleAria": "New people in the last 14 days: {total} in all."
+    },
+    "settingsLink": "Site settings: colours",
+    "settings": {
+      "title": "Site settings",
+      "back": "Team desk",
+      "lead": "Choose the colours of the whole site. Click a theme to try it here, then save it to show it to everyone. Light and dark mode both follow it.",
+      "live": "Live now",
+      "preview": "Previewing",
+      "save": "Save for everyone",
+      "saving": "Saving…",
+      "undo": "Back to the saved one",
+      "saved": "Saved. Everyone sees this theme now.",
+      "failed": "Could not save. Try again.",
+      "unsaved": "This is only a preview. Nothing changed for visitors yet."
     }
   }
 }
