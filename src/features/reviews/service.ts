@@ -75,6 +75,7 @@ const cursorSchema = z.object({ createdAt: z.string(), id: z.string() });
 
 /** The first name and the first letter of the last: enough to be a person, not enough to find them. */
 const shortName = (name: string) => {
+  if (name === "Deleted user") return name;
   const [first = "", ...rest] = name.trim().split(/\s+/);
   const last = rest.at(-1);
   return last ? `${first} ${[...last][0]}.` : first;
