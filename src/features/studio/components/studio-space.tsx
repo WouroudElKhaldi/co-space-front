@@ -1,8 +1,9 @@
 "use client";
 
-import { clockOf } from "@/components/ui/clock";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { clockOf } from "@/components/ui/clock";
+import { addDays, dayIn } from "@/components/ui/day";
 import { PlanEditor } from "@/features/owners/components/plan-editor";
 import { Link, useRouter } from "@/i18n/navigation";
 
@@ -14,18 +15,13 @@ type Row = {
   startsAt: string;
   endsAt: string;
   status: "held" | "confirmed" | "declined" | "expired" | "cancelled";
-  priceCents: number;
-  currency: string;
   note: string | null;
   checkInCode: string | null;
-  holdExpiresAt: string | null;
   memberName: string;
-  memberEmail: string;
 };
-type Day = { date: string; bookedHours: number; capacityHours: number; occupancy: number };
+type DayStat = { date: string; occupancy: number };
 
-const iso = (d: Date) => new Intl.DateTimeFormat("en-CA").format(d);
-const shift = (date: string, n: number) => iso(new Date(Date.parse(`${date}T12:00:00`) + n * 86_400_000));
+const REFRESH_EVERY_MS = 30_000;
 
 /** One space's studio: the day's bookings with the requests to answer, how full it has been, and the floor plan. */
 export function StudioSpace({ slug, name }: { slug: string; name: string }) {
@@ -35,105 +31,128 @@ export function StudioSpace({ slug, name }: { slug: string; name: string }) {
     <>
       <p className="crumb"><Link href="/studio">← {t("back")}</Link></p>
       <h1 className="xl">{name}</h1>
-      <div className="chips">
+      <div className="chips" role="tablist">
         {(["today", "plan"] as const).map((k) => (
-          <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>
         ))}
       </div>
-      {tab === "today" ? <Day slug={slug} /> : <div className="p-owners"><PlanEditor studio={{ slug }} /></div>}
+      {/* Both stay mounted, so unsaved floor edits survive a look at today's bookings. */}
+      <div hidden={tab !== "today"}><DayView slug={slug} /></div>
+      <div hidden={tab !== "plan"} className="p-owners"><PlanEditor studio={{ slug }} /></div>
     </>
   );
 }
 
-function Day({ slug }: { slug: string }) {
+function BookingRow({ b, tz, locale, busy, onAnswer, showDate }: { b: Row; tz: string; locale: string; busy: boolean; onAnswer: (id: string, action: "confirm" | "decline") => void; showDate?: boolean }) {
   const t = useTranslations("studio.space");
   const ts = useTranslations("account.bookings");
+  const time = `${clockOf(b.startsAt, tz)} – ${clockOf(b.endsAt, tz)}`;
+  return (
+    <li className="row">
+      <div className="when">
+        {showDate && <b>{new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(b.startsAt))}</b>}
+        {showDate ? <span className="num">{time}</span> : <b className="num">{time}</b>}
+      </div>
+      <div className="what">
+        <b>{b.memberName}</b>
+        <span>{(locale === "ar" && b.roomNameAr) || b.roomNameEn}{b.seats > 1 ? ` · ${ts("places", { n: b.seats })}` : ""}</span>
+        {b.note && <span>“{b.note}”</span>}
+        {b.status === "confirmed" && b.checkInCode && <span className="code">{ts("code")} <b className="num">{b.checkInCode}</b></span>}
+      </div>
+      <div className="side">
+        {!showDate && <span className={`st ${b.status}`}>{ts(`status.${b.status}`)}</span>}
+        {b.status === "held" && (
+          <>
+            <button className="btn" disabled={busy} onClick={() => onAnswer(b.id, "confirm")}>{t("yes")}</button>
+            <button className="btn soft" disabled={busy} onClick={() => onAnswer(b.id, "decline")}>{t("no")}</button>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
+const get = async <T,>(url: string): Promise<{ status: number; body: T | null }> => {
+  const res = await fetch(url).catch(() => null);
+  return { status: res?.status ?? 0, body: res?.ok ? ((await res.json()) as T) : null };
+};
+
+function DayView({ slug }: { slug: string }) {
+  const t = useTranslations("studio.space");
   const locale = useLocale();
   const router = useRouter();
-  const [date, setDate] = useState(() => iso(new Date()));
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const base = `/api/v1/studio/spaces/${slug}`;
   const [tz, setTz] = useState("Asia/Beirut");
-  const [days, setDays] = useState<Day[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [queue, setQueue] = useState<Row[]>([]);
+  const [days, setDays] = useState<DayStat[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const [pulse, setPulse] = useState(() => Date.now());
-  const [queue, setQueue] = useState<Row[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+  const [refresh, setRefresh] = useState(0);
+  const latest = useRef(0);
 
-  const load = useCallback(
-    (d: string) =>
-      fetch(`/api/v1/studio/spaces/${slug}/bookings?date=${d}&status=held`)
-        .then(async (r) => ({ r, held: r.ok ? ((await r.json()) as { timezone: string; items: Row[] }) : null }))
-        .then(async ({ r, held }) => {
-          if (r.status === 401) return router.replace(`/sign-in?next=/studio/${slug}`);
-          if (!held) return setError(t("loadFailed"));
-          const ok = await fetch(`/api/v1/studio/spaces/${slug}/bookings?date=${d}&status=confirmed`).then((x) => (x.ok ? x.json() : { items: [] })) as { items: Row[] };
-          setTz(held.timezone);
-          setRows([...held.items, ...ok.items].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
-          setError("");
-        })
-        .catch(() => setError(t("loadFailed"))),
-    [slug, router, t],
-  );
+  // "Today" is the space's day, not the day wherever the owner happens to be.
+  const today = dayIn(tz, now);
+  const date = picked ?? today;
+
   useEffect(() => {
     let live = true;
-    void load(date).then(() => live);
+    const id = ++latest.current;
+    void Promise.all([
+      get<{ timezone: string; items: Row[] }>(`${base}/bookings?date=${date}`),
+      get<{ items: Row[] }>(`${base}/bookings?from=${today}&to=${addDays(today, 30)}&status=held`),
+      get<{ timezone: string; days: DayStat[] }>(`${base}/stats?from=${addDays(today, -13)}&to=${addDays(today, 15)}`),
+    ]).then(([day, held, stats]) => {
+      if (!live || id !== latest.current) return;
+      if ([day, held, stats].some((r) => r.status === 401)) return router.replace(`/sign-in?next=${encodeURIComponent(`/studio/${slug}`)}`);
+      if (!day.body) return setError(t("loadFailed"));
+      setError("");
+      setTz(day.body.timezone);
+      setRows(day.body.items.filter((r) => r.status === "held" || r.status === "confirmed"));
+      if (held.body) setQueue(held.body.items);
+      if (stats.body) setDays(stats.body.days);
+    });
     return () => {
       live = false;
     };
-  }, [load, date]);
-  const loadStats = useCallback(() => {
-    const today = iso(new Date());
-    return fetch(`/api/v1/studio/spaces/${slug}/stats?from=${shift(today, -13)}&to=${shift(today, 15)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { days: Day[] } | null) => d && setDays(d.days))
-      .catch(() => {});
-  }, [slug]);
-  const loadQueue = useCallback(() => {
-    const today = iso(new Date());
-    return fetch(`/api/v1/studio/spaces/${slug}/bookings?from=${today}&to=${shift(today, 30)}&status=held`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { items: Row[] } | null) => d && setQueue(d.items))
-      .catch(() => {});
-  }, [slug]);
+  }, [base, date, today, refresh, slug, router, t]);
+
+  // The page stays live: it asks again every half minute and the moment the tab comes back into view.
   useEffect(() => {
-    void loadStats();
-    void loadQueue();
-  }, [loadStats, loadQueue]);
-  // The page stays live: new requests and arrivals appear on their own while it is open.
-  useEffect(() => {
-    const tick = () => {
+    const again = () => {
       if (document.visibilityState !== "visible") return;
-      void load(date);
-      void loadStats();
-      void loadQueue();
-      setPulse(Date.now());
+      setNow(Date.now());
+      setRefresh((n) => n + 1);
     };
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
-  }, [load, loadStats, loadQueue, date]);
+    const timer = setInterval(again, REFRESH_EVERY_MS);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, []);
 
   const answer = async (id: string, action: "confirm" | "decline") => {
     setBusy(id);
     const res = await fetch(`/api/v1/bookings/${id}/decision`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }) }).catch(() => null);
     setBusy(null);
-    if (!res?.ok) return setError(t("answerFailed"));
-    await Promise.all([load(date), loadQueue()]);
+    setError(res?.ok ? "" : res?.status === 409 ? t("answerGone") : t("answerFailed"));
+    setRefresh((n) => n + 1); // success or not, show what is true now
   };
 
-  const clock = (s: string) => clockOf(s, tz);
-  const dayLabel = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
-  const max = Math.max(0.01, ...days.map((d) => d.occupancy));
-  const requests = (rows ?? []).filter((r) => r.status === "held");
   const confirmed = (rows ?? []).filter((r) => r.status === "confirmed");
-  const next = confirmed.find((r) => new Date(r.startsAt).getTime() > pulse && date === iso(new Date(pulse)));
+  const next = date === today ? confirmed.find((r) => new Date(r.startsAt).getTime() > now) : undefined;
   const full = days.find((d) => d.date === date);
   const tiles: { k: string; v: string; hot?: boolean; sub?: string }[] = [
     { k: "tileWaiting", v: String(queue.length), hot: queue.length > 0 },
     { k: "tileConfirmed", v: String(confirmed.length) },
     { k: "tilePlaces", v: String(confirmed.reduce((n, r) => n + r.seats, 0)) },
     { k: "tileFull", v: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
-    { k: "tileNext", v: next ? clock(next.startsAt) : "–", sub: next?.memberName.split(" ")[0] },
+    { k: "tileNext", v: next ? clockOf(next.startsAt, tz) : "–", sub: next?.memberName.split(" ")[0] },
   ];
+  const row = (b: Row, showDate?: boolean) => <BookingRow key={b.id} b={b} tz={tz} locale={locale} busy={busy === b.id} onAnswer={answer} showDate={showDate} />;
 
   return (
     <>
@@ -148,69 +167,30 @@ function Day({ slug }: { slug: string }) {
       {queue.length > 0 && (
         <section className="queue" aria-label={t("queueTitle")}>
           <h2 className="md">{t("queueTitle")}</h2>
-          <ul className="rows">
-            {queue.map((b) => (
-              <li key={b.id} className="row">
-                <div className="when">
-                  <b>{new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(b.startsAt))}</b>
-                  <span className="num">{clock(b.startsAt)} – {clock(b.endsAt)}</span>
-                </div>
-                <div className="what">
-                  <b>{b.memberName}</b>
-                  <span>{(locale === "ar" && b.roomNameAr) || b.roomNameEn}{b.seats > 1 ? ` · ${ts("places", { n: b.seats })}` : ""}</span>
-                  {b.note && <span>“{b.note}”</span>}
-                </div>
-                <div className="side">
-                  <button className="btn" disabled={busy === b.id} onClick={() => void answer(b.id, "confirm")}>{t("yes")}</button>
-                  <button className="btn soft" disabled={busy === b.id} onClick={() => void answer(b.id, "decline")}>{t("no")}</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ul className="rows">{queue.map((b) => row(b, true))}</ul>
         </section>
       )}
       <div className="daynav">
-        <button className="btn soft" onClick={() => setDate(shift(date, -1))} aria-label={t("prev")}>‹</button>
-        <b>{dayLabel}</b>
-        <button className="btn soft" onClick={() => setDate(shift(date, 1))} aria-label={t("next")}>›</button>
-        <button className="btn soft" onClick={() => setDate(iso(new Date()))}>{t("today")}</button>
+        <button className="btn soft" onClick={() => setPicked(addDays(date, -1))} aria-label={t("prev")}>‹</button>
+        <b>{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`))}</b>
+        <button className="btn soft" onClick={() => setPicked(addDays(date, 1))} aria-label={t("next")}>›</button>
+        <button className="btn soft" onClick={() => setPicked(null)}>{t("today")}</button>
       </div>
       {error && <p className="note bad" role="alert">{error}</p>}
-      {rows && rows.length === 0 && <div className="empty"><p>{t("nothing")}</p></div>}
-      <ul className="rows">
-        {(rows ?? []).map((b) => (
-          <li key={b.id} className="row">
-            <div className="when"><b className="num">{clock(b.startsAt)} – {clock(b.endsAt)}</b></div>
-            <div className="what">
-              <b>{b.memberName}</b>
-              <span>{(locale === "ar" && b.roomNameAr) || b.roomNameEn}{b.seats > 1 ? ` · ${ts("places", { n: b.seats })}` : ""}</span>
-              {b.note && <span>“{b.note}”</span>}
-              {b.status === "confirmed" && b.checkInCode && <span className="code">{ts("code")} <b className="num">{b.checkInCode}</b></span>}
-            </div>
-            <div className="side">
-              <span className={`st ${b.status}`}>{ts(`status.${b.status}`)}</span>
-              {b.status === "held" && (
-                <>
-                  <button className="btn" disabled={busy === b.id} onClick={() => void answer(b.id, "confirm")}>{t("yes")}</button>
-                  <button className="btn soft" disabled={busy === b.id} onClick={() => void answer(b.id, "decline")}>{t("no")}</button>
-                </>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {rows?.length === 0 && <div className="empty"><p>{t("nothing")}</p></div>}
+      <ul className="rows">{(rows ?? []).map((b) => row(b))}</ul>
 
       <h2 className="md sub">{t("howFull")}</h2>
       <div className="bars" role="img" aria-label={t("howFull")}>
         {days.map((d) => (
-          <div key={d.date} className={`bar ${d.date === iso(new Date(pulse)) ? "today" : d.date > iso(new Date(pulse)) ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
-            <em className="num">{d.occupancy > 0 ? `${Math.round(d.occupancy * 100)}` : ""}</em>
-            <i style={{ height: `${(d.occupancy / max) * 100}%` }} />
+          <div key={d.date} className={`bar ${d.date === today ? "today" : d.date > today ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
+            <em className="num">{d.occupancy > 0 ? Math.round(d.occupancy * 100) : ""}</em>
+            <i style={{ height: `${d.occupancy * 100}%` }} />
             <span className="num">{d.date.slice(8)}</span>
           </div>
         ))}
       </div>
-      <p className="legend"><span><i style={{ background: "var(--hot)" }} />{t("past")}</span><span><i style={{ background: "color-mix(in srgb, var(--hot) 45%, var(--bg))" }} />{t("ahead")}</span></p>
+      <p className="legend"><span><i style={{ background: "var(--hot)" }} />{t("past")}</span><span><i style={{ background: "color-mix(in srgb, var(--hot) 45%, var(--bg))" }} />{t("ahead")}</span><span>{t("scale")}</span></p>
     </>
   );
 }

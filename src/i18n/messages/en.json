@@ -667,14 +667,16 @@
       "answerFailed": "Could not send your answer. Try again.",
       "howFull": "How full: the last 2 weeks and the next 2",
       "summary": "The day at a glance",
-      "tileWaiting": "Waiting for you",
+      "tileWaiting": "Waiting, next 30 days",
       "tileConfirmed": "Confirmed",
       "tilePlaces": "Places booked",
       "tileFull": "How full",
       "tileNext": "Next arrival",
       "queueTitle": "Waiting for your answer",
       "past": "So far",
-      "ahead": "Booked ahead"
+      "ahead": "Booked ahead",
+      "answerGone": "Someone already answered this one, or it ran out. The list is updated.",
+      "scale": "Full height means 100% of the day."
     }
   },
   "admin": {
