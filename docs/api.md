@@ -19,7 +19,7 @@ A thing you may not see is a 404, not a 403.
 - `GET /spaces/:slug/rooms/:roomId/availability?date=YYYY-MM-DD&seats=1&durationMinutes=` returns the start times of that local day: `{ date, timezone, durationMinutes, seats, totalPlaces, slots: [{ startsAt, endsAt, free, bookable, reason }] }`. `reason` is null, `full`, or a booking rule code. A slot with `bookable: true` will not be refused for the rules.
 
 ## Bookings (signed in)
-- `POST /bookings` with header `Idempotency-Key` (8 to 100 letters, numbers, - or _; send a new one per attempt and reuse it on retry). Body `{ spaceSlug, roomId, startsAt, endsAt, seats = 1, unit = "hour" | "day", note? }`. A seat room takes `seats` places; a whole room is always 1. Returns 201 and the booking. `status` is `confirmed` (instant) or `held` (waiting for the owner until `holdExpiresAt`). 409 when the places are gone.
+- `POST /bookings` with header `Idempotency-Key` (optional but recommended: without it a double click can book twice; 8 to 100 letters, numbers, - or _; send a new one per attempt and reuse it on retry). Body `{ spaceSlug, roomId, startsAt, endsAt, seats = 1, unit = "hour" | "day", note? }`. A seat room takes `seats` places; a whole room is always 1. Returns 201 and the booking. `status` is `confirmed` (instant) or `held` (waiting for the owner until `holdExpiresAt`). 409 when the places are gone.
 - `GET /bookings?limit=&cursor=` my bookings, newest first.
 - `GET /bookings/:id` the member, the space owner or an admin. `GET /bookings/token/:token` finds a booking by its public token, same checks.
 - `POST /bookings/:id/cancel` the member, the space owner or an admin. Not after the booking started.

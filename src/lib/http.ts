@@ -19,7 +19,7 @@ function assertSameOrigin(request: Request) {
 
 export const json = (body: unknown, status = 200, headers?: HeadersInit) => Response.json(body, { status, headers });
 
-function errorResponse(error: unknown): Response {
+export function errorResponse(error: unknown): Response {
   if (error instanceof ZodError) {
     return json({ error: { code: "VALIDATION", message: "Invalid input", details: z.flattenError(error) } }, 400);
   }

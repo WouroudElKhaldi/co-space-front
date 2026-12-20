@@ -160,7 +160,7 @@ describe("reading events", () => {
 describe("event details for the new pages", () => {
   const rich = {
     kind: "talk" as const,
-    coverUrl: "https://images.example/cover.jpg",
+    coverUrl: "https://images.unsplash.com/photo-1/cover.jpg",
     hostName: "Lina",
     schedule: [
       { time: "18:00", textEn: "Doors open", textAr: "فتح الأبواب" },
@@ -194,6 +194,7 @@ describe("event details for the new pages", () => {
     const { createEventBody } = await import("@/features/events/schema");
     const base = { title: "Xy", startsAt: new Date(), endsAt: new Date(), capacity: 5 };
     expect(createEventBody.safeParse({ ...base, coverUrl: "http://images.example/a.jpg" }).success).toBe(false);
+    expect(createEventBody.safeParse({ ...base, coverUrl: "https://evil.example/a.jpg" }).success).toBe(false);
     expect(createEventBody.safeParse({ ...base, coverUrl: "javascript:alert(1)" }).success).toBe(false);
     expect(createEventBody.safeParse({ ...base, schedule: [{ time: "25:00", textEn: "a", textAr: "ب" }] }).success).toBe(false);
     expect(createEventBody.safeParse({ ...base, kind: "party" }).success).toBe(false);
