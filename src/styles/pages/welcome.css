@@ -3,7 +3,7 @@
 .p-welcome .wbar{position:fixed;inset:0 0 auto;height:.3rem;background:var(--line)}.p-welcome .wbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a4c,var(--hot));transition:width .5s var(--out)}
 .p-welcome .wcard{width:min(44rem,100%);padding:clamp(1.6rem,4vw,3.2rem);border-radius:calc(var(--r) * 1.8);background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(18px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 70%,#fff);box-shadow:0 1px 0 #fff inset,0 40px 80px -40px rgb(42 14 25 /.45);animation:w-in .6s var(--out) both}
 .p-welcome .wcount{margin:0 0 1rem;color:var(--muted);font-weight:700;font-size:.9rem}
-.p-welcome h1,.p-welcome legend{margin:0 0 1rem;font-size:clamp(1.8rem,4vw,2.8rem)}
+.p-welcome h1{outline:0;margin:0 0 1rem;font-size:clamp(1.8rem,4vw,2.8rem)}
 .p-welcome .wbody{margin:0 0 1.6rem;font-size:1.1rem;line-height:1.6;color:var(--muted);max-width:38rem}
 .p-welcome .ask{border:0;padding:0;margin:0}
 .p-welcome .opts{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.6rem}

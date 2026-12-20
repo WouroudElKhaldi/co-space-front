@@ -54,6 +54,9 @@ export default async function LocaleLayout({
       <body>
         {/* The browser runs it once from the server's page; the copy React builds later is inert. */}
         <script suppressHydrationWarning type={typeof window === "undefined" ? undefined : "application/json"} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <noscript>
+          <style>{".rise{opacity:1;translate:none}"}</style>
+        </noscript>
         <NextIntlClientProvider>
           <a className="skip" href="#main">
             {t("skip")}

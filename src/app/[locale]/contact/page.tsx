@@ -40,7 +40,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
           <div>
             <dt>{t("answer")}</dt>
             <dd>
-              {t("days")}, <span className="num">09:00 – 18:00</span>
+              {t("days")}, <bdi className="num">09:00 – 18:00</bdi>
             </dd>
           </div>
           <div>

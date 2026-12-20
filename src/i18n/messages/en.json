@@ -781,7 +781,8 @@
     "readyTitle": "You are all set",
     "readyText": "Your answers are saved. Want a quick tour of your studio? It shows every part and every button, and you can open it again any time from the Help button.",
     "startTour": "Show me around",
-    "noTour": "Not now"
+    "noTour": "Not now",
+    "failed": "Could not save your answers. Check your connection and try again."
   },
   "tour": {
     "help": "Help",

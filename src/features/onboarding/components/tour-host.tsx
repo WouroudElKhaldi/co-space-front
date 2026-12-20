@@ -46,6 +46,7 @@ export function TourHost() {
   const [at, setAt] = useState<number | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const dir = useRef(1);
+  const closed = useRef(false);
   const seen = useRef(new Set<string>());
   const card = useRef<HTMLDivElement>(null);
 
@@ -65,9 +66,10 @@ export function TourHost() {
 
   const begin = useCallback((from = 0) => {
     dir.current = 1;
+    closed.current = false;
     seen.current.clear();
     setMenu(false);
-    void tourAction(from === 0 ? "restart" : "start", from ? { step: from } : {}).then(() => tourAction("start", { step: from }));
+    void tourAction("start", { step: from });
     setAt(from);
   }, []);
   // The welcome screen sends people here with ?tour=1.
@@ -78,7 +80,13 @@ export function TourHost() {
     begin(0);
   }, [info, begin, path]);
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new page means the old spotlight no longer points at anything
+    setBox(null);
+  }, [path]);
+
   const close = useCallback((how: "skip" | "finish") => {
+    closed.current = true;
     setAt(null);
     setBox(null);
     void tourAction(how);
@@ -95,7 +103,12 @@ export function TourHost() {
     let live = true;
     const step = STEPS[at]!;
     const dest = target(step, slug);
-    const skip = () => live && go(at + dir.current);
+    // A step that is not on the page is passed over; walking back past the first one turns around.
+    const skip = () => {
+      if (!live) return;
+      if (at + dir.current < 0) dir.current = 1;
+      go(at + dir.current);
+    };
     if (dest === undefined) {
       skip();
       return;
@@ -115,6 +128,7 @@ export function TourHost() {
       }
       el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       setTimeout(() => live && place(el), 420);
+      if (closed.current) return;
       if (!seen.current.has(step.section)) {
         seen.current.add(step.section);
         void tourAction("section", { section: step.section });
@@ -144,8 +158,10 @@ export function TourHost() {
 
   useEffect(() => {
     if (at === null) return;
-    card.current?.querySelector<HTMLElement>("[data-next]")?.focus();
+    card.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
+      // Arrow keys belong to the field while someone is typing in one.
+      if (e.key !== "Escape" && (e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "Escape") close("skip");
       if (e.key === "ArrowRight") (dir.current = 1, go(at + 1));
       if (e.key === "ArrowLeft") (dir.current = -1, go(at - 1));
@@ -183,11 +199,11 @@ export function TourHost() {
         <div className="tour" role="dialog" aria-modal="false" aria-label={t("tour")}>
           {box && <div className="spot" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
           {!box && <div className="tourveil" />}
-          <div className="tourcard" ref={card} style={style} key={step.id}>
+          <div className="tourcard" ref={card} style={style} key={step.id} tabIndex={-1} aria-labelledby="tour-title" aria-describedby="tour-text">
             <p className="tcount">{t("step", { n: (at ?? 0) + 1, total: STEPS.length })}</p>
             <div className="tbar" aria-hidden="true"><i style={{ width: `${(((at ?? 0) + 1) / STEPS.length) * 100}%` }} /></div>
-            <h3>{pick(locale, step.titleEn, step.titleAr)}</h3>
-            <p>{pick(locale, step.bodyEn, step.bodyAr)}</p>
+            <h3 id="tour-title">{pick(locale, step.titleEn, step.titleAr)}</h3>
+            <p id="tour-text">{pick(locale, step.bodyEn, step.bodyAr)}</p>
             {step.tip && <p className="ttip"><b>{t("tip")}</b> {pick(locale, step.tip.en, step.tip.ar)}</p>}
             <div className="tbtns">
               <button className="btn soft" disabled={(at ?? 0) === 0} onClick={() => (dir.current = -1, go((at ?? 0) - 1))}>{t("back")}</button>
