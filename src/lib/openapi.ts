@@ -1,0 +1,134 @@
+import { z } from "zod";
+import { decisionBody as spaceDecisionBody, listSpacesAdminQuery } from "@/features/approvals/service";
+import { createBookingBody, decisionBody as bookingDecisionBody, listBookingsQuery, seatsQuery } from "@/features/bookings/schema";
+import { contactBody, listEnquiriesQuery, updateEnquiryBody } from "@/features/enquiries/schema";
+import { calendarQuery, createEventBody, listEventsQuery, updateEventBody } from "@/features/events/schema";
+import { saveFloorBody } from "@/features/floorplan/schema";
+import { createSpaceBody, updateSpaceBody } from "@/features/listing/schema";
+import { listNotificationsQuery, readBody } from "@/features/notifications/service";
+import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
+import { availabilityQuery, detailQuery, listSpacesQuery, photosQuery } from "@/features/spaces/schema";
+import { closuresQuery, createClosureBody, statsQuery, studioBookingsQuery } from "@/features/studio/schema";
+
+type Who = "anyone" | "signed in" | "space owner or admin" | "admin";
+type Method = "get" | "post" | "put" | "patch" | "delete";
+type Op = { method: Method; path: string; summary: string; who: Who; query?: z.ZodType; body?: z.ZodType; status?: number };
+
+// Every route under src/app/api/v1, with who may call it and the shape of what it takes.
+// tests/openapi.test.ts fails when a route file has no entry here, or when docs/openapi.json is out of date.
+export const operations: Op[] = [
+  { method: "get", path: "/spaces", summary: "List approved spaces (cards with photos and busy hours)", who: "anyone", query: listSpacesQuery },
+  { method: "post", path: "/spaces", summary: "List a new space (waits for an admin)", who: "signed in", body: createSpaceBody, status: 201 },
+  { method: "get", path: "/spaces/{slug}", summary: "One space with floors, rooms, rates and offers", who: "anyone", query: detailQuery },
+  { method: "get", path: "/spaces/{slug}/photos", summary: "All photos of a space, gallery first", who: "anyone", query: photosQuery },
+  { method: "get", path: "/spaces/{slug}/reviews", summary: "Reviews of a space with a summary", who: "anyone", query: listReviewsQuery },
+  { method: "get", path: "/spaces/{slug}/rooms/{roomId}/availability", summary: "Start times of one day for a room", who: "anyone", query: availabilityQuery },
+  { method: "get", path: "/spaces/{slug}/rooms/{roomId}/seats", summary: "Free and taken seats for a time range", who: "anyone", query: seatsQuery },
+  { method: "put", path: "/spaces/{slug}/save", summary: "Save a space", who: "signed in" },
+  { method: "delete", path: "/spaces/{slug}/save", summary: "Remove a saved space", who: "signed in" },
+  { method: "post", path: "/spaces/{slug}/events", summary: "Create an event", who: "space owner or admin", body: createEventBody, status: 201 },
+
+  { method: "get", path: "/bookings", summary: "My bookings", who: "signed in", query: listBookingsQuery },
+  { method: "post", path: "/bookings", summary: "Book (send an Idempotency-Key header)", who: "signed in", body: createBookingBody, status: 201 },
+  { method: "get", path: "/bookings/quote", summary: "Price and whether it can be booked (resourceIds comma separated)", who: "anyone", query: createBookingBody },
+  { method: "get", path: "/bookings/{id}", summary: "One booking", who: "signed in" },
+  { method: "get", path: "/bookings/token/{token}", summary: "Find a booking by its public token", who: "signed in" },
+  { method: "post", path: "/bookings/{id}/cancel", summary: "Cancel a booking", who: "signed in" },
+  { method: "post", path: "/bookings/{id}/decision", summary: "Confirm or decline a request", who: "space owner or admin", body: bookingDecisionBody },
+  { method: "post", path: "/bookings/{id}/review", summary: "Review a finished booking", who: "signed in", body: createReviewBody, status: 201 },
+
+  { method: "patch", path: "/reviews/{id}", summary: "Change my review", who: "signed in", body: updateReviewBody },
+  { method: "delete", path: "/reviews/{id}", summary: "Remove a review (author or admin)", who: "signed in" },
+
+  { method: "get", path: "/events", summary: "Events by day range, kind and city", who: "anyone", query: listEventsQuery },
+  { method: "get", path: "/events/calendar", summary: "Events per day for a month", who: "anyone", query: calendarQuery },
+  { method: "get", path: "/events/{id}", summary: "One event", who: "anyone" },
+  { method: "patch", path: "/events/{id}", summary: "Change an event", who: "space owner or admin", body: updateEventBody },
+  { method: "post", path: "/events/{id}/cancel", summary: "Cancel an event", who: "space owner or admin" },
+  { method: "post", path: "/events/{id}/rsvp", summary: "Take a place", who: "signed in" },
+  { method: "delete", path: "/events/{id}/rsvp", summary: "Give the place back", who: "signed in" },
+  { method: "get", path: "/events/{id}/attendees", summary: "Who is going", who: "space owner or admin" },
+
+  { method: "post", path: "/contact", summary: "Send a message (5 an hour per address)", who: "anyone", body: contactBody, status: 201 },
+  { method: "patch", path: "/enquiries/{id}", summary: "Mark an enquiry new, answered or closed", who: "space owner or admin", body: updateEnquiryBody },
+
+  { method: "get", path: "/me/spaces", summary: "Spaces I listed, any status", who: "signed in" },
+  { method: "get", path: "/me/saved", summary: "My saved spaces as cards", who: "signed in", query: listSpacesQuery },
+  { method: "get", path: "/me/saved/slugs", summary: "Slugs of my saved spaces", who: "signed in" },
+  { method: "get", path: "/me/reviewable", summary: "Finished bookings I have not reviewed", who: "signed in" },
+  { method: "get", path: "/me/notifications", summary: "My notifications", who: "signed in", query: listNotificationsQuery },
+  { method: "post", path: "/me/notifications/read", summary: "Mark some or all notifications read", who: "signed in", body: readBody },
+  { method: "patch", path: "/me/notifications/{id}", summary: "Mark one notification read", who: "signed in" },
+
+  { method: "patch", path: "/studio/spaces/{slug}", summary: "Change a space and its booking rules", who: "space owner or admin", body: updateSpaceBody },
+  { method: "post", path: "/studio/spaces/{slug}/submit", summary: "Send a turned-down space back to the queue", who: "space owner or admin" },
+  { method: "get", path: "/studio/spaces/{slug}/bookings", summary: "Bookings of a day or range", who: "space owner or admin", query: studioBookingsQuery },
+  { method: "get", path: "/studio/spaces/{slug}/closures", summary: "Closures", who: "space owner or admin", query: closuresQuery },
+  { method: "post", path: "/studio/spaces/{slug}/closures", summary: "Close a room or the space for a time", who: "space owner or admin", body: createClosureBody, status: 201 },
+  { method: "delete", path: "/studio/spaces/{slug}/closures/{groupId}", summary: "Open a closure again", who: "space owner or admin" },
+  { method: "get", path: "/studio/spaces/{slug}/stats", summary: "Occupancy per day", who: "space owner or admin", query: statsQuery },
+  { method: "get", path: "/studio/spaces/{slug}/enquiries", summary: "Enquiries about a space", who: "space owner or admin", query: listEnquiriesQuery },
+  { method: "get", path: "/studio/spaces/{slug}/floors", summary: "Floors with rooms and seats", who: "space owner or admin" },
+  { method: "post", path: "/studio/spaces/{slug}/floors", summary: "Add a floor", who: "space owner or admin", body: saveFloorBody, status: 201 },
+  { method: "put", path: "/studio/spaces/{slug}/floors/{floorId}", summary: "Save a floor plan (version checked)", who: "space owner or admin", body: saveFloorBody },
+  { method: "delete", path: "/studio/spaces/{slug}/floors/{floorId}", summary: "Delete a floor", who: "space owner or admin" },
+
+  { method: "get", path: "/admin/spaces", summary: "Spaces by status, oldest first", who: "admin", query: listSpacesAdminQuery },
+  { method: "post", path: "/admin/spaces/{slug}/decision", summary: "Approve, turn down or archive a space", who: "admin", body: spaceDecisionBody },
+  { method: "get", path: "/admin/enquiries", summary: "General messages", who: "admin", query: listEnquiriesQuery },
+];
+
+const jsonSchema = (schema: z.ZodType) => z.toJSONSchema(schema, { io: "input", unrepresentable: "any", target: "draft-2020-12" });
+
+function queryParameters(schema: z.ZodType) {
+  const { properties = {}, required = [] } = jsonSchema(schema) as { properties?: Record<string, object>; required?: string[] };
+  return Object.entries(properties).map(([name, s]) => ({ name, in: "query", required: required.includes(name), schema: s }));
+}
+
+const errorResponse = { description: "An error: { error: { code, message, details } }", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } };
+
+export function buildOpenApi() {
+  const paths: Record<string, Record<string, unknown>> = {};
+  for (const op of operations) {
+    const pathParams = [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => ({ name: m[1], in: "path", required: true, schema: { type: "string" } }));
+    const parameters = [...pathParams, ...(op.query ? queryParameters(op.query) : [])];
+    paths[op.path] ??= {};
+    paths[op.path]![op.method] = {
+      summary: op.summary,
+      description: `Who: ${op.who}.`,
+      tags: [op.path.split("/")[1]],
+      ...(parameters.length ? { parameters } : {}),
+      ...(op.body ? { requestBody: { required: true, content: { "application/json": { schema: jsonSchema(op.body) } } } } : {}),
+      ...(op.who === "anyone" ? {} : { security: [{ session: [] }] }),
+      responses: {
+        [String(op.status ?? 200)]: { description: "The result, as described in docs/api.md", content: { "application/json": { schema: { type: "object" } } } },
+        "400": errorResponse,
+        ...(op.who === "anyone" ? {} : { "401": errorResponse }),
+        "404": errorResponse,
+        "429": errorResponse,
+      },
+    };
+  }
+  return {
+    openapi: "3.1.0",
+    info: { title: "CoSpace API", version: "1", description: "Details of every response are in docs/api.md. Writes need the same origin as the site." },
+    servers: [{ url: "/api/v1" }],
+    paths,
+    components: {
+      securitySchemes: { session: { type: "apiKey", in: "cookie", name: "better-auth.session_token", description: "The sign-in cookie set by /api/auth." } },
+      schemas: {
+        Error: {
+          type: "object",
+          properties: {
+            error: {
+              type: "object",
+              properties: { code: { enum: ["VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "RATE_LIMITED", "INTERNAL"] }, message: { type: "string" }, details: {} },
+              required: ["code", "message"],
+            },
+          },
+          required: ["error"],
+        },
+      },
+    },
+  };
+}

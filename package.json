@@ -14,6 +14,7 @@
     "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.ts",
     "db:start": "tsx scripts/local-db.mts",
     "db:reset": "tsx --env-file-if-exists=.env.local src/db/reset.mts",
+    "openapi": "tsx --env-file-if-exists=.env.local scripts/openapi.mts",
     "admin:make": "tsx --env-file-if-exists=.env.local scripts/make-admin.mts"
   },
   "dependencies": {
