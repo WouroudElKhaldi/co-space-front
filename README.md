@@ -23,3 +23,22 @@ npm run typecheck
 npm run lint
 npm test
 ```
+
+The tests run in their own database, `<name>_test` on the same server. It is created and migrated automatically, so the sample data is never touched.
+
+## Settings
+Copy `.env.example`; the comments say what each value is for. Nothing is needed to develop except `DATABASE_URL`: without a Resend key, emails (sign-up links, booking notices) are printed in the terminal. Production needs `BETTER_AUTH_SECRET` and `RESEND_API_KEY`, and the app refuses to start without them.
+
+## Useful commands
+| Command | What it does |
+| --- | --- |
+| `npm run db:generate -- --name x` | Writes a migration after a change in `src/db/schema` |
+| `npm run db:reset` | Empties the local database (then run `db:migrate` and `db:seed`) |
+| `npm run admin:make -- email` | Makes an existing user an admin |
+| `npm run openapi` | Rebuilds `docs/openapi.json` after a route or schema change (a test fails when it is stale) |
+
+## How it is laid out
+- `src/app/api/v1` the routes: thin, they check who is asking and call a service.
+- `src/features/<name>` `service.ts` (the rules), `repository.ts` (database queries), `policy.ts` (who may do what), `schema.ts` (what a request may contain).
+- `src/db` the tables and migrations. Double bookings are refused by the database itself (an exclusion constraint on `occupancy`), not only by the code.
+- `docs/api.md` every endpoint in words, `docs/openapi.json` the same as a machine-readable file.
