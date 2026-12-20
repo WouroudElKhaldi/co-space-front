@@ -18,13 +18,13 @@ export const SITE_PHOTO = {
   aboutLaughing: unsplash("1522202176988-66273c2fd55f"),
   aboutDesk: unsplash("1527192491265-7e15c55b1ed2"),
   aboutCoffee: unsplash("1495474472287-4d71bcdd2085"),
-  aboutCafe: unsplash("1521017432531-fbd92d768814"),
+  aboutCafe: unsplash("1522071820081-009f0129c71c"),
   aboutLights: unsplash("1481627834876-b7833e8f5570"),
   eventsHall: unsplash("1523580494863-6f3031224c94"),
-  ownersCafe: unsplash("1521017432531-fbd92d768814"),
-  ownersKeyboard: unsplash("1542435503-956c469947f6"),
-  ownersHighFive: unsplash("1600880292203-757bb62b4baf"),
-  ownersLoft: unsplash("1556761175-4b46a572b786"),
+  ownersCafe: unsplash("1600508774634-4e11d34730e2"),
+  ownersKeyboard: unsplash("1497215728101-856f4ea42174"),
+  ownersHighFive: unsplash("1524758631624-e2822e304c36"),
+  ownersLoft: unsplash("1497366811353-6870744d04b2"),
 } as const;
 
 /** About: a day at a space, hour by hour. */
