@@ -253,7 +253,8 @@ export async function listMyBookings(user: SessionUser, query: { limit: number; 
   const rows = await repo.listForUser(db, user.id, query.limit, after);
   const page = rows.slice(0, query.limit);
   const last = page.at(-1);
-  return { items: page.map(({ ...b }) => present(b)), nextCursor: rows.length > query.limit && last ? encodeCursor({ createdAt: last.createdAt.toISOString(), id: last.id }) : null };
+  return { // A request nobody answered in time is shown as expired, even before the daily cleanup has marked it.
+    items: page.map((b) => ({ ...present(b), status: b.status === "held" && b.holdExpiresAt && b.holdExpiresAt <= new Date() ? ("expired" as const) : b.status })), nextCursor: rows.length > query.limit && last ? encodeCursor({ createdAt: last.createdAt.toISOString(), id: last.id }) : null };
 }
 
 /** Housekeeping for the daily cron: free the places of requests nobody answered in time. */
