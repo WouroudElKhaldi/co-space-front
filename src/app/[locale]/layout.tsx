@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alexandria, Onest } from "next/font/google";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -40,9 +39,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable}`} suppressHydrationWarning>
       <body>
-        <Script id="theme" strategy="beforeInteractive">
-          {THEME_SCRIPT}
-        </Script>
+        {/* The browser runs it once from the server's page; the copy React builds later is inert. */}
+        <script suppressHydrationWarning type={typeof window === "undefined" ? undefined : "application/json"} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <NextIntlClientProvider>
           <a className="skip" href="#main">
             {t("skip")}

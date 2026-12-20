@@ -35,5 +35,103 @@
   },
   "home": {
     "title": "CoSpace"
+  },
+  "plan": {
+    "kinds": {
+      "open": "Open desks",
+      "lounge": "Shared lounge",
+      "plounge": "Private lounge",
+      "pod": "Zoom pod",
+      "meeting": "Meeting room",
+      "workshop": "Workshop room",
+      "event": "Event hall",
+      "solo": "Private room for one"
+    },
+    "fixtures": {
+      "stairs": "Stairs",
+      "lift": "Lift",
+      "wc": "Toilets",
+      "bar": "Coffee bar",
+      "kitchen": "Kitchen",
+      "door": "Way in",
+      "plant": ""
+    },
+    "taken": "taken"
+  },
+  "contact": {
+    "meta": "Contact",
+    "title": "Get in touch",
+    "lead": "A question about a booking, a space you want to list, or an event you have in mind. We read every message and usually answer within a day.",
+    "email": "Email",
+    "answer": "We answer",
+    "days": "Monday to Friday",
+    "today": "Booking today?",
+    "todayText": "Call the space. The number is on your booking.",
+    "mapLabel": "Tripoli",
+    "form": {
+      "title": "Send a message",
+      "about": "What is it about?",
+      "name": "Your name",
+      "email": "Your email",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending…",
+      "privacy": "We only use your email to answer you."
+    },
+    "topics": {
+      "booking": "A booking",
+      "listing": "My own space",
+      "event": "An event",
+      "other": "Something else"
+    },
+    "extra": {
+      "booking": {
+        "label": "Booking code",
+        "hint": "For example CS-4821"
+      },
+      "listing": {
+        "label": "Name of your space",
+        "hint": "And the city"
+      },
+      "event": {
+        "label": "How many people?",
+        "hint": "A rough number is fine"
+      }
+    },
+    "errors": {
+      "empty": "This one is empty.",
+      "email": "That does not look like an email.",
+      "emailEmpty": "We need an email to answer you.",
+      "message": "Please write a few words.",
+      "tooMany": "Too many messages for now. Please try again in an hour.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "sent": {
+      "title": "Thank you, {name}.",
+      "text": "We got your message and will answer by email, usually within a day."
+    },
+    "faq": {
+      "title": "Before you ask",
+      "pay": {
+        "q": "When do I pay?",
+        "a": "When you arrive, at the space. Cash or card, depending on the owner. Each page says which."
+      },
+      "cancel": {
+        "q": "Can I cancel?",
+        "a": "Yes, free until the day before. After that, please call so someone else can have the seat."
+      },
+      "same": {
+        "q": "Can two people book the same desk?",
+        "a": "No. Once it is yours for those hours, nobody else can take it."
+      },
+      "month": {
+        "q": "I need a desk for a month.",
+        "a": "Open the space and ask for a monthly price. The owner answers by email."
+      },
+      "list": {
+        "q": "How do I list my space?",
+        "a": "Draw your floor plan on the owners page, then send it to us. We check every place before it goes live."
+      }
+    }
   }
 }
