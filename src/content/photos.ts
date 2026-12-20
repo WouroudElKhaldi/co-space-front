@@ -16,6 +16,7 @@ export const ROOM_PHOTO = {
 export const SITE_PHOTO = {
   contact: unsplash("1524758631624-e2822e304c36"),
   aboutLaughing: unsplash("1522202176988-66273c2fd55f"),
+  aboutDesk: unsplash("1527192491265-7e15c55b1ed2"),
   aboutCoffee: unsplash("1495474472287-4d71bcdd2085"),
   aboutCafe: unsplash("1521017432531-fbd92d768814"),
   aboutLights: unsplash("1481627834876-b7833e8f5570"),
