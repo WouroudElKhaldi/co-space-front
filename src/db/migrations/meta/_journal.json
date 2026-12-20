@@ -64,6 +64,13 @@
       "when": 1797761051074,
       "tag": "0008_space_review_note",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797765227547,
+      "tag": "0009_list_indexes",
+      "breakpoints": true
     }
   ]
 }

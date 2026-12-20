@@ -78,6 +78,8 @@ export const events = pgTable(
   },
   (t) => [
     index("events_space_idx").on(t.spaceId, t.startsAt),
+    // The events list and the calendar read across spaces by start time.
+    index("events_start_idx").on(t.startsAt).where(sql`${t.cancelledAt} is null`),
     check("events_dates_order", sql`${t.endsAt} > ${t.startsAt}`),
     check("events_capacity_positive", sql`${t.capacity} > 0`),
     check("events_schedule_array", sql`${t.schedule} is null or jsonb_typeof(${t.schedule}) = 'array'`),
@@ -138,5 +140,5 @@ export const enquiries = pgTable(
     status: enquiryStatusEnum("status").notNull().default("new"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("enquiries_space_idx").on(t.spaceId, t.status)],
+  (t) => [index("enquiries_space_idx").on(t.spaceId, t.status), index("enquiries_created_idx").on(t.createdAt)],
 );
