@@ -200,3 +200,117 @@ describe("event details for the new pages", () => {
     expect(createEventBody.safeParse({ ...base, ...rich }).success).toBe(true);
   });
 });
+
+describe("busy days", () => {
+  const day = () => dayFromNow(20);
+  const city = () => ({ city: f.tag, locale: "en" as const });
+
+  it("lists many events on one day in start order, with the whole day's total on every page", async () => {
+    const hours = [18, 9, 14, 11, 16];
+    for (const h of hours) await make({ title: `At ${h}`, startsAt: at(day(), h), endsAt: at(day(), h + 1) });
+    await make({ title: "Next day", startsAt: at(dayFromNow(21), 10), endsAt: at(dayFromNow(21), 11) });
+
+    const range = { ...city(), from: day(), to: day() };
+    const all = await listEvents({ ...range, limit: 50 });
+    expect(all.items.map((e) => e.title)).toEqual(["At 9", "At 11", "At 14", "At 16", "At 18"]);
+    expect(all.items.every((e) => e.day === day())).toBe(true);
+    expect(all.dayTotals).toEqual({ [day()]: 5 });
+
+    // A page that stops in the middle of the day still says how many the day has.
+    const first = await listEvents({ ...range, limit: 3 });
+    expect(first.items).toHaveLength(3);
+    expect(first.dayTotals[day()]).toBe(5);
+    const second = await listEvents({ ...range, limit: 3, cursor: first.nextCursor! });
+    expect(second.items.map((e) => e.title)).toEqual(["At 16", "At 18"]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it("lists a range of days and counts each day separately", async () => {
+    const res = await listEvents({ ...city(), from: day(), to: dayFromNow(21), limit: 50 });
+    expect(res.dayTotals).toEqual({ [day()]: 5, [dayFromNow(21)]: 1 });
+    expect(res.items).toHaveLength(6);
+    expect((await listEvents({ ...city(), from: dayFromNow(22), to: dayFromNow(30), limit: 50 })).items).toEqual([]);
+  });
+
+  it("filters the day by kind and puts an event on its Beirut day, even late at night", async () => {
+    await make({ title: "Late", kind: "social", startsAt: at(dayFromNow(25), 23, 30), endsAt: at(dayFromNow(26), 1) });
+    const res = await listEvents({ ...city(), kind: "social", from: dayFromNow(25), to: dayFromNow(25), limit: 10 });
+    expect(res.items.map((e) => e.title)).toEqual(["Late"]);
+    expect(res.dayTotals).toEqual({ [dayFromNow(25)]: 1 });
+    expect((await listEvents({ ...city(), kind: "talk", from: dayFromNow(25), to: dayFromNow(25), limit: 10 })).items).toEqual([]);
+  });
+
+  it("counts events per day for a month, with the same filters", async () => {
+    const month = day().slice(0, 7);
+    const cal = await (await import("@/features/events/service")).eventCalendar({ month, city: f.tag });
+    expect(cal.timezone).toBe("Asia/Beirut");
+    expect(cal.days[0]!.date).toBe(`${month}-01`);
+    expect(cal.days.length).toBeGreaterThanOrEqual(28);
+    expect(cal.days.find((d) => d.date === day())!.count).toBe(5);
+    if (dayFromNow(21).startsWith(month)) expect(cal.days.find((d) => d.date === dayFromNow(21))!.count).toBe(1);
+    const quiet = await (await import("@/features/events/service")).eventCalendar({ month, city: f.tag, kind: "quiet" });
+    expect(quiet.days.every((d) => d.count === 0)).toBe(true);
+  });
+
+  it("refuses a range that ends before it starts or is too long", async () => {
+    await expect(listEvents({ from: dayFromNow(10), to: dayFromNow(5), limit: 5, locale: "en" })).rejects.toMatchObject({ code: "VALIDATION" });
+    await expect(listEvents({ from: dayFromNow(1), to: dayFromNow(900), limit: 5, locale: "en" })).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
+  it("lets events in different rooms, and events without a room, share the same hours", async () => {
+    const d = dayFromNow(30);
+    await make({ title: "Hall", roomId: f.hall.id, capacity: 10, startsAt: at(d, 18), endsAt: at(d, 20) });
+    await make({ title: "Meeting", roomId: f.meeting.id, capacity: 2, startsAt: at(d, 18), endsAt: at(d, 20) });
+    await make({ title: "Anywhere", startsAt: at(d, 18), endsAt: at(d, 20) });
+    await make({ title: "Anywhere 2", startsAt: at(d, 18), endsAt: at(d, 20) });
+    expect((await listEvents({ ...city(), from: d, to: d, limit: 10 })).dayTotals[d]).toBe(4);
+  });
+});
+
+describe("events and the room they use", () => {
+  const d = () => dayFromNow(40);
+  const inRoom = (roomId: string, from: number, to: number, over = {}) => make({ roomId, capacity: 2, startsAt: at(d(), from), endsAt: at(d(), to), ...over });
+
+  it("refuses two events in the same room at overlapping times, but allows back to back", async () => {
+    await inRoom(f.meeting.id, 10, 12);
+    await expect(inRoom(f.meeting.id, 11, 13)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(inRoom(f.meeting.id, 9, 11)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(inRoom(f.meeting.id, 12, 13)).resolves.toBeDefined();
+  });
+
+  it("blocks bookings of that room while the event lasts", async () => {
+    const { createBooking } = await import("@/features/bookings/service");
+    const { getAvailability } = await import("@/features/bookings/availability");
+    const book = (from: number, to: number) => createBooking({ user: f.users.member, body: { spaceSlug: f.slug, roomId: f.meeting.id, startsAt: at(d(), from), endsAt: at(d(), to), seats: 1, unit: "hour" } });
+    await expect(book(10, 11)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(book(12, 13)).rejects.toMatchObject({ code: "CONFLICT" }); // the second event, 12 to 13
+    await expect(book(14, 15)).resolves.toBeDefined();
+    const slots = await getAvailability({ slug: f.slug, roomId: f.meeting.id, query: { date: d(), seats: 1, durationMinutes: 60 }, viewer: null });
+    expect(slots.slots.find((s) => s.startsAt === at(d(), 10).toISOString())).toMatchObject({ free: 0 });
+  });
+
+  it("refuses an event over an existing booking, and tells which one", async () => {
+    const { createBooking } = await import("@/features/bookings/service");
+    await createBooking({ user: f.users.member, body: { spaceSlug: f.slug, roomId: f.meeting.id, startsAt: at(d(), 16), endsAt: at(d(), 17), seats: 1, unit: "hour" } });
+    await expect(inRoom(f.meeting.id, 15, 18)).rejects.toMatchObject({ code: "CONFLICT", details: { bookings: [expect.objectContaining({ roomNameEn: "Meeting" })] } });
+  });
+
+  it("frees the room when the event is cancelled, moved or loses its room", async () => {
+    const a = await inRoom(f.hall.id, 8, 9, { capacity: 5 });
+    await expect(inRoom(f.hall.id, 8, 9, { capacity: 5 })).rejects.toMatchObject({ code: "CONFLICT" });
+    await cancelEvent({ user: f.users.owner, eventId: a.id });
+    const b = await inRoom(f.hall.id, 8, 9, { capacity: 5 });
+    await updateEvent({ user: f.users.owner, eventId: b.id, body: { startsAt: at(d(), 20), endsAt: at(d(), 21) } });
+    const c = await inRoom(f.hall.id, 8, 9, { capacity: 5 }); // the old hour is free again
+    await expect(updateEvent({ user: f.users.owner, eventId: c.id, body: { startsAt: at(d(), 20, 30), endsAt: at(d(), 21, 30) } })).rejects.toMatchObject({ code: "CONFLICT" });
+    expect((await getEvent(c.id, f.users.owner)).startsAt).toEqual(at(d(), 8)); // a refused move changes nothing
+    await updateEvent({ user: f.users.owner, eventId: b.id, body: { roomId: null } });
+    await expect(updateEvent({ user: f.users.owner, eventId: c.id, body: { startsAt: at(d(), 20), endsAt: at(d(), 21) } })).resolves.toBeDefined();
+  });
+
+  it("lets only one of two events racing for the same room win", async () => {
+    const results = await Promise.allSettled([inRoom(f.lounge.id, 6, 7, { capacity: 3 }), inRoom(f.lounge.id, 6, 7, { capacity: 3, title: "Rival" })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect((results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason).toMatchObject({ code: "CONFLICT" });
+  });
+});
