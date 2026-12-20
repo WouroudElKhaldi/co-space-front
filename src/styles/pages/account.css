@@ -72,3 +72,16 @@
 .p-account .bar.today i{background:var(--ink)}.p-account .bar.today span{color:var(--ink);font-weight:800}
 @media(max-width:820px){.p-account .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .p-account .tiles.two{grid-template-columns:repeat(2,minmax(0,16rem))}
+
+.p-account .row:not(:has(.when)){grid-template-columns:minmax(0,1fr) auto}
+.p-account.wide h1.xl{font-size:clamp(2.6rem,5vw,4.2rem);margin-bottom:1.4rem}
+.p-account.wide .chips{margin-bottom:1.2rem}
+.p-account .tiles.two{margin-top:0}
+.p-account .bars{max-width:none;height:13rem}
+.p-account .bar.ahead i{background:color-mix(in srgb,var(--hot) 45%,var(--bg))}
+.p-account .bar.ahead span{color:var(--muted)}
+.p-account .queue{margin:0 0 2.4rem;background:var(--soft);border-radius:var(--r);padding:1.4rem 1.6rem 1rem}
+.p-account .queue h2{margin:0 0 .6rem}
+.p-account .queue .row:first-of-type{border-top:0}.p-account .queue .row:last-child{border-bottom:0}
+.p-account .legend{display:flex;gap:1.2rem;color:var(--muted);font-size:.9rem;margin-top:.8rem}
+.p-account .legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;margin-inline-end:.4rem;vertical-align:-.05rem}
