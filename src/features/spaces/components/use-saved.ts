@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { useSession } from "@/lib/auth-client";
 
 /** Which spaces this visitor has saved. Not signed in: nothing is saved, and the heart asks them to sign in. */
 export function useSaved() {
   const router = useRouter();
+  const signedIn = Boolean(useSession().data?.user);
   const [saved, setSaved] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    if (!signedIn) return;
     fetch("/api/v1/me/saved/slugs")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { items?: string[]; slugs?: string[] } | string[] | null) => {
@@ -16,7 +19,7 @@ export function useSaved() {
         setSaved(new Set(list));
       })
       .catch(() => {});
-  }, []);
+  }, [signedIn]);
 
   const toggle = useCallback(
     async (slug: string) => {
