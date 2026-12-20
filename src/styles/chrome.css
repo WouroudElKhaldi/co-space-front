@@ -9,3 +9,4 @@ footer{background:var(--deep);color:var(--on-deep);padding:clamp(2.5rem,5vw,4.5r
 /* the account links move into the menu on mid-size screens, so the bar never overflows */
 @media(max-width:1340px){.top nav .acc{display:none}.top .bg{display:flex!important}}
 
+.avatar{display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;transition:transform .25s,background .25s}.avatar:hover{transform:translateY(-2px);background:var(--hot);color:var(--on-hot)}.avatar[aria-current=page]{box-shadow:0 0 0 3px var(--hot)}

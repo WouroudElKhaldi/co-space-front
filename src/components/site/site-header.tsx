@@ -65,6 +65,7 @@ export function SiteHeader() {
           {studio && <Link className="w acc" href="/studio" aria-current={current("/studio")}>{t("studio")}</Link>}
           {me?.role === "admin" && <Link className="w acc" href="/admin" aria-current={current("/admin")}>{t("admin")}</Link>}
           {user && <Bell />}
+          {user && <Link className="avatar" href="/account" aria-label={t("account")} aria-current={current("/account")} data-tour="account-link">{(me?.name ?? "").trim().charAt(0).toUpperCase() || "·"}</Link>}
           <button type="button" className="theme" onClick={switchTheme} aria-label={t("theme")}>
             <Icon name="moon" className="t-moon" />
             <Icon name="sun" className="t-sun" />

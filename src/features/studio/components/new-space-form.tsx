@@ -65,34 +65,34 @@ export function NewSpaceForm() {
 
   return (
     <form className="sform" onSubmit={submit}>
-      <fieldset>
+      <fieldset data-tour="new-basics">
         <legend>{t("basics")}</legend>
-        <label>{t("name")}<input name="name" required minLength={2} maxLength={100} /></label>
+        <label data-tour="new-name">{t("name")}<input name="name" required minLength={2} maxLength={100} /></label>
         <label>{t("nameAr")}<input name="nameAr" dir="rtl" maxLength={100} /></label>
-        <label>{t("description")}<textarea name="description" rows={4} maxLength={2000} /></label>
+        <label data-tour="new-description">{t("description")}<textarea name="description" rows={4} maxLength={2000} /></label>
         <label>{t("descriptionAr")}<textarea name="descriptionAr" dir="rtl" rows={4} maxLength={2000} /></label>
       </fieldset>
 
       <fieldset>
         <legend>{t("where")}</legend>
-        <label>
+        <label data-tour="new-city">
           {t("city")}
           <select value={city} onChange={(e) => (setCity(e.target.value as City), setPos([...CITIES[e.target.value as City]]))}>
             {(Object.keys(CITIES) as City[]).map((c) => <option key={c} value={c}>{tc(c)}</option>)}
           </select>
         </label>
-        <label>{t("address")}<input name="address" required minLength={3} maxLength={200} /></label>
-        <p className="hint">{t("pin")}</p>
+        <label data-tour="new-address">{t("address")}<input name="address" required minLength={3} maxLength={200} /></label>
+        <p className="hint" data-tour="new-pin">{t("pin")}</p>
         <PinPicker lat={pos[0]} lng={pos[1]} onPick={(la, lo) => setPos([la, lo])} label={t("pinLabel")} />
       </fieldset>
 
-      <fieldset>
+      <fieldset data-tour="new-contact">
         <legend>{t("contact")}</legend>
         <label>{t("phone")}<input name="phone" type="tel" maxLength={40} /></label>
         <label>{t("email")}<input name="email" type="email" maxLength={200} /></label>
       </fieldset>
 
-      <fieldset>
+      <fieldset data-tour="new-hours">
         <legend>{t("hours")}</legend>
         <div className="hrs">
           {DAYS.map((d) => (
@@ -105,7 +105,7 @@ export function NewSpaceForm() {
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset data-tour="new-mode">
         <legend>{t("modeTitle")}</legend>
         <label className="radio"><input type="radio" name="mode" value="approval" defaultChecked /> <span><b>{t("approval")}</b>{t("approvalText")}</span></label>
         <label className="radio"><input type="radio" name="mode" value="instant" /> <span><b>{t("instant")}</b>{t("instantText")}</span></label>
@@ -113,7 +113,7 @@ export function NewSpaceForm() {
 
       <p className="hint">{t("review")}</p>
       {state === "error" && <p className="note bad" role="alert">{error}</p>}
-      <button className="btn" disabled={state === "sending"}>{state === "sending" ? t("sending") : t("submit")}</button>
+      <button className="btn" data-tour="new-submit" disabled={state === "sending"}>{state === "sending" ? t("sending") : t("submit")}</button>
     </form>
   );
 }
