@@ -14,6 +14,8 @@ const schema = z
     RESEND_API_KEY: z.string().min(1).optional(),
     // Vercel sends this as a bearer token to the cron routes.
     CRON_SECRET: z.string().min(16).optional(),
+    // Where contact messages that are not about one space go. Without it they are only stored.
+    CONTACT_EMAIL: z.string().email().optional(),
     EMAIL_FROM: z.string().min(3).default("CoSpace <onboarding@resend.dev>"),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),

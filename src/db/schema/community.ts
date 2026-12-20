@@ -109,6 +109,7 @@ export const notifications = pgTable(
 );
 
 export const enquiryKindEnum = pgEnum("enquiry_kind", ["yearly", "contact"]);
+export const enquiryTopicEnum = pgEnum("enquiry_topic", ["booking", "listing", "event", "other"]);
 export const enquiryStatusEnum = pgEnum("enquiry_status", ["new", "answered", "closed"]);
 
 export const enquiries = pgTable(
@@ -121,6 +122,9 @@ export const enquiries = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     message: text("message").notNull(),
+    topic: enquiryTopicEnum("topic").notNull().default("other"),
+    // One optional detail: a booking code, a space name or a number of people.
+    extra: text("extra"),
     status: enquiryStatusEnum("status").notNull().default("new"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

@@ -36,6 +36,13 @@
       "when": 1797727776592,
       "tag": "0004_event_kind_cover_host_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797728120554,
+      "tag": "0005_thick_loki",
+      "breakpoints": true
     }
   ]
 }

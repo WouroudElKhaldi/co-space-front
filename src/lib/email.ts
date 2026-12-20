@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import { env } from "./env";
 
-export type Email = { to: string; subject: string; html: string; text: string };
+export type Email = { to: string; subject: string; html: string; text: string; replyTo?: string };
 
 // Emails sent in this process, newest last. Only filled outside production, for tests and local checks.
 export const outbox: Email[] = [];
@@ -18,7 +18,7 @@ export async function sendEmail(email: Email): Promise<void> {
     if (env.NODE_ENV !== "test") console.log(`\n[email] to ${email.to}: ${email.subject}\n${email.text}\n`);
     return;
   }
-  const { error } = await resend.emails.send({ from: env.EMAIL_FROM, to: email.to, subject: email.subject, html: email.html, text: email.text });
+  const { error } = await resend.emails.send({ from: env.EMAIL_FROM, to: email.to, subject: email.subject, html: email.html, text: email.text, replyTo: email.replyTo });
   if (error) throw new Error(`Could not send email: ${error.message}`);
 }
 
