@@ -55,14 +55,14 @@ function dayRange(from: string | undefined, to: string | undefined, now: Date) {
  * says how many events the whole day has under the same filters, so a page that stops in the middle of a day says so.
  * Without `from` it lists what is still to come; with `from`/`to` (Beirut days, both included) it lists that range, past or not.
  */
-export async function listEvents(query: ListQuery, now = new Date()) {
+export async function listEvents(query: ListQuery, now = new Date(), viewer: SessionUser | null = null) {
   const after = decodeCursor(query.cursor, cursorSchema);
   const range = dayRange(query.from, query.to, now);
   const filters = { spaceSlug: query.spaceSlug, city: query.city, kind: query.kind };
-  const rows = await repo.listEventsBetween(db, { ...filters, ...range, locale: query.locale, limit: query.limit, after });
+  const rows = await repo.listEventsBetween(db, { ...filters, ...range, locale: query.locale, limit: query.limit, viewerId: viewer?.id, after });
   const page = rows.slice(0, query.limit);
   const last = page.at(-1);
-  const items = page.map((e) => ({ ...present(e), day: repo.dayOfStart(e.startsAt) }));
+  const items = page.map((e) => ({ ...present(e, viewer ? ("myRsvp" in e ? (e.myRsvp as "going" | "cancelled" | null) : null) : undefined), day: repo.dayOfStart(e.startsAt) }));
   const days = [...new Set(items.map((i) => i.day))];
   const dayTotals: Record<string, number> = {};
   if (days.length) {
