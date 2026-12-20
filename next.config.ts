@@ -3,9 +3,30 @@ import type { NextConfig } from "next";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-// Headers that every response gets. A Content-Security-Policy is not here yet: the 3D room and the map load
-// scripts, workers and tiles whose addresses are only known once the pages are final.
+const dev = process.env.NODE_ENV !== "production";
+
+// What the pages may load, by origin. Scripts keep 'unsafe-inline' because Next and the theme script write inline
+// scripts and a per-request nonce would make every page dynamic; everything else is closed down, so a stray
+// script tag cannot send data to another site, load a frame, or be framed itself.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://unpkg.com${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://images.unsplash.com https://tiles.openfreemap.org",
+  "font-src 'self' data:",
+  `connect-src 'self' https://tiles.openfreemap.org https://unpkg.com${dev ? " ws: http://localhost:*" : ""}`,
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+// Headers that every response gets.
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
