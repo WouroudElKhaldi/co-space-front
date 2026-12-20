@@ -5,6 +5,15 @@ import { useState } from "react";
 import { signIn, signUp, requestPasswordReset, resetPassword } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 
+const ICONS = {
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
+  mail: "M4 6h16v12H4zM4 7l8 6 8-6",
+  lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+} as const;
+const Icon = ({ name }: { name: keyof typeof ICONS }) => (
+  <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>
+);
+
 export type AuthMode = "sign-in" | "sign-up" | "forgot" | "reset";
 type Props = { mode: AuthMode; next?: string; token?: string; tokenError?: boolean; google: boolean };
 
@@ -19,6 +28,7 @@ export function AuthForm({ mode, next, token, tokenError, google }: Props) {
   const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "password", string>>>({});
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [problem, setProblem] = useState("");
+  const [show, setShow] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
 
   if (mode === "reset" && (!token || tokenError)) {
@@ -95,21 +105,25 @@ export function AuthForm({ mode, next, token, tokenError, google }: Props) {
       {mode === "sign-up" && (
         <div className="fd">
           <label htmlFor="a-name">{t("name")}</label>
-          <input id="a-name" value={f.name} onChange={set("name")} autoComplete="name" aria-invalid={Boolean(errors.name)} />
+          <div className="inp"><Icon name="user" /><input id="a-name" value={f.name} onChange={set("name")} autoComplete="name" aria-invalid={Boolean(errors.name)} /></div>
           <span className="er">{errors.name}</span>
         </div>
       )}
       {mode !== "reset" && (
         <div className="fd">
           <label htmlFor="a-email">{t("email")}</label>
-          <input id="a-email" type="email" dir="ltr" value={f.email} onChange={set("email")} autoComplete="email" aria-invalid={Boolean(errors.email)} />
+          <div className="inp"><Icon name="mail" /><input id="a-email" type="email" dir="ltr" value={f.email} onChange={set("email")} autoComplete="email" aria-invalid={Boolean(errors.email)} /></div>
           <span className="er">{errors.email}</span>
         </div>
       )}
       {mode !== "forgot" && (
         <div className="fd">
           <label htmlFor="a-pass">{mode === "reset" ? t("newPassword") : t("password")}</label>
-          <input id="a-pass" type="password" dir="ltr" value={f.password} onChange={set("password")} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
+          <div className="inp">
+            <Icon name="lock" />
+            <input id="a-pass" type={show ? "text" : "password"} dir="ltr" value={f.password} onChange={set("password")} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
+            <button type="button" className="eye" aria-pressed={show} aria-label={t("showPassword")} onClick={() => setShow((v) => !v)}>{show ? t("hide") : t("show")}</button>
+          </div>
           <span className="er">{errors.password || (mode !== "sign-in" ? t("hint") : "")}</span>
         </div>
       )}

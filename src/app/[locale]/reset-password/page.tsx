@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AuthForm } from "@/features/auth/components/auth-form";
+import { AuthPage } from "@/features/auth/components/auth-page";
 import "@/styles/pages/auth.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -12,12 +12,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string; token?: string; error?: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { next, token, error } = await searchParams;
-  return (
-    <main id="main" className="p-auth">
-      <div className="card">
-        <AuthForm mode="reset" next={next} token={token} tokenError={Boolean(error)} google={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} />
-      </div>
-    </main>
-  );
+  return <AuthPage mode="reset" query={await searchParams} />;
 }

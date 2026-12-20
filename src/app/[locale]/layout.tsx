@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Alexandria, Onest } from "next/font/google";
+import { Alexandria, Bricolage_Grotesque, Onest } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChromeGate } from "@/components/site/chrome-gate";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Reveal } from "@/components/ui/reveal";
@@ -11,6 +12,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 
 const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap", axes: ["opsz"] });
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
 
 // Runs before the first paint, so the page never flashes the wrong colours.
@@ -45,7 +47,7 @@ export default async function LocaleLayout({
   const t = await getTranslations("nav");
 
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <body>
         {/* The browser runs it once from the server's page; the copy React builds later is inert. */}
         <script suppressHydrationWarning type={typeof window === "undefined" ? undefined : "application/json"} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
@@ -53,9 +55,9 @@ export default async function LocaleLayout({
           <a className="skip" href="#main">
             {t("skip")}
           </a>
-          <SiteHeader />
-          {children}
-          <SiteFooter />
+          <ChromeGate header={<SiteHeader />} footer={<SiteFooter />}>
+            {children}
+          </ChromeGate>
           <Reveal />
         </NextIntlClientProvider>
       </body>
