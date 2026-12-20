@@ -49,10 +49,13 @@ export const events = pgTable(
       .references(() => spaces.id, { onDelete: "cascade" }),
     roomId: uuid("room_id").references(() => rooms.id, { onDelete: "set null" }),
     title: text("title").notNull(),
+    titleAr: text("title_ar"),
     description: text("description").notNull().default(""),
+    descriptionAr: text("description_ar"),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
     capacity: integer("capacity").notNull(),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

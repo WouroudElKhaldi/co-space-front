@@ -15,6 +15,13 @@
       "when": 1797725700111,
       "tag": "0001_no_double_booking",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797726931798,
+      "tag": "0002_event_cancel_and_arabic",
+      "breakpoints": true
     }
   ]
 }
