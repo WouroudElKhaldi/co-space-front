@@ -1,5 +1,6 @@
 // Lived-in sample data: past and coming bookings, reviews, events, RSVPs, notifications and enquiries.
 // Everything is generated from a fixed seed, so a reset always gives the same data.
+import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { addDays, localParts, zonedInstant } from "../lib/time";
 import * as s from "./schema/index";
@@ -301,6 +302,10 @@ export async function addActivity(ctx: ActivityContext) {
     { kind: "yearly", spaceId: ctx.spaceId("burj"), userId: "u-member", name: "Sami Rizk", email: "member@cospace.test", message: "Is a yearly private desk possible with a sea view?", status: "new", createdAt: at(-4, 15) },
     { kind: "yearly", spaceId: ctx.spaceId("sahat"), userId: null, name: "Wael Itani", email: "wael.i@cospace.test", message: "Our NGO needs a room for twelve people for a year, three days a week.", status: "answered", createdAt: at(-8, 11) },
   ]);
+
+  // Sign-ups and listings arrive over time, not all today, so the admin charts have a shape.
+  for (const [i, id] of ctx.members.entries()) await db.update(s.user).set({ createdAt: at(-((i * 5) % 40), int(8, 20)) }).where(eq(s.user.id, id));
+  for (const [i, slug] of ctx.approvedSlugs.entries()) await db.update(s.spaces).set({ createdAt: at(-(i * 4 + 1), 11) }).where(eq(s.spaces.id, ctx.spaceId(slug)));
 
   return { pastBookings: past.length, reviews: reviewRows.length, events: eventRows.length, rsvps: rsvps.length, held: heldIds.length };
 }
