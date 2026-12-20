@@ -9,9 +9,12 @@ The first version (2024, Codi bootcamp final project) is kept under the `v1` tag
 ## Run it
 ```bash
 npm install
-docker compose up -d     # Postgres
-cp .env.example .env.local
-npm run dev              # http://localhost:3000
+cp .env.example .env.local   # then set DATABASE_URL
+npm run db:start            # Postgres without Docker (port 5433), leave it running
+# or: docker compose up -d  (port 5432)
+npm run db:migrate
+npm run db:seed             # sample data
+npm run dev                 # http://localhost:3000
 ```
 
 ## Checks
