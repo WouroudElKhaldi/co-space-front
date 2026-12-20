@@ -223,5 +223,28 @@
       "people": "{count} شخصاً",
       "pitch": "اقترح فعالية"
     }
+  },
+  "spaces": {
+    "meta": "الأماكن",
+    "title": "أين ستعمل؟",
+    "count": "{count, plural, one {مكان واحد} two {مكانان} few {# أماكن} other {# مكاناً}}",
+    "countWith": "{count, plural, one {مكان واحد} two {مكانان} few {# أماكن} other {# مكاناً}} فيها {room}",
+    "nothing": "لا نتائج. جرّب مدينة أو غرفة أخرى.",
+    "sort": "ترتيب",
+    "sorts": {
+      "ours": "ترتيبنا",
+      "cheap": "الأرخص أولاً",
+      "rated": "الأعلى تقييماً"
+    },
+    "prevPhoto": "الصورة السابقة",
+    "nextPhoto": "الصورة التالية",
+    "save": "احفظ {name}",
+    "busyToday": "الازدحام اليوم",
+    "closedToday": "مغلق اليوم",
+    "from": "من",
+    "anHour": "في الساعة",
+    "lookInside": "ادخل",
+    "list": "القائمة",
+    "map": "الخريطة"
   }
 }

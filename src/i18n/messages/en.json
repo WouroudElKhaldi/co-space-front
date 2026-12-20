@@ -223,5 +223,28 @@
       "people": "{count} people",
       "pitch": "Pitch an event"
     }
+  },
+  "spaces": {
+    "meta": "Spaces",
+    "title": "Where do you want to work?",
+    "count": "{count, plural, one {# space} other {# spaces}}",
+    "countWith": "{count, plural, one {# space} other {# spaces}} with {room}",
+    "nothing": "Nothing matches. Try another city or room.",
+    "sort": "Sort",
+    "sorts": {
+      "ours": "Our order",
+      "cheap": "Cheapest first",
+      "rated": "Best rated"
+    },
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "save": "Save {name}",
+    "busyToday": "How busy it gets today",
+    "closedToday": "Closed today",
+    "from": "From",
+    "anHour": "an hour",
+    "lookInside": "Look inside",
+    "list": "List",
+    "map": "Map"
   }
 }
