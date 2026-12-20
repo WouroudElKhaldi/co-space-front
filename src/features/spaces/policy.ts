@@ -12,5 +12,6 @@ export function canViewSpace(user: SessionUser | null, space: SpaceAccess): bool
 
 export function canManageSpace(user: SessionUser | null, space: Pick<SpaceAccess, "ownerId">): boolean {
   if (!user) return false;
-  return user.role === "admin" || (user.role === "owner" && user.id === space.ownerId);
+  // The person who listed the space manages it from the start; they become an owner when an admin approves it.
+  return user.role === "admin" || user.id === space.ownerId;
 }

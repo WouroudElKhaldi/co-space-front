@@ -130,7 +130,17 @@ export async function findBooking(ex: Executor, id: string) {
 
 export async function listForUser(ex: Executor, userId: string, limit: number, after?: { createdAt: string; id: string }) {
   return ex
-    .select({ ...bookingColumns, spaceSlug: s.spaces.slug, roomNameEn: s.rooms.nameEn, roomNameAr: s.rooms.nameAr })
+    .select({
+      ...bookingColumns,
+      spaceSlug: s.spaces.slug,
+      spaceNameEn: sql<string | null>`(select t.name from space_translations t where t.space_id = ${s.spaces.id} and t.locale = 'en')`,
+      spaceNameAr: sql<string | null>`(select t.name from space_translations t where t.space_id = ${s.spaces.id} and t.locale = 'ar')`,
+      timezone: s.spaces.timezone,
+      roomNameEn: s.rooms.nameEn,
+      roomNameAr: s.rooms.nameAr,
+      roomType: s.rooms.type,
+      reviewed: sql<boolean>`exists (select 1 from reviews r where r.booking_id = ${s.bookings.id})`,
+    })
     .from(s.bookings)
     .innerJoin(s.spaces, eq(s.spaces.id, s.bookings.spaceId))
     .innerJoin(s.rooms, eq(s.rooms.id, s.bookings.roomId))

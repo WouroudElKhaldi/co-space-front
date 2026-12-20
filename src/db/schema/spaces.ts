@@ -57,6 +57,8 @@ export const spaces = pgTable(
       .references(() => cities.id, { onDelete: "restrict" }),
     slug: text("slug").notNull().unique(),
     status: spaceStatusEnum("status").notNull().default("pending"),
+    // Why an admin turned the space down, shown to its owner.
+    reviewNote: text("review_note"),
     bookingMode: bookingModeEnum("booking_mode").notNull().default("approval"),
     address: text("address").notNull(),
     lat: doublePrecision("lat").notNull(),
