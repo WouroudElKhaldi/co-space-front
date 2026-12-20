@@ -246,5 +246,74 @@
     "lookInside": "ادخل",
     "list": "القائمة",
     "map": "الخريطة"
+  },
+  "space": {
+    "rules": "قواعد المكان",
+    "hours": "ساعات العمل",
+    "closed": "مغلق",
+    "pick": {
+      "title": "اختر مكانك.",
+      "lead": "هذا هو المخطط الحقيقي للمكان. اضغط على أي غرفة.",
+      "start": "وقت البدء",
+      "hours": "{count} س",
+      "tooLong": "هذه المدة أطول من وقت فتح المكان في هذا اليوم. اختر ساعات أقل.",
+      "closed": "المكان مغلق في هذا اليوم."
+    },
+    "facts": {
+      "floors": "{count, plural, one {طابق واحد} two {طابقان} few {# طوابق} other {# طابقاً}}",
+      "rooms": "{count, plural, one {غرفة واحدة} two {غرفتان} few {# غرف} other {# غرفة}}"
+    },
+    "gallery": {
+      "title": "الصور",
+      "all": "الكل",
+      "close": "إغلاق",
+      "prev": "السابق",
+      "next": "التالي",
+      "allPhotos": "كل الصور",
+      "showAll": "كل الصور ({count})"
+    },
+    "wholeFloor": "شاهد الطابق كاملاً",
+    "planLabel": "مخطط الطابق",
+    "key": {
+      "free": "متاح",
+      "taken": "يوجد أحد",
+      "yours": "لك"
+    },
+    "freeCount": "{count} متاح",
+    "free": "متاح",
+    "taken": "محجوز",
+    "rooms": "{count, plural, one {غرفة واحدة} two {غرفتان} few {# غرف} other {# غرفة}}",
+    "roomsFree": "{free} من {total} غرف متاحة",
+    "allRooms": "كل الغرف",
+    "seePhoto": "شاهد الصورة",
+    "seePhotos": "شاهد {count} صور",
+    "upTo": "حتى {count} شخصاً",
+    "fewer": "أقل",
+    "more": "أكثر",
+    "seatsCount": "{count, plural, one {مقعد واحد} two {مقعدان} few {# مقاعد} other {# مقعداً}}",
+    "placesCount": "{count, plural, one {مكان واحد} two {مكانان} few {# أماكن} other {# مكاناً}}",
+    "placesFree": "{count} مكاناً متاحاً",
+    "wholeRoom": "الغرفة كاملة",
+    "pickSeat": "اختر مقعداً على المخطط",
+    "takenThen": "محجوز في هذا الوقت. جرّب ساعة أخرى.",
+    "book": "احجز",
+    "ask": "اسأل المضيف",
+    "sending": "جارٍ الإرسال…",
+    "payNote": "ادفع عند الوصول. الإلغاء مجاني حتى اليوم السابق.",
+    "errors": {
+      "taken": "أخذه أحد للتو. اختر مرة أخرى.",
+      "failed": "حدث خطأ. حاول مرة أخرى."
+    },
+    "ticket": {
+      "yours": "أصبح لك.",
+      "requested": "أُرسل الطلب.",
+      "where": "المكان",
+      "booked": "الحجز",
+      "when": "الموعد",
+      "payThere": "ادفع هناك",
+      "code": "رمز الدخول",
+      "hostAnswers": "يرد المضيف خلال يوم. لا تدفع شيئاً قبل ذلك.",
+      "another": "احجز مرة أخرى"
+    }
   }
 }

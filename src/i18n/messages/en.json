@@ -246,5 +246,74 @@
     "lookInside": "Look inside",
     "list": "List",
     "map": "Map"
+  },
+  "space": {
+    "rules": "House rules",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "pick": {
+      "title": "Pick your spot.",
+      "lead": "This is how the place is really laid out. Tap any room.",
+      "start": "Start time",
+      "hours": "{count}h",
+      "tooLong": "That is longer than the space stays open on this day. Choose fewer hours.",
+      "closed": "The space is closed on this day."
+    },
+    "facts": {
+      "floors": "{count, plural, one {# floor} other {# floors}}",
+      "rooms": "{count, plural, one {# room} other {# rooms}}"
+    },
+    "gallery": {
+      "title": "Photos",
+      "all": "All",
+      "close": "Close",
+      "prev": "Previous",
+      "next": "Next",
+      "allPhotos": "All photos",
+      "showAll": "All {count} photos"
+    },
+    "wholeFloor": "See the whole floor",
+    "planLabel": "Floor plan",
+    "key": {
+      "free": "Free",
+      "taken": "Someone is there",
+      "yours": "Yours"
+    },
+    "freeCount": "{count} free",
+    "free": "Free",
+    "taken": "Taken",
+    "rooms": "{count, plural, one {# room} other {# rooms}}",
+    "roomsFree": "{free} of {total} rooms free",
+    "allRooms": "All rooms",
+    "seePhoto": "See the photo",
+    "seePhotos": "See {count} photos",
+    "upTo": "up to {count} people",
+    "fewer": "Fewer",
+    "more": "More",
+    "seatsCount": "{count, plural, one {# seat} other {# seats}}",
+    "placesCount": "{count, plural, one {# place} other {# places}}",
+    "placesFree": "{count} places free",
+    "wholeRoom": "The whole room",
+    "pickSeat": "Pick a seat on the plan",
+    "takenThen": "Taken at that time. Try another hour.",
+    "book": "Book it",
+    "ask": "Ask the host",
+    "sending": "Sending…",
+    "payNote": "Pay when you arrive. Free to cancel until the day before.",
+    "errors": {
+      "taken": "Someone just took that. Please choose again.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "ticket": {
+      "yours": "It's yours.",
+      "requested": "Request sent.",
+      "where": "Where",
+      "booked": "Booked",
+      "when": "When",
+      "payThere": "Pay there",
+      "code": "Check-in code",
+      "hostAnswers": "The host answers within a day. Nothing to pay until then.",
+      "another": "Book another"
+    }
   }
 }
