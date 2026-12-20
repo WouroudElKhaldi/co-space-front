@@ -85,3 +85,13 @@
 .p-account .queue .row:first-of-type{border-top:0}.p-account .queue .row:last-child{border-bottom:0}
 .p-account .legend{display:flex;gap:1.2rem;color:var(--muted);font-size:.9rem;margin-top:.8rem}
 .p-account .legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;margin-inline-end:.4rem;vertical-align:-.05rem}
+@media(max-width:640px){
+.p-account .bar span{display:none}
+.p-account .bar:nth-child(7n+1) span,.p-account .bar.today span{display:block}
+.p-account .bar em{display:none}.p-account .bar.today em{display:block}
+}
+@media(max-width:640px){
+.p-account .row,.p-account .row:not(:has(.when)){grid-template-columns:minmax(0,1fr)}
+.p-account .side{justify-content:flex-start}
+.p-account .what{min-width:0;overflow-wrap:anywhere}
+}
