@@ -26,7 +26,7 @@ const whenFound = (anchor: string, wait = 4500) =>
   new Promise<Element | null>((resolve) => {
     const start = Date.now();
     const look = () => {
-      if (anchor.startsWith("plan-room")) dispatchEvent(new Event("tour:select-room"));
+      if (/^plan-(room|size)/.test(anchor)) dispatchEvent(new Event("tour:select-room"));
       const el = document.querySelector(`[data-tour="${anchor}"]`);
       if (el && (el as HTMLElement).getClientRects().length) return resolve(el);
       if (Date.now() - start > wait) return resolve(null);
