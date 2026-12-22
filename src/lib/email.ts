@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { Resend } from "resend";
 import { env } from "./env";
 
@@ -22,7 +23,15 @@ export async function sendEmail(email: Email): Promise<void> {
   if (error) throw new Error(`Could not send email: ${error.message}`);
 }
 
-/** Starts a send without making the caller wait, and logs a failure instead of throwing. */
+/**
+ * Starts a send without making the caller wait, and logs a failure instead of throwing. On Vercel the server may be
+ * paused as soon as the answer is out, so `after` keeps it awake until the email has left.
+ */
 export function sendEmailInBackground(email: Email): void {
-  sendEmail(email).catch((error) => console.error("[email] failed", error));
+  const sending = sendEmail(email).catch((error) => console.error("[email] failed", error));
+  try {
+    after(sending);
+  } catch {
+    // Not inside a request (a test or a script): nothing to keep awake.
+  }
 }
