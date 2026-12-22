@@ -113,19 +113,18 @@ export function KeyManager({ kind, api, mcpUrl, here }: { kind: "space" | "admin
             ))}
           </ul>
         </Panel>
-        {apps.length > 0 && (
-          <Panel title={t("apps")} note={t("appsNote")}>
-            <CopyField label={t("address")} value={mcpUrl} />
-                        <ul className="keys">
-              {apps.map((a) => (
-                <li key={a.id}>
-                  <div><b>{a.name ?? t("someApp")}</b><span>{t("connected", { when: when(a.connectedAt) })}</span></div>
-                  <button type="button" className="btn soft" disabled={busy} onClick={() => void stop(`${api}/connected-apps/${a.id}`, a.name ?? t("someApp"), true)}>{t("disconnect")}</button>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
+        <Panel title={t("apps")} note={t(kind === "admin" ? "appsNoteAdmin" : "appsNote")}>
+          <CopyField label={t("address")} value={mcpUrl} />
+          {keys && apps.length === 0 && <p className="none">{t("noApps")}</p>}
+          <ul className="keys">
+            {apps.map((a) => (
+              <li key={a.id}>
+                <div><b>{a.name ?? t("someApp")}</b><span>{t("connected", { when: when(a.connectedAt) })}</span></div>
+                <button type="button" className="btn soft" disabled={busy} onClick={() => void stop(`${api}/connected-apps/${a.id}`, a.name ?? t("someApp"), true)}>{t("disconnect")}</button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       </div>
     </div>
   );

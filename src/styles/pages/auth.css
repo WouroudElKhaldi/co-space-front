@@ -34,6 +34,20 @@
 .p-auth .msg{display:grid;gap:1.1rem;justify-items:start}.p-auth .msg form{width:100%}
 .p-auth .msg p{color:var(--muted);max-width:30em}
 
+/* connecting an AI app: the places, and what it may do */
+.p-auth .msg h1{overflow-wrap:anywhere}
+.p-auth .opts{display:grid;gap:.6rem;width:100%;margin:0;padding:0;border:0}
+.p-auth .opts label{display:flex;align-items:flex-start;gap:.8rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.p-auth .opts label:hover{border-color:var(--ink)}.p-auth .opts label:has(:checked){border-color:var(--hot);background:var(--soft)}
+.p-auth .opts label:has(:focus-visible){outline:2px solid var(--hot);outline-offset:2px}
+.p-auth .opts input{flex:none;width:1.2rem;height:1.2rem;min-height:0;margin:.15rem 0 0;accent-color:var(--hot)}
+.p-auth .opts :is(b,small){display:block}.p-auth .opts b{font-weight:600}.p-auth .opts small{color:var(--muted);font-weight:400;font-size:.92rem}
+.p-auth .to{width:100%;padding:.9rem 1rem;border-radius:var(--r);background:var(--soft)}.p-auth .to b{color:var(--ink);overflow-wrap:anywhere}.p-auth .to small{display:block;font-size:.92rem}
+.p-auth .two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;width:100%}.p-auth .two .btn{min-height:3.3rem}
+.p-auth form.msg>.btn{margin:0}
+.p-auth .msg .as{font-size:.95rem}
+.p-auth .lk{min-height:2.75rem;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+
 /* the picture side */
 .p-auth .aside{position:sticky;top:0;height:100dvh;min-height:28rem;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:var(--deep);color:var(--on-deep);animation:auth-in .9s var(--out) both}
 .p-auth .pic{position:relative;overflow:hidden}

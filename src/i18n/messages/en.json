@@ -1117,7 +1117,8 @@
     "disconnectBody": "It loses access to this space at once.",
     "loading": "Loading…",
     "loadFailed": "We could not load your keys. Reload the page.",
-    "failed": "That did not work. Try again."
+    "failed": "That did not work. Try again.",
+    "appsNoteAdmin": "ChatGPT, Claude and others can connect without a key: add this address as a custom connector, then sign in and allow it."
   },
   "useAi": {
     "meta": "Use CoSpace from your AI app",
@@ -1166,5 +1167,35 @@
       "book": "It cannot book for you",
       "account": "It cannot see your account or your bookings"
     }
+  },
+  "connect": {
+    "meta": "Connect an AI app",
+    "loading": "One moment…",
+    "badTitle": "This request is not valid",
+    "bad": "Go back to your AI app and try to connect again. Nothing was shared.",
+    "noneTitle": "Nothing to connect here",
+    "none": "{email} has no place it may connect an AI app to. Ask the owner of the space for access, or use another account.",
+    "placeTitle": "Which place?",
+    "placeText": "{app} will work in this one place only, with the access you have there.",
+    "adminDesk": "The admin desk",
+    "next": "Continue",
+    "other": "Use another account",
+    "allowTitle": "Let {app} connect?",
+    "allowText": "It will work in <b>{place}</b>, as you.",
+    "goesTo": "Access goes to",
+    "thisComputer": "an app on this computer",
+    "check": "Any app can choose its own name. Continue only if you started this and know this address.",
+    "what": "What it may do",
+    "read": "Only read",
+    "readSpace": "See what you can see in this space",
+    "readAdmin": "See the numbers, spaces and messages of the whole site",
+    "write": "Read and change",
+    "writeSpace": "Also answer bookings and close or open dates, as far as your role allows",
+    "writeAdmin": "Also approve or turn down spaces",
+    "allow": "Allow",
+    "deny": "Do not allow",
+    "back": "Choose another place",
+    "stopHint": "You can disconnect it any time under Connect your AI.",
+    "failed": "That did not work. Go back to your AI app and try again."
   }
 }
