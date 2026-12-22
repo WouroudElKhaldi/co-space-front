@@ -30,6 +30,12 @@ export const galleries: Record<string, Photo[]> = {
   tawleh: [photo(photos.cityTable)],
   rasif: [photo(photos.glassWall)],
   fanous: [photo(photos.classicRoom)],
+  hawsh: [photo(photos.greenLounge), photo(photos.stringLights)],
+  sahat: [photo(photos.cityTable), photo(photos.workshop)],
+  karm: [photo(photos.sofaLounge)],
+  khan: [photo(photos.hall), photo(photos.library)],
+  burj: [photo(photos.glassWall), photo(photos.glassCorridor)],
+  zaytoun: [photo(photos.beams), photo(photos.pinkChairs)],
 };
 
 /** The pictures of a room, by its type. */
