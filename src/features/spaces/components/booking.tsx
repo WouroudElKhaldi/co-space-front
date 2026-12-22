@@ -9,7 +9,10 @@ import type { SeatState } from "@/components/floor-plan/types";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
 import { ROOM_PHOTO } from "@/content/photos";
+import { ModeSwitch } from "@/features/account/components/mode-switch";
+import { useMe } from "@/features/account/components/use-me";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { useSession } from "@/lib/auth-client";
 import type { DetailRoom, SpaceDetail } from "./detail-types";
 import { addDays, hh, hoursOn, nextHour, today as todayIn, zonedIso } from "./time";
 import { money } from "./types";
@@ -33,6 +36,10 @@ export function Booking({ space, onGallery }: Props) {
   const router = useRouter();
   const path = usePathname();
   const tz = space.timezone;
+  const { data: session } = useSession();
+  const m = useTranslations("mode");
+  // Someone who is hosting switches back before they can book.
+  const hosting = useMe(Boolean(session?.user))?.mode === "hosting";
 
   const days = useMemo(() => {
     const start = todayIn(tz);
@@ -168,7 +175,7 @@ export function Booking({ space, onGallery }: Props) {
         return setBooked((await res.json()) as Booked);
       }
       if (res.status === 409) setRefresh((n) => n + 1);
-      setProblem(res.status === 409 ? "taken" : "failed");
+      setProblem(res.status === 409 ? "taken" : res.status === 403 ? "mode" : "failed");
     } catch {
       setProblem("failed");
     } finally {
@@ -381,11 +388,15 @@ export function Booking({ space, onGallery }: Props) {
                 <strong className="num">{ready ? total : ""}</strong>
               </div>
               {quote?.issue && quote.issue.rule !== "full" && <p className="sm">{quote.issue.message}</p>}
-              <button className="btn" disabled={!canBook} onClick={book}>
-                {sending ? t("sending") : ask ? t("ask") : t("book")}
-              </button>
+              {hosting ? (
+                <ModeSwitch to="booking" className="btn" stay onDone={() => setProblem(null)} />
+              ) : (
+                <button className="btn" disabled={!canBook} onClick={book}>
+                  {sending ? t("sending") : ask ? t("ask") : t("book")}
+                </button>
+              )}
               <p className="sm" role="status">
-                {problem === "taken" ? t("errors.taken") : problem ? t("errors.failed") : t("payNote")}
+                {hosting || problem === "mode" ? m("bookText") : problem === "taken" ? t("errors.taken") : problem ? t("errors.failed") : t("payNote")}
               </p>
             </>
           )}
@@ -400,9 +411,13 @@ export function Booking({ space, onGallery }: Props) {
               <br />
               <span className="num">{ready ? total : ""}</span>
             </span>
-            <button className="btn" disabled={!canBook} onClick={book}>
-              {ask ? t("ask") : t("book")}
-            </button>
+            {hosting ? (
+              <ModeSwitch to="booking" className="btn" stay onDone={() => setProblem(null)} />
+            ) : (
+              <button className="btn" disabled={!canBook} onClick={book}>
+                {ask ? t("ask") : t("book")}
+              </button>
+            )}
           </>
         )}
       </div>

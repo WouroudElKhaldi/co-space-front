@@ -1,6 +1,7 @@
 import { boolean, index, integer, pgEnum, pgTable, text, timestamp, bigint } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", ["member", "owner", "admin"]);
+export const accountModeEnum = pgEnum("account_mode", ["booking", "hosting"]);
 
 // Shapes follow what Better Auth expects, so step 3 can plug in without changes.
 export const user = pgTable("user", {
@@ -10,6 +11,8 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   role: roleEnum("role").notNull().default("member"),
+  // Which side of the site the person is using. Empty until they switch once: see features/account/mode.ts.
+  mode: accountModeEnum("mode"),
   locale: text("locale").notNull().default("en"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

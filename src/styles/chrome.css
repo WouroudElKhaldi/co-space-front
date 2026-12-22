@@ -52,3 +52,6 @@ footer small{font-size:.9rem;color:#fff1e6a8}footer .fbar a{font-size:.9rem;font
 .avatar{display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;transition:transform .25s,background .25s}.avatar:hover{transform:translateY(-2px);background:var(--hot);color:var(--on-hot)}.avatar[aria-current=page]{box-shadow:0 0 0 3px var(--hot)}
 @media(max-width:520px){.top .logo{font-size:1.15rem}.top button.go{display:none}}@media(max-width:400px){.top .lang{display:none}}
 .top{overflow-x:clip}
+/* from booking to hosting and back; on small screens it is in the menu */
+.top .acts .sw{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent)}.top .acts .sw:hover{background:var(--hot);color:var(--on-hot);box-shadow:none}
+@media(max-width:1180px){.top .acts .sw{display:none}}

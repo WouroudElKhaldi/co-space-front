@@ -3838,7 +3838,7 @@
         }
       },
       "patch": {
-        "summary": "Change my name or language",
+        "summary": "Change my name or language, or switch between booking and hosting",
         "description": "Who: signed in.",
         "tags": [
           "me"
@@ -3861,6 +3861,13 @@
                     "enum": [
                       "en",
                       "ar"
+                    ]
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "booking",
+                      "hosting"
                     ]
                   }
                 },

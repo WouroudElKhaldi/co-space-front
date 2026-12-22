@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -7,13 +7,14 @@ import { writeAudit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
+import { modeOf } from "./mode";
 import { getOnboarding } from "@/features/onboarding/service";
 
 export const updateMeBody = z
-  .object({ name: z.string().trim().min(1).max(80), locale: z.enum(["en", "ar"]) })
+  .object({ name: z.string().trim().min(1).max(80), locale: z.enum(["en", "ar"]), mode: z.enum(["booking", "hosting"]) })
   .partial()
   .strict()
-  .refine((b) => Object.keys(b).length > 0, "Send a name or a locale");
+  .refine((b) => Object.keys(b).length > 0, "Send a name, a locale or a mode");
 
 export const deleteMeBody = z.object({ password: z.string().min(1).max(200) }).strict();
 
@@ -30,16 +31,14 @@ const mine = async (user: SessionUser) => {
 export async function getMe(user: SessionUser) {
   const me = await mine(user);
   const { show, done } = await getOnboarding({ id: me.id, role: me.role });
-  // Whether there is a studio for this person: they list a space, or they work in one.
-  const [owned] = await db.select({ one: sql<number>`1` }).from(s.spaces).where(eq(s.spaces.ownerId, me.id)).limit(1);
-  const [works] = await db.select({ one: sql<number>`1` }).from(s.spaceMembers).where(eq(s.spaceMembers.userId, me.id)).limit(1);
-  return { ...me, onboarding: { show, done }, hasStudio: me.role === "owner" || Boolean(owned) || Boolean(works) };
+  // `hasStudio`: they list a space, or they work in one.
+  return { ...me, onboarding: { show, done }, ...(await modeOf(me.id)) };
 }
 
-/** Only the name and the language can be changed here. The email and the role never can. */
+/** Only the name, the language and booking or hosting can be changed here. The email and the role never can. */
 export async function updateMe(user: SessionUser, body: z.infer<typeof updateMeBody>) {
   await db.update(s.user).set({ ...body, updatedAt: new Date() }).where(eq(s.user.id, user.id));
-  return mine(user);
+  return { ...(await mine(user)), ...(await modeOf(user.id)) };
 }
 
 /**

@@ -68,7 +68,7 @@ export const operations: Op[] = [
   { method: "patch", path: "/enquiries/{id}", summary: "Mark an enquiry new, answered or closed", who: "space owner or admin", body: updateEnquiryBody },
 
   { method: "get", path: "/me", summary: "My account", who: "signed in" },
-  { method: "patch", path: "/me", summary: "Change my name or language", who: "signed in", body: updateMeBody },
+  { method: "patch", path: "/me", summary: "Change my name or language, or switch between booking and hosting", who: "signed in", body: updateMeBody },
   { method: "delete", path: "/me", summary: "Delete my account (needs the password)", who: "signed in", body: deleteMeBody },
   { method: "get", path: "/me/spaces", summary: "Spaces I listed, any status", who: "signed in" },
   { method: "get", path: "/me/saved", summary: "My saved spaces as cards", who: "signed in", query: listSpacesQuery },

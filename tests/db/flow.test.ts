@@ -10,7 +10,7 @@ import { GET as getQuote } from "@/app/api/v1/bookings/quote/route";
 import { POST as cancel } from "@/app/api/v1/bookings/[id]/cancel/route";
 import { POST as decide } from "@/app/api/v1/bookings/[id]/decision/route";
 import { POST as postReview } from "@/app/api/v1/bookings/[id]/review/route";
-import { GET as getMe } from "@/app/api/v1/me/route";
+import { GET as getMe, PATCH as patchMe } from "@/app/api/v1/me/route";
 import { GET as getNotifications } from "@/app/api/v1/me/notifications/route";
 import { GET as getMySpaces } from "@/app/api/v1/me/spaces/route";
 import { GET as getSpace } from "@/app/api/v1/spaces/[slug]/route";
@@ -78,10 +78,18 @@ describe("from sign-up to a review", () => {
   });
 
   it("lists a space, which stays hidden while it waits", async () => {
-    const created = await call(postSpace, "POST", "/spaces", {
-      as: "lister",
+    const listing = {
+      as: "lister" as const,
       body: { citySlug: tag, name: `Flow Space ${tag}`, address: "Hamra", lat: 33.9, lng: 35.5, bookingMode: "instant", openingHours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensAt: "00:00", closesAt: "23:59" })) },
-    });
+    };
+    // Someone who is booking has to switch to hosting first.
+    expect((await call(getMe, "GET", "/me", { as: "lister" })).body.mode).toBe("booking");
+    const refused = await call(postSpace, "POST", "/spaces", listing);
+    expect(refused.status).toBe(403);
+    expect(refused.body.error.details).toEqual({ switchTo: "hosting" });
+    expect((await call(patchMe, "PATCH", "/me", { as: "lister", body: { mode: "admin" } })).status).toBe(400);
+    expect((await call(patchMe, "PATCH", "/me", { as: "lister", body: { mode: "hosting" } })).body).toMatchObject({ mode: "hosting", role: "member" });
+    const created = await call(postSpace, "POST", "/spaces", listing);
     expect(created.status).toBe(201);
     slug = created.body.slug;
     expect((await call(getSpace, "GET", `/spaces/${slug}`, { params: { slug } })).status).toBe(404);
@@ -117,6 +125,16 @@ describe("from sign-up to a review", () => {
   it("books exactly the seat chosen, and shows it taken on the seat map", async () => {
     const q = new URLSearchParams({ spaceSlug: slug, roomId, startsAt: at(day(), 10).toISOString(), endsAt: at(day(), 11).toISOString(), seats: "1", resourceIds: seatIds[1]! });
     expect((await call(getQuote, "GET", `/bookings/quote?${q}`)).body).toMatchObject({ bookable: true, priceCents: 500 });
+
+    // Someone who is hosting has to switch back before they can book, even right through the API.
+    const wanted = { spaceSlug: slug, roomId, startsAt: at(day(), 15), endsAt: at(day(), 16), seats: 1 };
+    const refused = await call(postBooking, "POST", "/bookings", { as: "lister", body: wanted });
+    expect(refused.status).toBe(403);
+    expect(refused.body.error.details).toEqual({ switchTo: "booking" });
+    await call(patchMe, "PATCH", "/me", { as: "lister", body: { mode: "booking" } });
+    const allowed = await call(postBooking, "POST", "/bookings", { as: "lister", body: wanted });
+    expect(allowed.status).toBe(201);
+    await db.execute(sql`delete from bookings where id = ${allowed.body.id}`);
 
     const booked = await call(postBooking, "POST", "/bookings", {
       as: "member",

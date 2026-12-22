@@ -7,6 +7,7 @@ import { Photo } from "@/components/ui/photo";
 import { ROOM_PHOTO, SITE_PHOTO } from "@/content/photos";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/account/components/use-me";
+import { ModeSwitch } from "@/features/account/components/mode-switch";
 import { Bell } from "@/features/notifications/components/bell";
 import { signOut, useSession } from "@/lib/auth-client";
 import { Wordmark } from "./wordmark";
@@ -36,7 +37,8 @@ export function SiteHeader() {
   const { data: session } = useSession();
   const user = session?.user;
   const me = useMe(Boolean(user));
-  const studio = me?.role === "owner" || me?.role === "admin" || Boolean(me?.hasStudio);
+  const studio = me?.mode === "hosting";
+  const other = me ? (studio ? "booking" : "hosting") : null;
   const leave = async () => {
     menu.current?.close();
     await signOut();
@@ -82,6 +84,7 @@ export function SiteHeader() {
           {user && <Link className="w acc" href="/bookings" aria-current={current("/bookings")}>{t("bookings")}</Link>}
           {studio && <Link className="w acc" href="/studio" aria-current={current("/studio")}>{t("studio")}</Link>}
           {me?.role === "admin" && <Link className="w acc" href="/admin" aria-current={current("/admin")}>{t("admin")}</Link>}
+          {other && <ModeSwitch to={other} className="sw" />}
           {user && <Bell />}
           {user && <Link className="avatar" href="/account" aria-label={t("account")} aria-current={current("/account")} data-tour="account-link">{initial}</Link>}
           <button type="button" className="theme" onClick={switchTheme} aria-label={t("theme")}>
@@ -146,6 +149,7 @@ export function SiteHeader() {
                       {t(m.key)}
                     </Link>
                   ))}
+                  {other && <ModeSwitch to={other} icon onDone={shut} />}
                   <button type="button" onClick={leave}>
                     <Icon name="out" flip />
                     {t("signOut")}

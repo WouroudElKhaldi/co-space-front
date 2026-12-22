@@ -1224,5 +1224,13 @@
     "back": "Choose another place",
     "stopHint": "You can disconnect it any time under Connect your AI.",
     "failed": "That did not work. Go back to your AI app and try again."
+  },
+  "mode": {
+    "hosting": "Switch to hosting",
+    "booking": "Switch to booking",
+    "failed": "Try again",
+    "listTitle": "Switch to hosting first",
+    "listText": "You are using CoSpace to book places. Switch to hosting to add your own space. You can switch back at any time.",
+    "bookText": "You are hosting now. Switch to booking to rent a place."
   }
 }

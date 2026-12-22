@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/account/components/use-me";
+import { ModeSwitch } from "@/features/account/components/mode-switch";
 import { Bell } from "@/features/notifications/components/bell";
 import { type Access, may } from "@/features/team/types";
 import { signOut } from "@/lib/auth-client";
@@ -23,6 +24,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
   const path = usePathname();
   const router = useRouter();
   const me = useMe(true);
+  const other = me ? (me.mode === "hosting" ? "booking" : "hosting") : null;
   const drawer = useRef<HTMLDialogElement>(null);
   const [spaces, setSpaces] = useState<Mine[]>([]);
 
@@ -134,6 +136,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
               </>
             )}
           </p>
+          {other && kind === "studio" && <ModeSwitch to={other} className="ms" />}
           <Link className="vs" href="/">
             {t("viewSite")}
             <Icon name="external" />
@@ -176,6 +179,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
         </div>
         {menu}
         <div className="foot">
+          {other && <ModeSwitch to={other} icon />}
           <Link href="/" onClick={() => drawer.current?.close()}>
             <Icon name="external" />
             {t("viewSite")}

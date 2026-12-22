@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { cache } from "react";
 import { auth } from "@/lib/auth";
+import { type Mode, modeOf } from "@/features/account/mode";
 import { redirect } from "@/i18n/navigation";
 
 type Role = "member" | "owner" | "admin";
@@ -9,6 +10,12 @@ type Role = "member" | "owner" | "admin";
 export const currentRole = cache(async (): Promise<Role | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   return session ? (((session.user as { role?: Role }).role ?? "member") as Role) : null;
+});
+
+/** Whether the signed-in person is booking or hosting; booking when signed out. */
+export const currentMode = cache(async (): Promise<Mode> => {
+  const session = await auth.api.getSession({ headers: await headers() });
+  return session ? (await modeOf(session.user.id)).mode : "booking";
 });
 
 /**

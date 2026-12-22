@@ -26,7 +26,7 @@ export class AppError extends Error {
 
 export const invalid = (message: string, details?: unknown) => new AppError("VALIDATION", message, details);
 export const unauthenticated = (message = "Sign in first") => new AppError("UNAUTHENTICATED", message);
-export const forbidden = (message = "You cannot do that") => new AppError("FORBIDDEN", message);
+export const forbidden = (message = "You cannot do that", details?: unknown) => new AppError("FORBIDDEN", message, details);
 export const notFound = (message = "Not found") => new AppError("NOT_FOUND", message);
 export const conflict = (message: string, details?: unknown) => new AppError("CONFLICT", message, details);
 export const rateLimited = (retryAfterSeconds: number) =>
