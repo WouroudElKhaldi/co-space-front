@@ -30,7 +30,7 @@ A thing you may not see is a 404, not a 403.
 Reads of spaces: 120 per minute per address. Bookings: 20 per minute per user. Sign-in and the rest are in `src/lib/auth.ts`.
 
 ## Cron
-`GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking. It also removes request counters untouched for two days.
+`GET /api/cron/expire-holds` with `Authorization: Bearer $CRON_SECRET`, once a day. Holds also expire inside every booking. It also removes request counters untouched for two days, and old OAuth codes, tokens and apps nobody connected.
 
 ## Events (public, and owner side)
 - `GET /events?spaceSlug=&city=&kind=social|learn|talk|quiet&from=YYYY-MM-DD&to=YYYY-MM-DD&locale=&limit=&cursor=` upcoming events of approved spaces: `{ items: [{ id, spaceSlug, spaceName, roomId, title, titleAr, description, descriptionAr, startsAt, endsAt, kind, coverUrl, hostName, schedule [{time:"HH:MM",textEn,textAr}], city {slug,nameEn,nameAr}, capacity, seatsTaken, seatsLeft, cancelled }], nextCursor }`.
@@ -135,3 +135,5 @@ A small OAuth 2.1 so an AI app can connect without a pasted key. Discovery: `GET
 3. The person picks a workspace and whether the app may change things, then the page calls `POST /api/v1/oauth/authorize` `{ clientId, redirectUri, codeChallenge, state?, target: {kind: "space", slug} | {kind: "admin"}, canWrite, deny? }` and gets `{ redirectTo }`, the app's address with `code` and `state` (or `error=access_denied` when `deny` is true). The page sends the browser there.
 4. The app calls `POST /api/oauth/token` (form or JSON): `grant_type=authorization_code` with `code`, `code_verifier`, `redirect_uri`, `client_id`; later `grant_type=refresh_token` with `refresh_token`. It gets `{ access_token (cso_..., 1 hour), token_type: "Bearer", expires_in, refresh_token (30 days, used once and replaced) }`. A code works once and for 10 minutes.
 5. The access token goes in `Authorization: Bearer` to `/api/mcp` or `/api/mcp/admin` and follows the same rules as a key. `GET .../keys` lists these under `apps: [{ id, name, connectedAt }]`; `DELETE /studio/spaces/:slug/connected-apps/:id` (or `/admin/connected-apps/:id`) disconnects the app and its tokens stop working at once.
+
+OAuth safety rules: a refresh token is used once and replaced; if a used one comes back after 30 seconds the whole connection is revoked (inside 30 seconds it only gets `invalid_grant`, so two parallel refreshes by an honest app are fine). A refresh needs the `client_id` it was issued to. Redirect addresses must be https, a localhost address, or the link of a known app (cursor, vscode, vscode-insiders, windsurf, claude), with no user name or password. App names with control, invisible or right-to-left characters are refused. The daily cron also removes apps nobody connected, spent codes and tokens past their refresh time. `/api/mcp` and `/api/mcp/admin` answer 401 already at `initialize`.

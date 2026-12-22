@@ -32,6 +32,8 @@ export async function handleMcp<Ctx>(input: {
   serverName: string;
   instructions: string;
   authorize: () => Promise<Ctx>;
+  /** Check the caller already at initialize, so an app learns it must sign in before anything else. */
+  authorizeAtInitialize?: boolean;
   tools: (ctx: Ctx) => Tool<Ctx>[];
   call: (ctx: Ctx, tool: Tool<Ctx>, args: Record<string, unknown>) => Promise<ToolResult>;
 }): Promise<unknown> {
@@ -41,6 +43,7 @@ export async function handleMcp<Ctx>(input: {
     if (isNotification) return null;
     try {
       if (message.method === "initialize") {
+        if (input.authorizeAtInitialize) await input.authorize();
         const asked = String(message.params?.protocolVersion ?? "");
         return {
           jsonrpc: "2.0",

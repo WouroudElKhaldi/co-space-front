@@ -68,8 +68,8 @@ describe("OAuth for AI apps", () => {
     expect(listed.items).toEqual([]);
 
     // Refreshing hands out new tokens and spends the old refresh token.
-    const next = await exchange(tokenBody.parse({ grant_type: "refresh_token", refresh_token: tokens.refresh_token }));
-    await expect(exchange(tokenBody.parse({ grant_type: "refresh_token", refresh_token: tokens.refresh_token }))).rejects.toMatchObject({ code: "invalid_grant" });
+    const next = await exchange(tokenBody.parse({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: client.client_id }));
+    await expect(exchange(tokenBody.parse({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: client.client_id }))).rejects.toMatchObject({ code: "invalid_grant" });
     await expect(authenticateKey(bearer(tokens.access_token), "space")).rejects.toBeInstanceOf(McpAuthError);
     expect((await authenticateKey(bearer(next.access_token), "space")).keyId).toBe(ctx.keyId);
 
@@ -77,7 +77,7 @@ describe("OAuth for AI apps", () => {
     await expect(disconnectApp({ user: f.users.otherOwner, slug: f.slug, id: listed.apps[0]!.id })).rejects.toMatchObject({ status: 404 });
     await disconnectApp({ user: owner, slug: f.slug, id: listed.apps[0]!.id });
     await expect(authenticateKey(bearer(next.access_token), "space")).rejects.toBeInstanceOf(McpAuthError);
-    await expect(exchange(tokenBody.parse({ grant_type: "refresh_token", refresh_token: next.refresh_token }))).rejects.toMatchObject({ code: "invalid_grant" });
+    await expect(exchange(tokenBody.parse({ grant_type: "refresh_token", refresh_token: next.refresh_token, client_id: client.client_id }))).rejects.toMatchObject({ code: "invalid_grant" });
     expect((await listKeys({ user: owner, slug: f.slug })).apps).toEqual([]);
   });
 

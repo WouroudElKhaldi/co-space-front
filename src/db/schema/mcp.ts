@@ -62,6 +62,8 @@ export const oauthTokens = pgTable("oauth_tokens", {
   refreshHash: text("refresh_hash").notNull().unique(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   refreshExpiresAt: timestamp("refresh_expires_at", { withTimezone: true }).notNull(),
+  // Set when the refresh token was swapped for a new pair. The row stays, so a second use is noticed as theft.
+  usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
