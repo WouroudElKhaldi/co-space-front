@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
-import { ROOM_PHOTO } from "@/content/photos";
+import { eventPhoto } from "@/content/photos";
 import { EventDialog } from "./event-dialog";
 import { cityOf, dayNumber, dayTitle, monthName, monthShape, monthTitle, shiftMonth, timeOf, titleOf, todayInBeirut, weekday, bodyOf } from "./format";
 import { RsvpButton, SeatsLine } from "./rsvp-button";
@@ -115,11 +115,15 @@ export function EventsBrowser({ featured, initial, initialCalendar, initialMonth
       {hero && (
         <section className="hero">
           <div className="ph">
-            <Photo src={hero.coverUrl ?? ROOM_PHOTO.event} sizes="(max-width: 820px) 100vw, 58vw" priority />
+            <Photo src={eventPhoto(hero)} sizes="100vw" priority />
           </div>
           <div className="bx">
+            <p className="date">
+              <b className="num">{dayNumber(hero.startsAt)}</b>
+              {monthName(hero.startsAt, locale)}
+            </p>
             <p className="at">
-              {weekday(hero.startsAt, locale)} {dayNumber(hero.startsAt)} {monthName(hero.startsAt, locale)}, <span className="num">{timeOf(hero.startsAt, locale)} – {timeOf(hero.endsAt, locale)}</span>
+              {weekday(hero.startsAt, locale)}, <span className="num">{timeOf(hero.startsAt, locale)} – {timeOf(hero.endsAt, locale)}</span>
               <br />
               {hero.spaceName}, {cityOf(hero, locale)}
             </p>
@@ -219,7 +223,7 @@ export function EventsBrowser({ featured, initial, initialCalendar, initialMonth
                         <small className="num">{timeOf(e.endsAt, locale)}</small>
                       </time>
                       <div className="th" style={{ position: "relative" }}>
-                        <Photo src={e.coverUrl ?? ROOM_PHOTO.event} sizes="12rem" />
+                        <Photo src={eventPhoto(e)} sizes="16rem" />
                       </div>
                       <div>
                         <h4>

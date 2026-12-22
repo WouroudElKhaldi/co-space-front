@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Photo } from "@/components/ui/photo";
-import { ROOM_PHOTO } from "@/content/photos";
+import { eventPhoto } from "@/content/photos";
 import { bodyOf, cityOf, dayTitle, timeOf, titleOf } from "./format";
 import { RsvpButton, SeatsLine } from "./rsvp-button";
 import type { EventItem } from "./types";
@@ -28,7 +28,7 @@ export function EventDialog({ event, busy, problem, onToggle, onClose }: Props) 
       {event && (
         <div className="evg">
           <div className="ph" style={{ position: "relative" }}>
-            <Photo src={event.coverUrl ?? ROOM_PHOTO.event} sizes="(max-width: 720px) 94vw, 34rem" />
+            <Photo src={eventPhoto(event)} sizes="(max-width: 720px) 94vw, 34rem" />
           </div>
           <div className="in">
             <button className="xx" aria-label={t("close")} onClick={() => box.current?.close()}>
