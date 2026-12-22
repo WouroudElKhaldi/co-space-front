@@ -5,12 +5,15 @@
 .p-events .hero .ph{position:relative;min-height:clamp(16rem,38vw,38rem)}
 .p-events .hero .ph img{position:absolute;inset:0}
 .p-events .hero .bx{padding:clamp(1.4rem,3.4vw,3.6rem);display:flex;flex-direction:column;gap:1.2rem;justify-content:space-between}
-.p-events .hero .at{font-weight:600;line-height:1.5}
-.p-events .hero .lg{font-size:clamp(2rem,4vw,4.4rem);margin-bottom:1rem}
+.p-events .hero .at{font-weight:600;line-height:1.6;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+.p-events .hero .bx .lead{opacity:.82}
+.p-events .hero .ph img{transition:scale 1.2s var(--out)}
+.p-events .hero:hover .ph img{scale:1.03}
+.p-events .hero .lg{font-size:clamp(2rem,3.8vw,4.2rem);margin-bottom:1rem}
 .p-events .hero .ft{font-size:1rem}
 .p-events .hero .ft .btn{background:var(--hot);color:#2a0e19}
 .p-events .lk{font-weight:650;text-decoration:underline;text-underline-offset:.3em;min-height:2.75rem}
-.p-events .ag{display:grid;grid-template-columns:minmax(17rem,22rem) minmax(0,1fr);gap:2.5rem clamp(2rem,5vw,6rem);padding:clamp(3rem,6vw,6rem) var(--edge);align-items:start}
+.p-events .ag{display:grid;grid-template-columns:minmax(17rem,22rem) minmax(0,1fr);gap:2.5rem clamp(2rem,4.5vw,5rem);padding:clamp(3rem,6vw,6rem) var(--edge);align-items:start}
 .p-events .pick{position:sticky;top:5.2rem;display:grid;gap:1.4rem}
 .p-events .pick .mh{display:flex;align-items:center;justify-content:space-between}
 .p-events .pick .mh h2{font-size:1.3rem}
@@ -28,30 +31,35 @@
 .p-events .mo [aria-pressed=true] small{color:inherit}
 .p-events .pick .chips button{font-size:.95rem}
 .p-events .pick select{width:100%;min-height:3rem;border-radius:.5rem;border:1.5px solid var(--line);background:var(--bg);padding:0 .9rem;font-weight:600}
-.p-events .dy{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:0 2rem;border-top:2px solid var(--ink);padding:1.4rem 0 2.6rem;scroll-margin-top:5rem}
+.p-events .dy{display:grid;grid-template-columns:8.4rem minmax(0,1fr);gap:0 1.5rem;border-top:1px solid var(--ink);padding:1.4rem 0 2.8rem;scroll-margin-top:5rem}
 .p-events .dy>h3{position:sticky;top:5.2rem;align-self:start;font-size:1.05rem;font-weight:600;letter-spacing:0;line-height:1.35}
-.p-events .dy>h3 b{display:block;font-size:3.6rem;font-weight:800;letter-spacing:-.06em;line-height:.95}
+.p-events .dy>h3 b{display:block;width:fit-content;font-family:var(--font-display),sans-serif;font-size:3.7rem;font-weight:650;letter-spacing:-.055em;line-height:.95;margin-bottom:.5rem}
 .p-events .dy>h3 small{display:block;color:var(--muted);font-size:.92rem;font-weight:500;margin-top:.3rem}
-.p-events .row{display:grid;grid-template-columns:3.6rem 7.5rem minmax(0,1fr) auto;gap:.4rem 1.3rem;align-items:center;padding:1rem 0;border-bottom:1.5px solid var(--line)}
+.p-events .row{display:grid;grid-template-columns:3.6rem 7.5rem minmax(0,1fr) auto;gap:.4rem 1.3rem;align-items:center;padding:1.15rem 0;border-bottom:1px solid var(--line)}
+.p-events .row:last-of-type{border-bottom:0}
+.p-events .row .th img{transition:scale .8s var(--out)}
+.p-events .row:hover .th img{scale:1.06}
 .p-events .row:first-child{padding-top:.2rem}
-.p-events .row time{font-weight:750;align-self:start;padding-top:.2rem;line-height:1.4}
+.p-events .row time{display:grid;justify-items:start;font-weight:650;align-self:start;padding-top:.2rem;line-height:1.4}
 .p-events .row time small{display:block;font-weight:500;color:var(--muted);font-size:.9rem}
 .p-events .row .th{border-radius:.6rem;overflow:hidden;aspect-ratio:4/3;width:100%}
-.p-events .row h4{font-size:1.25rem;font-weight:750;letter-spacing:-.02em;line-height:1.2}
+.p-events .row h4{font-size:1.3rem;font-weight:650;letter-spacing:-.02em;line-height:1.2}
 [lang=ar] .p-events .row h4{letter-spacing:0;line-height:1.5}
 .p-events .row h4 button{text-align:start;font-weight:inherit;min-height:2.75rem;margin-block:-.55rem -.35rem}
 .p-events .row h4 button:hover{text-decoration:underline;text-underline-offset:.2em}
 .p-events .row p{color:var(--muted);margin-top:.25rem;line-height:1.45}
 .p-events .row .go{display:grid;justify-items:end;gap:.35rem;font-size:.92rem;font-weight:600}
-.p-events .row .btn{min-height:2.75rem;padding-inline:1.2rem;background:var(--ink);color:var(--bg);font-size:.97rem}
+.p-events .row .btn{min-height:2.75rem;padding-inline:1.2rem;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent);font-size:.97rem;transition:background .2s,color .2s}
+.p-events .row .btn:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.p-events .row .go span{color:var(--muted);font-weight:500}
 .p-events .mr{min-height:2.9rem;font-weight:700;text-decoration:underline;text-underline-offset:.3em;margin-top:.7rem;text-align:start}
 .p-events .give{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);margin:0 var(--edge) clamp(3rem,6vw,6rem);border-radius:var(--r);overflow:hidden;background:var(--deep);color:var(--on-deep)}
 .p-events .give .tx{padding:clamp(1.5rem,4.4vw,5rem);display:grid;gap:1.4rem;align-content:center;justify-items:start}
 .p-events .give ul{display:grid;gap:.1rem;width:100%}
-.p-events .give li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1.5px solid #ffffff2b;font-weight:600}
+.p-events .give li{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 0;border-bottom:1px solid #ffffff2b;font-weight:600}
 .p-events .give .ph{min-height:18rem}
 @media(max-width:1180px){.p-events .ag{grid-template-columns:16rem minmax(0,1fr);column-gap:2rem}
-.p-events .dy{grid-template-columns:4.8rem minmax(0,1fr);column-gap:1.2rem}
+.p-events .dy{grid-template-columns:6.4rem minmax(0,1fr);column-gap:1.2rem}
 .p-events .dy>h3 b{font-size:3rem}
 .p-events .row{grid-template-columns:3.3rem minmax(0,1fr) 6.5rem}
 .p-events .row .th{grid-area:1/3;align-self:start}
@@ -59,6 +67,7 @@
 @media(max-width:860px){.p-events .hero,.p-events .give,.p-events .ag{grid-template-columns:minmax(0,1fr)}
 .p-events .pick{position:static}}
 @media(max-width:620px){.p-events .dy{grid-template-columns:minmax(0,1fr)}
+.p-events .dy>h3 b{margin:0}
 .p-events .dy>h3{position:static;display:flex;align-items:baseline;gap:.7rem;padding-bottom:.8rem}
 .p-events .dy>h3 b{font-size:2.4rem}
 .p-events .row{grid-template-columns:3.2rem minmax(0,1fr)}
