@@ -26,5 +26,5 @@ export function StudioSpaceLoader({ slug }: { slug: string }) {
       live = false;
     };
   }, [slug, router]);
-  return space ? <StudioSpace slug={slug} name={space.name} access={space.access} /> : <p className="note">{t("loading")}</p>;
+  return space ? <StudioSpace slug={slug} name={space.name} access={space.access} /> : <p className="note" aria-busy="true">{t("loading")}</p>;
 }

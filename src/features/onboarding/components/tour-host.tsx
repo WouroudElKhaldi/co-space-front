@@ -22,13 +22,17 @@ function target(step: Step, slug: string | null) {
   return { path: path!, hash: "" };
 }
 
-const whenFound = (anchor: string, wait = 4500) =>
+/** The wait only runs once the page is there and has its data, so a slow connection never makes the tour jump over a part. */
+const whenFound = (anchor: string, wait: number, page?: string) =>
   new Promise<Element | null>((resolve) => {
-    const start = Date.now();
+    const giveUp = Date.now() + 25000;
+    let start = Date.now();
     const look = () => {
       if (/^plan-(room|size)/.test(anchor)) dispatchEvent(new Event("tour:select-room"));
       const el = document.querySelector(`[data-tour="${anchor}"]`);
       if (el && (el as HTMLElement).getClientRects().length) return resolve(el);
+      const loading = (page && !location.pathname.endsWith(page)) || document.querySelector("main .wait, main [aria-busy=true]");
+      if (loading && Date.now() < giveUp) start = Date.now();
       if (Date.now() - start > wait) return resolve(null);
       setTimeout(look, 150);
     };
@@ -125,7 +129,7 @@ export function TourHost() {
         dispatchEvent(new Event("hashchange"));
       }
     }
-    void whenFound(step.anchor, dest && path !== dest.path ? 7000 : onPage.current === path ? 2000 : 3500).then((el) => {
+    void whenFound(step.anchor, onPage.current === (dest?.path ?? path) ? 2000 : 5000, dest?.path).then((el) => {
       if (!live) return;
       if (!el) {
         skip();

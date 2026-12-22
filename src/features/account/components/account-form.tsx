@@ -15,7 +15,7 @@ export function AccountForm() {
   const [del, setDel] = useState<"closed" | "open" | "working">("closed");
   const [error, setError] = useState("");
 
-  if (!me) return <p className="note">{t("loading")}</p>;
+  if (!me) return <p className="note" aria-busy="true">{t("loading")}</p>;
 
   const save = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
