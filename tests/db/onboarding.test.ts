@@ -48,6 +48,8 @@ describe("owner welcome and tour", () => {
     expect((await tourAction({ user: u, body: { action: "section", section: "studio-list" } })).tour.completedSections).toEqual(["studio-list"]);
     const skipped = await tourAction({ user: u, body: { action: "skip" } });
     expect(skipped).toMatchObject({ show: false, tour: { status: "skipped", step: null } });
+    // A step still on its way after the skip does not bring the tour back.
+    expect(await tourAction({ user: u, body: { action: "step", step: 4 } })).toMatchObject({ tour: { status: "skipped", step: null } });
     expect((await tourAction({ user: u, body: { action: "restart" } })).tour).toEqual({ status: "new", step: null, completedSections: [] });
     const finished = await tourAction({ user: u, body: { action: "finish" } });
     expect(finished).toMatchObject({ done: true, show: false, tour: { status: "done" } });

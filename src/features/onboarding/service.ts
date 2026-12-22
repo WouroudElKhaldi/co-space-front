@@ -76,8 +76,10 @@ export async function patchOnboarding(input: { user: SessionUser; body: z.infer<
 
 export async function tourAction(input: { user: SessionUser; body: z.infer<typeof tourBody> }) {
   const { user, body } = input;
-  const [row] = await db.select({ sections: s.ownerProfiles.tourSections }).from(s.ownerProfiles).where(eq(s.ownerProfiles.userId, user.id));
+  const [row] = await db.select({ sections: s.ownerProfiles.tourSections, status: s.ownerProfiles.tourStatus }).from(s.ownerProfiles).where(eq(s.ownerProfiles.userId, user.id));
   const sections = row?.sections ?? [];
+  // A step that arrives after the tour was skipped or finished (a request still on its way) must not bring it back.
+  if (body.action === "step" && row?.status !== "running") return getOnboarding(user);
   const change: Partial<typeof s.ownerProfiles.$inferInsert> =
     body.action === "start" ? { tourStatus: "running", tourStep: body.step ?? 0 }
     : body.action === "step" ? { tourStatus: "running", tourStep: body.step! }
