@@ -60,14 +60,19 @@ export function SpacesMap({ spaces, hot, onHover, visible }: Props) {
         const el = document.createElement("a");
         el.className = "pin";
         el.href = `/${locale}/spaces/${s.slug}`;
-        el.textContent = s.fromPriceCents != null ? `${s.name} ${money(s.fromPriceCents, s.currency, locale)}` : s.name;
+        // The price is always shown; the name appears when the pin or its card is hovered.
+        const price = document.createElement("b");
+        price.textContent = s.fromPriceCents != null ? money(s.fromPriceCents, s.currency, locale) : "·";
+        const name = document.createElement("span");
+        name.textContent = s.name;
+        el.append(price, name);
         el.onmouseenter = () => hover.current(s.slug);
         el.onmouseleave = () => hover.current(null);
         el.onclick = (e) => {
           e.preventDefault();
           router.push(`/spaces/${s.slug}`);
         };
-        return { slug: s.slug, el, marker: new l.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(m) };
+        return { slug: s.slug, el, marker: new l.Marker({ element: el, anchor: "bottom" }).setLngLat([s.lng, s.lat]).addTo(m) };
       });
       if (spaces.length) {
         const b = new l.LngLatBounds();

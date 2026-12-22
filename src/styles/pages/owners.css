@@ -11,14 +11,14 @@
 .p-owners .box{background:var(--panel);border-radius:calc(var(--r) - .4rem);padding:1.3rem;align-self:start}
 .p-owners .box h2{font-size:1.5rem;margin-bottom:.8rem}
 .p-owners .box label{display:block;font-weight:650;font-size:.95rem;margin-top:.9rem}
-.p-owners .box input,.p-owners .box select{width:100%;min-height:2.9rem;border:1.5px solid var(--line);border-radius:.9rem;background:var(--bg);padding:0 .9rem;margin-top:.3rem;font-weight:500}
+.p-owners .box input,.p-owners .box select{width:100%;min-height:2.9rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);padding:0 .9rem;margin-top:.3rem;font-weight:500}
 .p-owners .addg{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
-.p-owners .addg button{border-radius:1rem;min-height:4.3rem;padding:.6rem .7rem;text-align:start;font-weight:700;font-size:.95rem;line-height:1.2;color:#2a0e19;transition:scale .3s var(--spring)}
+.p-owners .addg button{border-radius:.5rem;min-height:4.3rem;padding:.6rem .7rem;text-align:start;font-weight:700;font-size:.95rem;line-height:1.2;color:#2a0e19;transition:scale .3s var(--spring)}
 .p-owners .addg button:hover{scale:1.04}
 .p-owners .addg .dk{color:#fff1e6}
 [data-theme=dark] .p-owners .addg button{color:#fff0e6}
 .p-owners .rw{display:flex;gap:.5rem;align-items:center;margin-top:.3rem}
-.p-owners .rw button{width:2.9rem;height:2.9rem;border-radius:9rem;background:var(--soft);font-size:1.3rem;flex:none}
+.p-owners .rw button{width:2.9rem;height:2.9rem;border-radius:.6rem;background:var(--soft);font-size:1.3rem;flex:none}
 .p-owners .rw b{flex:1;text-align:center}
 .p-owners .msg{min-height:1.6em;margin-top:.6rem;font-weight:600;font-size:.95rem}
 .p-owners .sum{display:flex;flex-wrap:wrap;gap:.4rem 2.4rem;align-items:baseline}
@@ -37,7 +37,7 @@
 .p-owners .cardx h3{font-size:1.5rem;margin-bottom:1rem}
 .p-owners .arr li{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.75rem 0;border-top:1.5px solid var(--line);line-height:1.35}
 .p-owners .arr li>b:first-child{width:3.6rem}
-.p-owners .arr button{margin-inline-start:auto;min-height:2.75rem;padding:0 1.1rem;border-radius:99rem;background:var(--ink);color:var(--bg);font-weight:700}
+.p-owners .arr button{margin-inline-start:auto;min-height:2.75rem;padding:0 1.1rem;border-radius:.6rem;background:var(--ink);color:var(--bg);font-weight:700}
 .p-owners .arr [aria-pressed=true]{background:#1f5c43;color:#fff}
 .p-owners .hrs2{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:11rem;direction:ltr}
 .p-owners .hrs2 i{background:color-mix(in srgb,var(--ink) 25%,var(--soft));border-radius:3px 3px 0 0}

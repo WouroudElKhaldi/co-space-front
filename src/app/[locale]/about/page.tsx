@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { DayTimeline } from "./day-timeline";
 import { FloorPlan } from "@/components/floor-plan/floor-plan";
 import { toPlanFloor } from "@/components/floor-plan/from-space";
 import { Photo } from "@/components/ui/photo";
@@ -68,20 +69,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {t("day.lead")}
           </p>
         </div>
-        {/* A row that scrolls sideways, so it can be reached by keyboard. */}
-        <ol className="strip" tabIndex={0} aria-label={t("day.title")}>
-          {HOURS.map((h, i) => (
-            <li key={h}>
-              <div className="im">
-                <Photo src={DAY_PHOTO[i]!} sizes="(max-width: 820px) 70vw, 27rem" />
-              </div>
-              <div className="x">
-                <b className="num">{`${h.slice(0, 2)}:${h.slice(2)}`}</b>
-                <p>{t(`day.h${h}`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <DayTimeline label={t("day.title")} hours={HOURS.map((h, i) => ({ time: `${h.slice(0, 2)}:${h.slice(2)}`, text: t(`day.h${h}`), src: DAY_PHOTO[i]! }))} />
       </section>
 
       <section className="sec prom">

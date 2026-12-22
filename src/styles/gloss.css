@@ -1,51 +1,22 @@
-/* The glossy layer: soft highlights, lifted panels and a light sweep on buttons. Colours still come from the theme variables. */
-:root{--gloss:linear-gradient(180deg,rgb(255 255 255 /.34),rgb(255 255 255 /0) 46%);--lift:0 1px 0 rgb(255 255 255 /.7) inset,0 24px 48px -28px rgb(42 14 25 /.4),0 2px 6px rgb(42 14 25 /.06);--glass:color-mix(in srgb,var(--panel) 78%,transparent)}
-[data-theme=dark]{--gloss:linear-gradient(180deg,rgb(255 255 255 /.1),rgb(255 255 255 /0) 46%);--lift:0 1px 0 rgb(255 255 255 /.08) inset,0 24px 48px -24px rgb(0 0 0 /.7)}
+/* Flat surfaces: solid colours and thin lines, no gradients or glows. */
+:root{--lift:none;--glass:var(--panel)}
 
-.btn{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 1px 0 rgb(255 255 255 /.45) inset,0 10px 22px -12px color-mix(in srgb,var(--hot) 80%,#000);transition:transform .25s var(--out),box-shadow .25s}
-.btn:not(.soft)::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--gloss)}
-.btn::after{content:"";position:absolute;inset-block:0;inset-inline-start:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,rgb(255 255 255 /.55),transparent);transform:skewX(-20deg);transition:inset-inline-start .7s var(--out)}
-.btn:hover::after{inset-inline-start:130%}
-.btn:hover{transform:translateY(-2px)}
-.btn.soft{box-shadow:0 1px 0 rgb(255 255 255 /.6) inset}
-@media(prefers-reduced-motion:reduce){.btn::after{display:none}}
+.btn{transition:transform .2s var(--out),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px)}
 
 /* About */
-main.p-about .hero h1{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,var(--deep),color-mix(in srgb,var(--deep) 65%,#000));box-shadow:var(--lift)}
-main.p-about .hero h1::before{content:"";position:absolute;z-index:-1;width:60%;aspect-ratio:1;inset-block-start:-30%;inset-inline-end:-10%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 70%,transparent),transparent 65%);filter:blur(30px);animation:gl-float 14s ease-in-out infinite alternate}
-main.p-about .hero .ph{box-shadow:var(--lift)}
-main.p-about .hero .ph::after,main.p-about .strip .im::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgb(255 255 255 /.22),transparent 40%);pointer-events:none}
+main.p-about .hero h1{background:var(--deep)}
 main.p-about .tl{position:relative}
 main.p-about .tl li{position:relative;border-top:0;padding-top:1.8rem}
-main.p-about .tl li::before{content:"";position:absolute;inset-block-start:.35rem;inset-inline:0;height:2px;background:linear-gradient(90deg,var(--hot),var(--line))}
-main.p-about .tl li::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--hot);box-shadow:0 0 0 5px color-mix(in srgb,var(--hot) 28%,transparent)}
-main.p-about .dayz{background:radial-gradient(60rem 30rem at 85% -10%,color-mix(in srgb,var(--hot) 32%,transparent),transparent 60%),linear-gradient(160deg,var(--deep),color-mix(in srgb,var(--deep) 60%,#000));box-shadow:var(--lift)}
-main.p-about .strip li{box-shadow:0 30px 50px -30px rgb(0 0 0 /.7);transition:transform .35s var(--out)}main.p-about .strip li:hover{transform:translateY(-6px)}
-main.p-about .prom article{background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 70%,#fff);box-shadow:var(--lift);transition:transform .35s var(--out)}main.p-about .prom article:hover{transform:translateY(-5px)}
-main.p-about .sec.end{position:relative;isolation:isolate;margin-inline:clamp(.4rem,1.2vw,1.25rem);padding:clamp(2rem,5vw,4.5rem);border-radius:calc(var(--r) * 1.4);background:linear-gradient(135deg,color-mix(in srgb,var(--hot) 22%,var(--soft)),var(--soft));box-shadow:var(--lift);overflow:hidden}
-main.p-about .sec.end::before{content:"";position:absolute;z-index:-1;width:24rem;aspect-ratio:1;inset-block-end:-12rem;inset-inline-end:-6rem;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 50%,transparent),transparent 65%);filter:blur(30px)}
+main.p-about .tl li::before{content:"";position:absolute;inset-block-start:.35rem;inset-inline:0;height:2px;background:var(--line)}
+main.p-about .tl li::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--hot)}
+main.p-about .dayz{background:var(--deep)}
 
-/* Contact */
-main.p-contact .hd{position:relative;isolation:isolate}
-main.p-contact .hd::before{content:"";position:absolute;z-index:-1;width:40rem;aspect-ratio:1;inset-block-start:-14rem;inset-inline-end:-8rem;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 38%,transparent),transparent 65%);filter:blur(50px);animation:gl-float 16s ease-in-out infinite alternate}
-main.p-contact .hd dl{padding:.4rem 1.6rem;border-radius:calc(var(--r) * 1.4);background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 70%,#fff);box-shadow:var(--lift)}
-main.p-contact .hd dl div:first-child{border-top:0}main.p-contact .hd dl div:last-child{border-bottom:0}
-main.p-contact .ph{box-shadow:var(--lift)}
-main.p-contact .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgb(255 255 255 /.2),transparent 40%,rgb(42 14 25 /.25));pointer-events:none}
-main.p-contact form{padding:clamp(1.4rem,3vw,2.6rem);border-radius:calc(var(--r) * 1.6);background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 70%,#fff);box-shadow:var(--lift)}
-main.p-contact .fd :is(input,textarea){background:color-mix(in srgb,var(--bg) 70%,#fff);border:1.5px solid var(--line);border-radius:.9rem;padding:.7rem 1rem;transition:border-color .25s,box-shadow .25s}
-main.p-contact .fd :is(input,textarea):hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
-main.p-contact .fd :is(input,textarea):focus{border-color:var(--hot);box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 22%,transparent);background:var(--panel)}
-main.p-contact .tp label:has(:checked){background:linear-gradient(135deg,var(--ink),color-mix(in srgb,var(--ink) 70%,var(--hot)));box-shadow:0 10px 20px -12px var(--ink)}
-main.p-contact #mp{box-shadow:var(--lift);border:1px solid var(--line)}
-main.p-contact details{padding-inline:1.2rem;border:1px solid transparent;border-radius:1rem;transition:background .3s,border-color .3s}
-main.p-contact details[open]{background:var(--glass);border-color:var(--line);box-shadow:var(--lift)}
+main.p-about .prom article{background:var(--glass);border:1px solid color-mix(in srgb,var(--line) 70%,#fff);box-shadow:var(--lift);transition:transform .35s var(--out)}main.p-about .prom article:hover{transform:translateY(-5px)}
+main.p-about .sec.end{position:relative;isolation:isolate;margin-inline:clamp(.4rem,1.2vw,1.25rem);padding:clamp(2rem,5vw,4.5rem);border-radius:calc(var(--r) * 1.4);background:var(--soft);overflow:hidden}
 
-@keyframes gl-float{from{transform:translate(0,0) scale(1)}to{transform:translate(-3rem,2.5rem) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){main.p-about .hero h1::before,main.p-contact .hd::before{animation:none}}
+
 .p-contact,main.p-about{overflow-x:clip}
 
 /* a soft edge hints that the day cards continue */
-main.p-about .strip{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-[dir=rtl] main.p-about .strip{-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent);mask-image:linear-gradient(270deg,#000 88%,transparent)}
 @media print{.rise{opacity:1;translate:none}}

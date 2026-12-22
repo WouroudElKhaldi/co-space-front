@@ -38,7 +38,9 @@
     "help": "Help",
     "questions": "Questions",
     "privacy": "Privacy",
-    "legal": "© {year} CoSpace. Coworking spaces in Lebanon."
+    "legal": "© {year} CoSpace. Coworking spaces in Lebanon.",
+    "pitch": "A good place to work is closer than you think.",
+    "top": "Back to top"
   },
   "home": {
     "title": "CoSpace",
@@ -495,7 +497,9 @@
       "saveFailed": "Could not save. Try again.",
       "stale": "Someone changed this floor while you were editing. Reload the page, then make your changes again.",
       "problems": "Two rooms overlap, or one is outside the floor. Fix it and save again.",
-      "floorHasBookings": "This floor has had bookings, so it cannot be removed."
+      "floorHasBookings": "This floor has had bookings, so it cannot be removed.",
+      "rotate": "Rotate",
+      "noRoomToRotate": "There is no room to turn it here."
     },
     "day": {
       "title": "Then run the day from one page.",

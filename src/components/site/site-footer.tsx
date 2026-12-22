@@ -11,6 +11,17 @@ export async function SiteFooter() {
 
   return (
     <footer>
+      <div className="fcta">
+        <p>{t("pitch")}</p>
+        <div>
+          <Link className="btn" href="/spaces">
+            {t("find")}
+          </Link>
+          <Link className="btn soft" href="/owners">
+            {nav("owners")}
+          </Link>
+        </div>
+      </div>
       <div className="fgrid">
         <div className="fa">
           <Link className="logo" href="/" aria-label="CoSpace">
@@ -57,7 +68,10 @@ export async function SiteFooter() {
           </ul>
         </div>
       </div>
-      <small>{t("legal", { year: 2026 })}</small>
+      <div className="fbar">
+        <small>{t("legal", { year: 2026 })}</small>
+        <a href="#main">{t("top")}</a>
+      </div>
     </footer>
   );
 }

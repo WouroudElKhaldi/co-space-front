@@ -22,18 +22,18 @@
 .p-home .s3{background:#fffaf6;color:#2a0e19}
 .p-home .s2 .lead{margin-top:.9rem}
 .p-home .s3 .lead{margin:.9rem 0 1.4rem}
-.p-home .find{display:flex;align-items:center;background:#fff;color:#2a0e19;border-radius:99rem;padding:.5rem;max-width:39rem}
+.p-home .find{display:flex;align-items:center;background:#fff;color:#2a0e19;border-radius:.6rem;padding:.5rem;max-width:39rem}
 .p-home .find label{flex:1;padding:.2rem .6rem .2rem 1.25rem;font-size:.88rem;font-weight:700;line-height:1.35;min-width:0}
 [dir=rtl] .p-home .find label{padding:.2rem 1.25rem .2rem .6rem}
 .p-home .find label+label{border-inline-start:1.5px solid #ecdcd2}
 .p-home .find select{display:block;width:100%;appearance:none;border:0;background:none;font-weight:500;font-size:1rem;min-height:1.75rem;padding:0;cursor:pointer;text-overflow:ellipsis}
 .p-home .find option{background:#fff}
-.p-home .find button{width:3.5rem;height:3.5rem;border-radius:99rem;background:#ff6a2b;display:grid;place-items:center;flex:none;transition:scale .35s var(--spring)}
+.p-home .find button{width:3.5rem;height:3.5rem;border-radius:.6rem;background:#ff6a2b;display:grid;place-items:center;flex:none;transition:scale .35s var(--spring)}
 .p-home .find button:hover{scale:1.08}
-.p-home .tag{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;color:#2a0e19;border-radius:99rem;padding:.5rem 1rem;font-weight:700;font-size:.95rem;line-height:1.35;pointer-events:none;transition:opacity .35s;opacity:0}
+.p-home .tag{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;color:#2a0e19;border-radius:.6rem;padding:.5rem 1rem;font-weight:700;font-size:.95rem;line-height:1.35;pointer-events:none;transition:opacity .35s;opacity:0}
 .p-home .stage.on .tag{opacity:var(--o,1)}
 .p-home .tag.talk{border-radius:1.2rem 1.2rem 1.2rem .25rem;white-space:normal;width:max-content;max-width:15rem;font-weight:500;z-index:3}
-.p-home .clock{position:absolute;inset-inline-end:var(--edge);bottom:clamp(1rem,3.5vh,3rem);z-index:2;pointer-events:none;font-weight:800;font-size:clamp(1.1rem,1.5vw,1.6rem);line-height:1;background:#fff;color:#2a0e19;border-radius:99rem;padding:.7rem 1.1rem}
+.p-home .clock{position:absolute;inset-inline-end:var(--edge);bottom:clamp(1rem,3.5vh,3rem);z-index:2;pointer-events:none;font-weight:800;font-size:clamp(1.1rem,1.5vw,1.6rem);line-height:1;background:#fff;color:#2a0e19;border-radius:.6rem;padding:.7rem 1.1rem}
 .p-home .tall .story{height:320vh;height:320svh}
 .p-home .tall .say{inset-inline:var(--edge);width:auto}
 .p-home .tall .s1{top:5.2rem;transform:none}
@@ -54,7 +54,7 @@
 .p-home .fan .nm p{margin-top:.4rem;font-weight:500}
 .p-home .fan .live{position:absolute;top:.9rem;inset-inline-start:.9rem;transition:opacity .3s;white-space:nowrap}
 .p-home .fan a:not(.open) :is(.nm,.live){opacity:0}
-.p-home .fan .side{position:absolute;bottom:.9rem;left:0;right:0;margin:auto;width:max-content;writing-mode:vertical-rl;rotate:180deg;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;background:#fffaf6;border-radius:99rem;padding:1.1rem .55rem;transition:opacity .3s}
+.p-home .fan .side{position:absolute;bottom:.9rem;left:0;right:0;margin:auto;width:max-content;writing-mode:vertical-rl;rotate:180deg;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;background:#fffaf6;border-radius:.6rem;padding:1.1rem .55rem;transition:opacity .3s}
 [dir=rtl] .p-home .side{letter-spacing:0}
 .p-home .fan a.open .side{opacity:0}
 .p-home .mos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(10rem,17vw,21rem);gap:.6rem}

@@ -15,7 +15,7 @@
 .p-events .pick .mh{display:flex;align-items:center;justify-content:space-between}
 .p-events .pick .mh h2{font-size:1.3rem}
 .p-events .pick .mh span{display:flex;gap:.4rem;flex:none}
-.p-events .pick .mh button{width:2.75rem;height:2.75rem;border-radius:99rem;display:inline-grid;place-items:center;border:1.5px solid var(--line)}
+.p-events .pick .mh button{width:2.75rem;height:2.75rem;border-radius:.6rem;display:inline-grid;place-items:center;border:1.5px solid var(--line)}
 .p-events .pick .mh button:disabled{opacity:.35;cursor:default}
 .p-events .mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
 .p-events .mo>b{font-size:.85rem;color:var(--muted);font-weight:600;padding-bottom:.4rem}
@@ -27,7 +27,7 @@
 .p-events .mo [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
 .p-events .mo [aria-pressed=true] small{color:inherit}
 .p-events .pick .chips button{font-size:.95rem}
-.p-events .pick select{width:100%;min-height:3rem;border-radius:.8rem;border:1.5px solid var(--line);background:var(--bg);padding:0 .9rem;font-weight:600}
+.p-events .pick select{width:100%;min-height:3rem;border-radius:.5rem;border:1.5px solid var(--line);background:var(--bg);padding:0 .9rem;font-weight:600}
 .p-events .dy{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:0 2rem;border-top:2px solid var(--ink);padding:1.4rem 0 2.6rem;scroll-margin-top:5rem}
 .p-events .dy>h3{position:sticky;top:5.2rem;align-self:start;font-size:1.05rem;font-weight:600;letter-spacing:0;line-height:1.35}
 .p-events .dy>h3 b{display:block;font-size:3.6rem;font-weight:800;letter-spacing:-.06em;line-height:.95}

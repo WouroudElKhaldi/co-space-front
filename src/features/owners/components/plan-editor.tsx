@@ -199,6 +199,21 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
     setSel(null);
   };
 
+  // Turn a room a quarter turn around its middle. It stays on the floor, and goes back if it would land on another room.
+  const rotate = () => {
+    if (!room) return;
+    const cx = room.x + room.w / 2;
+    const cy = room.y + room.h / 2;
+    const w = room.h;
+    const h = room.w;
+    const x = Math.min(floor.w - w, Math.max(0, snap(cx - w / 2)));
+    const y = Math.min(floor.h - h, Math.max(0, snap(cy - h / 2)));
+    const next = { ...room, x, y, w, h };
+    if (clash(floor, next)) return setNote(t("noRoomToRotate"));
+    setNote("");
+    patchRoom(room.id, { ...next, cap: Math.min(room.cap, most(next)) });
+  };
+
   // Drag a room, or its corner. The room goes back if it would land on another one.
   const grab = (e: React.PointerEvent) => {
     const target = e.target as Element;
@@ -246,6 +261,7 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
   const key = (e: React.KeyboardEvent) => {
     if (!room) return;
     if (e.key === "Delete") return remove();
+    if (e.key === "r" || e.key === "R") return rotate();
     const d = ({ ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, -0.25], ArrowDown: [0, 0.25] } as Record<string, [number, number]>)[e.key];
     if (!d) return;
     e.preventDefault();
@@ -372,6 +388,7 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
             <p className="msg" role="status" data-tour="plan-size">{note || t("size", { w: room.w, h: room.h })}</p>
             <div className="tb" style={{ marginTop: ".8rem" }}>
               <button className="btn" onClick={() => (setSel(null), setNote(""))}>{t("done")}</button>
+              <button className="btn soft" onClick={rotate} data-tour="plan-rotate">{t("rotate")}</button>
               <button className="btn soft" onClick={remove}>{t("remove")}</button>
             </div>
           </>
