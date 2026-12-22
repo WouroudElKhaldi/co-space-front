@@ -17,7 +17,7 @@ export function PlaceMap({ lng, lat, zoom = 12.2, label }: Props) {
 
   useEffect(() => {
     let gone = false;
-    loadMap().then((lib) => {
+    loadMap(box.current).then((lib) => {
       if (gone || !box.current) return;
       const m = new lib.Map({ container: box.current, style: mapStyle(first.current), center: [lng, lat], zoom, cooperativeGestures: true });
       const pin = document.createElement("div");

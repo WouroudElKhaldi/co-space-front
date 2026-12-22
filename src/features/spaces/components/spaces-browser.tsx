@@ -74,8 +74,8 @@ export function SpacesBrowser({ spaces }: Props) {
       </div>
       <div className={`two ${showMap ? "m-on" : ""}`}>
         <div className="ls">
-          {shown.map((s) => (
-            <SpaceCard key={s.slug} space={s} saved={saved.has(s.slug)} onSave={toggle} onHover={setHot} hot={hot === s.slug} />
+          {shown.map((s, i) => (
+            <SpaceCard key={s.slug} space={s} saved={saved.has(s.slug)} onSave={toggle} onHover={setHot} hot={hot === s.slug} wide={i === 0} />
           ))}
         </div>
         <div id="mapw">

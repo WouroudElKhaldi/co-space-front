@@ -22,7 +22,7 @@ export function PinPicker({ lat, lng, onPick, label }: Props) {
 
   useEffect(() => {
     let gone = false;
-    loadMap().then((lib) => {
+    loadMap(box.current).then((lib) => {
       if (gone || !box.current) return;
       const f = first.current;
       const m = new lib.Map({ container: box.current, style: mapStyle(f.theme), center: [f.lng, f.lat], zoom: 13, cooperativeGestures: true });

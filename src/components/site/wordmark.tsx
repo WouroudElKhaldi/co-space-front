@@ -5,8 +5,8 @@
 export function Wordmark() {
   return (
     <span className="wm" role="img" aria-label="CoSpace">
-      <i style={{ maskImage: "url(/brand/logo-ink.png)", background: "currentColor" }} />
-      <i style={{ maskImage: "url(/brand/logo-hot.png)", background: "var(--hot)" }} />
+      <i style={{ maskImage: "url(/brand/logo-ink.webp)", background: "currentColor" }} />
+      <i style={{ maskImage: "url(/brand/logo-hot.webp)", background: "var(--hot)" }} />
     </span>
   );
 }

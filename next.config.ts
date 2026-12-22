@@ -36,7 +36,11 @@ const securityHeaders = [
 ];
 
 const config: NextConfig = {
-  images: { remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }] },
+  images: {
+    // Steps close together, so a phone or laptop is not sent a picture much larger than its screen.
+    deviceSizes: [640, 750, 828, 960, 1080, 1200, 1536, 1920, 2560],
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+  },
   poweredByHeader: false,
   async headers() {
     return [

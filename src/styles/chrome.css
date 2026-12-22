@@ -55,3 +55,5 @@ footer small{font-size:.9rem;color:#fff1e6a8}footer .fbar a{font-size:.9rem;font
 /* from booking to hosting and back; on small screens it is in the menu */
 .top .acts .sw{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent)}.top .acts .sw:hover{background:var(--hot);color:var(--on-hot);box-shadow:none}
 @media(max-width:1180px){.top .acts .sw{display:none}}
+/* The "عربي" button on English pages uses the font of the device, so two words do not download a whole Arabic font. */
+[lang=en] :is(.top .lang,.menu button,.dash button):lang(ar){font-family:system-ui,sans-serif}

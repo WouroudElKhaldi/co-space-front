@@ -32,7 +32,7 @@ const isTall = () => innerWidth / innerHeight <= 1.15;
 /** Whether this device should be given the 3D room at all: not on data saver, slow links, small memory or software drawing. */
 function can3d() {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
-  if (nav.connection?.saveData || /2g/.test(nav.connection?.effectiveType ?? "")) return false;
+  if (nav.connection?.saveData || /2g|3g/.test(nav.connection?.effectiveType ?? "")) return false;
   if ((nav.deviceMemory ?? 8) < 2) return false;
   try {
     const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
@@ -127,7 +127,7 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
     };
   }, [locale, theme]);
 
-  // The room loads when the browser is idle, and only where the device can draw it.
+  // The room loads when the browser is idle, and only where the device can draw it and the connection is quick enough.
   useEffect(() => {
     const box = stage.current;
     if (!box) return;

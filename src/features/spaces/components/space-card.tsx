@@ -10,24 +10,27 @@ import { altOf, money, type SpaceItem } from "./types";
 
 const level = (b: number) => (b > 0.66 ? 2 : b > 0.33 ? 1 : 0);
 
-type Props = { space: SpaceItem; saved: boolean; onSave: (slug: string) => void; onHover: (slug: string | null) => void; hot: boolean };
+type Props = { space: SpaceItem; saved: boolean; onSave: (slug: string) => void; onHover: (slug: string | null) => void; hot: boolean; wide?: boolean };
 
-export function SpaceCard({ space, saved, onSave, onHover, hot }: Props) {
+export function SpaceCard({ space, saved, onSave, onHover, hot, wide }: Props) {
   const t = useTranslations("spaces");
   const tp = useTranslations("plan");
   const locale = useLocale();
   const [at, setAt] = useState(0);
+  // The other photos are only fetched once someone reaches for this card.
+  const [awake, setAwake] = useState(false);
   const photos = space.photos.length ? space.photos : space.cover ? [space.cover] : [];
   const step = (d: number) => setAt((at + d + photos.length) % photos.length);
   const kinds = [...new Set(space.roomTypes.map(kindFromDb))].sort((a, b) => ROOM_KINDS.indexOf(a) - ROOM_KINDS.indexOf(b));
   const hours = space.busyToday;
 
   return (
-    <article className={`sp ${hot ? "hot" : ""}`} onMouseEnter={() => onHover(space.slug)} onMouseLeave={() => onHover(null)}>
+    <article className={`sp ${hot ? "hot" : ""}`} onPointerEnter={() => setAwake(true)} onFocus={() => setAwake(true)} onMouseEnter={() => onHover(space.slug)} onMouseLeave={() => onHover(null)}>
       <div className="car">
-        {photos.map((p, j) => (
-          <Photo key={`${p.url}-${j}`} src={p.url} alt={j === at ? altOf(p, locale) : ""} className={j === at ? "on" : ""} priority={j === 0} sizes="(max-width: 1180px) 100vw, 28rem" />
-        ))}
+        {photos.map(
+          (p, j) =>
+            (awake || j === at) && <Photo key={`${p.url}-${j}`} src={p.url} alt={j === at ? altOf(p, locale) : ""} className={j === at ? "on" : ""} sizes={`(max-width: 900px) 100vw, (max-width: 1099px) 60vw, ${wide ? "58vw" : "30vw"}`} />,
+        )}
         {photos.length > 1 && (
           <>
             <button className="nx pv" aria-label={t("prevPhoto")} onClick={() => step(-1)}>

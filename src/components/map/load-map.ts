@@ -4,8 +4,26 @@ type Maplibre = typeof maplibregl;
 
 let loading: Promise<Maplibre> | null = null;
 
-/** The map library is only downloaded when a map is on screen. */
-export function loadMap(): Promise<Maplibre> {
+// A thin slice at the bottom of the screen does not count yet.
+const SEEN = 0.15;
+
+/** Resolves when a real part of the box is on screen. A hidden box waits until it is shown. */
+const near = (box: Element) =>
+  new Promise<void>((done) => {
+    const watch = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((e) => e.intersectionRatio >= SEEN)) return;
+        watch.disconnect();
+        done();
+      },
+      { threshold: SEEN },
+    );
+    watch.observe(box);
+  });
+
+/** The map library and its tiles are heavy, so they are only downloaded when this map is seen. */
+export async function loadMap(box: Element | null): Promise<Maplibre> {
+  if (box) await near(box);
   loading ??= import("maplibre-gl").then((m) => {
     const lib = m.default;
     // Arabic names on the map need this plugin; it loads only when the first Arabic label shows.

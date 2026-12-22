@@ -12,8 +12,10 @@ import { Link } from "@/i18n/navigation";
 export function RoomIndex() {
   const t = useTranslations("plan");
   const [on, setOn] = useState(0);
+  // The other large photos are only fetched once someone reaches for the list.
+  const [awake, setAwake] = useState(false);
   return (
-    <div className="idx">
+    <div className="idx" onPointerEnter={() => setAwake(true)} onFocus={() => setAwake(true)}>
       <ul>
         {ROOM_KINDS.map((k, i) => (
           <li key={k}>
@@ -28,9 +30,7 @@ export function RoomIndex() {
         ))}
       </ul>
       <div className="ph" aria-hidden="true">
-        {ROOM_KINDS.map((k, i) => (
-          <Photo key={k} src={ROOM_PHOTO[k]} className={i === on ? "on" : ""} sizes="50vw" />
-        ))}
+        {ROOM_KINDS.map((k, i) => (awake || i === on) && <Photo key={k} src={ROOM_PHOTO[k]} className={i === on ? "on" : ""} sizes="50vw" />)}
       </div>
     </div>
   );

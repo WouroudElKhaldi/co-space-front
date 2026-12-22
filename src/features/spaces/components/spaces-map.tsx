@@ -28,7 +28,7 @@ export function SpacesMap({ spaces, hot, onHover, visible }: Props) {
 
   useEffect(() => {
     let gone = false;
-    loadMap().then((m) => {
+    loadMap(box.current).then((m) => {
       if (gone || !box.current) return;
       lib.current = m;
       map.current = new m.Map({ container: box.current, style: mapStyle(shownTheme.current), center: [35.6, 34.1], zoom: 8, cooperativeGestures: true });
@@ -93,6 +93,8 @@ export function SpacesMap({ spaces, hot, onHover, visible }: Props) {
 
   useEffect(() => {
     if (visible) {
+      // Opened with the button on a phone: bring it into view, which also starts it.
+      box.current?.scrollIntoView({ block: "center" });
       map.current?.resize();
     }
   }, [visible]);
