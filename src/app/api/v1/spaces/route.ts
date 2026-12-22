@@ -1,7 +1,7 @@
 import { clientIp, json, parseBody, parseQuery, requireUser, route } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import { createSpaceBody } from "@/features/listing/schema";
-import { createSpace } from "@/features/listing/service";
+import { createSpaceOrDraftBody } from "@/features/listing/schema";
+import { createSpaceOrDraft } from "@/features/listing/service";
 import { listSpacesQuery } from "@/features/spaces/schema";
 import { listSpaces } from "@/features/spaces/service";
 
@@ -14,5 +14,5 @@ export const GET = route(async (request) => {
 export const POST = route(async (request) => {
   const user = await requireUser(request);
   await rateLimit(`list-space:${user.id}`, { windowSeconds: 3600, max: 10 });
-  return json(await createSpace({ user, body: await parseBody(request, createSpaceBody) }), 201);
+  return json(await createSpaceOrDraft({ user, body: await parseBody(request, createSpaceOrDraftBody) }), 201);
 });

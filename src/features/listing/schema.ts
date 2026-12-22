@@ -27,10 +27,15 @@ export const createSpaceBody = z
   .strict();
 export type CreateSpaceBody = z.infer<typeof createSpaceBody>;
 
+// Listing in steps: only a name and a city to begin with. The rest is filled in with PATCH, then the draft is submitted.
+export const createDraftBody = z.object({ draft: z.literal(true), citySlug: z.string().min(1).max(60), name: fields.name }).strict();
+export const createSpaceOrDraftBody = z.union([createDraftBody, createSpaceBody]);
+
 // Changing a space: any of the above (not the city), plus the booking rules.
 export const updateSpaceBody = z
   .object({
     ...fields,
+    citySlug: z.string().min(1).max(60),
     minBookingMinutes: z.number().int().min(15).max(24 * 60),
     maxBookingMinutes: z.number().int().min(15).max(24 * 60 * 31),
     maxAdvanceDays: z.number().int().min(1).max(365),
