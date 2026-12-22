@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageHeader } from "@/components/site/dash-parts";
 import { guard } from "@/components/site/guard";
 import { AdminDesk } from "@/features/admin/components/admin-desk";
 import "@/styles/pages/account.css";
@@ -17,7 +18,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
   const t = await getTranslations("admin");
   return (
     <main id="main" className="p-account wide">
-      <h1 className="xl">{t("title")}</h1>
+      <PageHeader title={t("title")} lead={t("lead")} />
       <AdminDesk />
     </main>
   );
