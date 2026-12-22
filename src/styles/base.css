@@ -21,6 +21,7 @@ main{display:block}.wrap{padding-inline:var(--edge)}.sec{padding:clamp(3.4rem,6v
 @keyframes page-in{from{clip-path:inset(100% 0 0 0 round 2.5rem);transform:translateY(8%)}to{clip-path:inset(0 0 0 0 round 0)}}
 ::view-transition-group(root){animation-duration:.5s}
 ::view-transition-group(site-header){animation:none}
+::view-transition-group(dash-side),::view-transition-group(dash-top),::view-transition-group(dash-tabs){animation:none;z-index:1}
 @media(prefers-reduced-motion:reduce){::view-transition-old(.page-out),::view-transition-new(.page-in){animation:none}}
 
 /* the top of a page: its title sits on the photo, and the header is only words over it */

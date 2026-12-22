@@ -122,14 +122,14 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
 
   return (
     <div className="dash">
-      <aside>
+      <aside style={{ viewTransitionName: "dash-side" }}>
         <Link className="logo" href="/" aria-label="CoSpace">
           <Wordmark />
         </Link>
         {menu}
       </aside>
       <div className="dm">
-        <header className="topbar">
+        <header className="topbar" style={{ viewTransitionName: "dash-top" }}>
           <button type="button" className="bg" onClick={() => drawer.current?.showModal()} aria-label={t("menu")}>
             <Icon name="menu" />
           </button>
@@ -167,7 +167,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
           {children}
         </div>
       </div>
-      <nav className="tabbar" aria-label={t("menu")}>
+      <nav className="tabbar" style={{ viewTransitionName: "dash-tabs" }} aria-label={t("menu")}>
         {tabs.map((i) => (
           <Link key={i.href} href={i.href} aria-current={on(i) ? "page" : undefined}>
             <Icon name={i.icon} />
