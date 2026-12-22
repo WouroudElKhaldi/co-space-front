@@ -12,7 +12,7 @@ import "@/styles/dash.css";
 
 type Mine = { slug: string; name: string; status: string };
 type Item = { href: string; label: string; icon: IconName; match?: (p: string) => boolean };
-type Group = { title?: string; items: Item[] };
+type Group = { title: string; items: Item[] };
 
 /** The frame of the owner studio and the admin desk: a side menu, a top bar, and the page. On a phone the menu opens from a button. */
 export function DashShell({ kind, children }: { kind: "studio" | "admin"; children: React.ReactNode }) {
@@ -39,12 +39,14 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
   const groups: Group[] = [
     kind === "studio"
       ? {
+          title: t("manage"),
           items: [
             { href: "/studio", label: t("overview"), icon: "grid", match: (p) => p === "/studio" },
             { href: "/studio/new", label: t("newSpace"), icon: "plus" },
           ],
         }
       : {
+          title: t("manage"),
           items: [
             { href: "/admin", label: t("desk"), icon: "grid", match: (p) => p === "/admin" },
             { href: "/admin/settings", label: t("settings"), icon: "sliders" },
@@ -55,12 +57,16 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
       title: t("you"),
       items: [
         { href: "/bookings", label: t("bookings"), icon: "ticket" },
+        { href: "/notifications", label: t("notices"), icon: "bell" },
         { href: "/account", label: t("account"), icon: "user" },
       ],
     },
   ];
   const on = (i: Item) => (i.match ? i.match(path) : path === i.href || path.startsWith(`${i.href}/`));
-  const here = groups.flatMap((g) => g.items).filter(on).at(-1);
+  const all = groups.flatMap((g) => g.items);
+  const here = all.filter(on).at(-1);
+  // The phone's bottom bar: the two main pages of this area, then the person's own. Everything else is under "More".
+  const tabs = [all[0]!, spaces.length ? groups[1]!.items[0]! : all[1]!, ...groups.at(-1)!.items.filter((i) => i.href !== "/notifications")];
 
   const switchTheme = () => {
     const root = document.documentElement;
@@ -79,10 +85,10 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
   };
 
   const menu = (
-    <nav aria-label={t(kind)}>
+    <nav className="menu-nav" aria-label={t(kind)}>
       {groups.map((g, k) => (
         <div key={k} className="g">
-          {g.title && <p className="dh">{g.title}</p>}
+          <p className="dh">{g.title}</p>
           {g.items.map((i) => (
             <Link key={i.href} href={i.href} aria-current={on(i) ? "page" : undefined} onClick={() => drawer.current?.close()}>
               <Icon name={i.icon} />
@@ -103,7 +109,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
         {menu}
       </aside>
       <div className="dm">
-        <header className="bar">
+        <header className="topbar">
           <button type="button" className="bg" onClick={() => drawer.current?.showModal()} aria-label={t("menu")}>
             <Icon name="menu" />
           </button>
@@ -137,14 +143,36 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
         </header>
         <div className="dc">{children}</div>
       </div>
+      <nav className="tabbar" aria-label={t("menu")}>
+        {tabs.map((i) => (
+          <Link key={i.href} href={i.href} aria-current={on(i) ? "page" : undefined}>
+            <Icon name={i.icon} />
+            <span>{i.label}</span>
+          </Link>
+        ))}
+        <button type="button" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>
+          <Icon name="menu" />
+          <span>{t("more")}</span>
+        </button>
+      </nav>
       <dialog className="drawer" ref={drawer} aria-label={t(kind)} onClick={(e) => e.target === drawer.current && drawer.current.close()}>
-        <div className="top">
+        <div className="head">
           <Wordmark />
-          <button type="button" className="ic" onClick={() => drawer.current?.close()} aria-label={t("close")}>
+          <button type="button" onClick={() => drawer.current?.close()} aria-label={t("close")}>
             ×
           </button>
         </div>
         {menu}
+        <div className="foot">
+          <Link href="/" onClick={() => drawer.current?.close()}>
+            <Icon name="external" />
+            {t("viewSite")}
+          </Link>
+          <button type="button" onClick={() => void leave()}>
+            <Icon name="out" className="flip" />
+            {t("signOut")}
+          </button>
+        </div>
       </dialog>
     </div>
   );

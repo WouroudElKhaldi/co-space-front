@@ -613,7 +613,8 @@
       "keep": "Keep my account",
       "wrongPassword": "That password is not right.",
       "hasSpaces": "You still have a space listed. Ask us to archive it first, from the contact page.",
-      "noPassword": "This account signs in with Google, so there is no password to type. Contact us to delete it."
+      "noPassword": "This account signs in with Google, so there is no password to type. Contact us to delete it.",
+      "lead": "Your name, the language we write to you in, and your data."
     }
   },
   "studio": {
@@ -633,7 +634,13 @@
         "approved": "Live",
         "rejected": "Needs changes",
         "archived": "Archived"
-      }
+      },
+      "space": "Space",
+      "week": "Bookings this week",
+      "revenue": "Earned this week",
+      "rating": "Rating",
+      "statusTitle": "Status",
+      "actions": "Actions"
     },
     "new": {
       "title": "List your space",
@@ -693,19 +700,28 @@
       "past": "So far",
       "ahead": "Booked ahead",
       "answerGone": "Someone already answered this one, or it ran out. The list is updated.",
-      "scale": "Full height means 100% of the day."
+      "scale": "Full height means {n}% of the day.",
+      "lead": "Answer requests, see who is coming, and keep the floor plan up to date.",
+      "dayTitle": "Bookings for the day",
+      "weekNote": "{n, plural, =0 {No bookings} one {# booking} other {# bookings}}",
+      "stars": "{n} out of 5 stars"
     },
     "overview": {
       "title": "Overview",
       "today": "Bookings today",
       "people": "People today",
-      "week": "Next 7 days",
+      "week": "This week",
       "waiting": "Waiting for you",
       "coming": "Coming up",
       "nothing": "No bookings yet. They show here as soon as people book.",
       "held": "Waiting",
       "reviews": "Latest reviews",
-      "noReviews": "No reviews yet."
+      "noReviews": "No reviews yet.",
+      "requests": "Waiting for your answer",
+      "noRequests": "No requests waiting. New ones show up here the moment someone asks.",
+      "yes": "Approve",
+      "no": "Decline",
+      "lead": "What needs you today, across all of your spaces."
     }
   },
   "admin": {
@@ -773,10 +789,8 @@
       "bookingsAria": "Bookings made in the last 14 days: {total} in all, {asked} needed an answer.",
       "peopleAria": "New people in the last 14 days: {total} in all."
     },
-    "settingsLink": "Site settings: colours",
     "settings": {
       "title": "Site settings",
-      "back": "Team desk",
       "lead": "Choose the colours of the whole site. Click a theme to try it here, then save it to show it to everyone. Light and dark mode both follow it.",
       "live": "Live now",
       "preview": "Previewing",
@@ -786,7 +800,9 @@
       "saved": "Saved. Everyone sees this theme now.",
       "failed": "Could not save. Try again.",
       "unsaved": "This is only a preview. Nothing changed for visitors yet."
-    }
+    },
+    "lead": "Spaces to check, messages to answer, and how the platform is doing.",
+    "queue": "To deal with"
   },
   "welcome": {
     "title": "Welcome",
@@ -828,6 +844,9 @@
     "close": "Close",
     "theme": "Switch between light and dark",
     "otherLanguage": "عربي",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "manage": "Manage",
+    "more": "More",
+    "notices": "Notifications"
   }
 }
