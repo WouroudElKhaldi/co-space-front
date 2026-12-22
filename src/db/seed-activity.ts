@@ -26,6 +26,19 @@ const rand = () => {
 const int = (a: number, b: number) => a + Math.floor(rand() * (b - a + 1));
 const pick = <T,>(list: T[]): T => list[Math.floor(rand() * list.length)]!;
 
+export const eventTemplates: { kind: "social" | "learn" | "talk" | "quiet"; en: string; ar: string; descEn: string; descAr: string; host?: string; room?: string[]; hours: number; start: number; capacity: number }[] = [
+  { kind: "social", en: "Freelancers coffee morning", ar: "صباح قهوة المستقلين", descEn: "Meet other freelancers over a long coffee. No agenda.", descAr: "تعرّف على مستقلين آخرين على فنجان قهوة طويل. بلا جدول.", hours: 2, start: 9, capacity: 25 },
+  { kind: "learn", en: "Intro to Arabic calligraphy", ar: "مدخل إلى الخط العربي", descEn: "Pen, ink and the first five strokes.", descAr: "القلم والحبر وأول خمس ضربات.", host: "Rima Saad", room: ["workshop_room", "meeting_room"], hours: 2, start: 17, capacity: 14 },
+  { kind: "talk", en: "How I got my first ten clients", ar: "كيف حصلت على أول عشرة عملاء", descEn: "A short talk and open questions.", descAr: "حديث قصير وأسئلة مفتوحة.", host: "Karim Nasr", room: ["event_hall", "workshop_room"], hours: 2, start: 18, capacity: 40 },
+  { kind: "quiet", en: "Silent work session", ar: "جلسة عمل صامتة", descEn: "Two hours of shared silence, phones away.", descAr: "ساعتان من الصمت المشترك والهواتف بعيداً.", hours: 2, start: 10, capacity: 12 },
+  { kind: "learn", en: "Spreadsheets without fear", ar: "الجداول الحسابية دون خوف", descEn: "Formulas, pivots and tidy tables for non-accountants.", descAr: "المعادلات والجداول المحورية لغير المحاسبين.", host: "Dalia Younes", room: ["workshop_room", "meeting_room"], hours: 3, start: 16, capacity: 16 },
+  { kind: "social", en: "Remote workers dinner", ar: "عشاء العاملين عن بُعد", descEn: "Bring a friend, share a table.", descAr: "أحضر صديقاً وشاركنا الطاولة.", hours: 2, start: 19, capacity: 30 },
+  { kind: "talk", en: "Design for people who can't design", ar: "التصميم لمن لا يجيد التصميم", descEn: "Five rules that fix most slides and posters.", descAr: "خمس قواعد تصلح معظم الشرائح والملصقات.", host: "Maya Frem", room: ["event_hall", "meeting_room"], hours: 1, start: 12, capacity: 35 },
+  { kind: "learn", en: "Photography with your phone", ar: "التصوير بالهاتف", descEn: "Light, framing and simple edits.", descAr: "الضوء والتكوين وتعديلات بسيطة.", host: "Nadim Haddad", hours: 2, start: 16, capacity: 18 },
+  { kind: "quiet", en: "Deep work Saturday", ar: "سبت العمل العميق", descEn: "One long block, one goal each.", descAr: "فترة طويلة واحدة وهدف لكل شخص.", hours: 3, start: 9, capacity: 14 },
+  { kind: "social", en: "Language exchange evening", ar: "أمسية تبادل اللغات", descEn: "Arabic, English and French at the same tables.", descAr: "العربية والإنجليزية والفرنسية على الطاولات نفسها.", hours: 2, start: 18, capacity: 24 },
+];
+
 const goodEn = [
   "Quiet, fast Wi-Fi, and the coffee is better than the one I make at home.",
   "Got a full day of deep work done. Seats are comfortable and the light is lovely.",
@@ -196,18 +209,6 @@ export async function addActivity(ctx: ActivityContext) {
   }
 
   // Events over the next six weeks, several on the same days.
-  const templates: { kind: "social" | "learn" | "talk" | "quiet"; en: string; ar: string; descEn: string; descAr: string; host?: string; room?: string[]; hours: number; start: number; capacity: number }[] = [
-    { kind: "social", en: "Freelancers coffee morning", ar: "صباح قهوة المستقلين", descEn: "Meet other freelancers over a long coffee. No agenda.", descAr: "تعرّف على مستقلين آخرين على فنجان قهوة طويل. بلا جدول.", hours: 2, start: 9, capacity: 25 },
-    { kind: "learn", en: "Intro to Arabic calligraphy", ar: "مدخل إلى الخط العربي", descEn: "Pen, ink and the first five strokes.", descAr: "القلم والحبر وأول خمس ضربات.", host: "Rima Saad", room: ["workshop_room", "meeting_room"], hours: 2, start: 17, capacity: 14 },
-    { kind: "talk", en: "How I got my first ten clients", ar: "كيف حصلت على أول عشرة عملاء", descEn: "A short talk and open questions.", descAr: "حديث قصير وأسئلة مفتوحة.", host: "Karim Nasr", room: ["event_hall", "workshop_room"], hours: 2, start: 18, capacity: 40 },
-    { kind: "quiet", en: "Silent work session", ar: "جلسة عمل صامتة", descEn: "Two hours of shared silence, phones away.", descAr: "ساعتان من الصمت المشترك والهواتف بعيداً.", hours: 2, start: 10, capacity: 12 },
-    { kind: "learn", en: "Spreadsheets without fear", ar: "الجداول الحسابية دون خوف", descEn: "Formulas, pivots and tidy tables for non-accountants.", descAr: "المعادلات والجداول المحورية لغير المحاسبين.", host: "Dalia Younes", room: ["workshop_room", "meeting_room"], hours: 3, start: 16, capacity: 16 },
-    { kind: "social", en: "Remote workers dinner", ar: "عشاء العاملين عن بُعد", descEn: "Bring a friend, share a table.", descAr: "أحضر صديقاً وشاركنا الطاولة.", hours: 2, start: 19, capacity: 30 },
-    { kind: "talk", en: "Design for people who can't design", ar: "التصميم لمن لا يجيد التصميم", descEn: "Five rules that fix most slides and posters.", descAr: "خمس قواعد تصلح معظم الشرائح والملصقات.", host: "Maya Frem", room: ["event_hall", "meeting_room"], hours: 1, start: 12, capacity: 35 },
-    { kind: "learn", en: "Photography with your phone", ar: "التصوير بالهاتف", descEn: "Light, framing and simple edits.", descAr: "الضوء والتكوين وتعديلات بسيطة.", host: "Nadim Haddad", hours: 2, start: 16, capacity: 18 },
-    { kind: "quiet", en: "Deep work Saturday", ar: "سبت العمل العميق", descEn: "One long block, one goal each.", descAr: "فترة طويلة واحدة وهدف لكل شخص.", hours: 3, start: 9, capacity: 14 },
-    { kind: "social", en: "Language exchange evening", ar: "أمسية تبادل اللغات", descEn: "Arabic, English and French at the same tables.", descAr: "العربية والإنجليزية والفرنسية على الطاولات نفسها.", hours: 2, start: 18, capacity: 24 },
-  ];
   const spaces = ctx.approvedSlugs;
   const covers = ["https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=70", "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=70", "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=70"];
   const eventRows: { id: string; spaceId: string; slug: string; capacity: number }[] = [];
@@ -217,7 +218,7 @@ export async function addActivity(ctx: ActivityContext) {
     if (weekdayOf(offset) === 0) continue;
     const count = offset % 7 === 3 ? 3 : offset % 3 === 0 ? 1 : 2;
     for (let k = 0; k < count; k++) {
-      const t = templates[ei++ % templates.length]!;
+      const t = eventTemplates[ei++ % eventTemplates.length]!;
       const slug = spaces[(ei * 5 + k * 3) % spaces.length]!;
       const wd = weekdayOf(offset);
       const start = wd === 6 ? Math.min(t.start, 10) : t.start;
