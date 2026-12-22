@@ -444,7 +444,6 @@
         "pay": "Pay at the space, nothing online",
         "cancel": "Cancel any time before it starts"
       },
-      "open": "Open on CoSpace",
       "from": "from {price}"
     },
     "show": "Show",
