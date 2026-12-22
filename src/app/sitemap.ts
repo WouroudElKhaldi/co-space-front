@@ -6,7 +6,7 @@ import { listSpaces } from "@/features/spaces/service";
 
 export const dynamic = "force-dynamic";
 
-const PAGES = ["", "/spaces", "/events", "/owners", "/about", "/contact", "/privacy"];
+const PAGES = ["", "/spaces", "/events", "/owners", "/about", "/contact", "/assistant", "/privacy"];
 
 /** Every public page in both languages; each entry points at its twin so search engines pair them. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -6,13 +6,14 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/account/components/use-me";
 import { Bell } from "@/features/notifications/components/bell";
+import { type Access, may } from "@/features/team/types";
 import { signOut } from "@/lib/auth-client";
 import { Wordmark } from "./wordmark";
 import "@/styles/dash.css";
 import "@/styles/studio.css";
 
-type Mine = { slug: string; name: string; status: string };
-type Item = { href: string; label: string; icon: IconName; match?: (p: string) => boolean };
+type Mine = { slug: string; name: string; status: string; access?: Access };
+type Item = { href: string; label: string; icon: IconName; match?: (p: string) => boolean; sub?: Item[] };
 type Group = { title: string; items: Item[] };
 
 /** The frame of the owner studio and the admin desk: a side menu, a top bar, and the page. On a phone the menu opens from a button. */
@@ -37,6 +38,13 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
     };
   }, [kind]);
 
+  // The space you are in opens to show its own pages.
+  const spaceItem = (s: Mine): Item => {
+    const href = `/studio/${s.slug}`;
+    const sub: Item[] = [{ href: `${href}/team`, label: t("team"), icon: "user" }];
+    if (may(s.access, "ai.connect")) sub.push({ href: `${href}/ai`, label: t("ai"), icon: "chat" });
+    return { href, label: s.name, icon: "place", match: (p) => p === href || p === `${href}/setup`, sub: path === href || path.startsWith(`${href}/`) ? sub : undefined };
+  };
   const groups: Group[] = [
     kind === "studio"
       ? {
@@ -51,9 +59,10 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
           items: [
             { href: "/admin", label: t("desk"), icon: "grid", match: (p) => p === "/admin" },
             { href: "/admin/settings", label: t("settings"), icon: "sliders" },
+            { href: "/admin/ai", label: t("ai"), icon: "chat" },
           ],
         },
-    ...(spaces.length ? [{ title: t("yourSpaces"), items: spaces.map((s): Item => ({ href: `/studio/${s.slug}`, label: s.name, icon: "place" })) }] : []),
+    ...(spaces.length ? [{ title: t("yourSpaces"), items: spaces.map(spaceItem) }] : []),
     {
       title: t("you"),
       items: [
@@ -64,7 +73,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
     },
   ];
   const on = (i: Item) => (i.match ? i.match(path) : path === i.href || path.startsWith(`${i.href}/`));
-  const all = groups.flatMap((g) => g.items);
+  const all = groups.flatMap((g) => g.items.flatMap((i) => [i, ...(i.sub ?? [])]));
   const here = all.filter(on).at(-1);
   // The phone's bottom bar: the two main pages of this area, then the person's own. Everything else is under "More".
   const tabs = [all[0]!, spaces.length ? groups[1]!.items[0]! : all[1]!, ...groups.at(-1)!.items.filter((i) => i.href !== "/notifications")];
@@ -90,12 +99,14 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
       {groups.map((g, k) => (
         <div key={k} className="g">
           <p className="dh">{g.title}</p>
-          {g.items.map((i) => (
-            <Link key={i.href} href={i.href} aria-current={on(i) ? "page" : undefined} onClick={() => drawer.current?.close()}>
-              <Icon name={i.icon} />
-              <span>{i.label}</span>
-            </Link>
-          ))}
+          {g.items
+            .flatMap((i) => [{ i, deep: false }, ...(i.sub ?? []).map((x) => ({ i: x, deep: true }))])
+            .map(({ i, deep }) => (
+              <Link key={i.href} className={deep ? "deep" : undefined} href={i.href} aria-current={on(i) ? "page" : undefined} onClick={() => drawer.current?.close()}>
+                <Icon name={i.icon} />
+                <span>{i.label}</span>
+              </Link>
+            ))}
         </div>
       ))}
     </nav>

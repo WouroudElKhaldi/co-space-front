@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export type Me = { id: string; name: string; email: string; emailVerified: boolean; role: "member" | "owner" | "admin"; locale: string };
+export type Me = { id: string; name: string; email: string; emailVerified: boolean; role: "member" | "owner" | "admin"; locale: string; hasStudio?: boolean };
 
 /** The signed-in person's own details, or null while loading or when signed out. */
 export function useMe(enabled: boolean) {

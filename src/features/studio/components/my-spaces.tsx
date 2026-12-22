@@ -7,10 +7,10 @@ import { Photo } from "@/components/ui/photo";
 import { money } from "@/features/spaces/components/types";
 import { Link, useRouter } from "@/i18n/navigation";
 
-type Mine = { slug: string; name: string; status: "draft" | "pending" | "approved" | "rejected" | "archived"; reviewNote: string | null; city: { nameEn: string; nameAr: string | null } | string | null };
+type Mine = { slug: string; name: string; status: "draft" | "pending" | "approved" | "rejected" | "archived"; reviewNote: string | null; access?: { isOwner: boolean }; city: { nameEn: string; nameAr: string | null } | string | null };
 
 /** What the overview knows about a space, beside its name and status. */
-export type SpaceNumbers = { slug: string; name: string; coverUrl: string | null; rating: number | null; reviewCount: number; weekBookings: number; weekRevenueCents: number };
+export type SpaceNumbers = { slug: string; name: string; coverUrl: string | null; rating: number | null; reviewCount: number; weekBookings: number; weekRevenueCents: number | null };
 
 /** The spaces I listed, one line each: how the week looks, and where each one stands. The numbers fill in when they arrive. */
 export function MySpaces({ numbers = [], currency = "USD" }: { numbers?: SpaceNumbers[]; currency?: string }) {
@@ -77,7 +77,7 @@ export function MySpaces({ numbers = [], currency = "USD" }: { numbers?: SpaceNu
                       </div>
                     </td>
                     <td className="wide end"><span className="num">{n?.weekBookings ?? "–"}</span></td>
-                    <td className="wide end"><span className="num">{n ? money(n.weekRevenueCents, currency, locale) : "–"}</span></td>
+                    <td className="wide end"><span className="num">{n && n.weekRevenueCents !== null ? money(n.weekRevenueCents, currency, locale) : "–"}</span></td>
                     <td className="wide">{n?.rating ? <span className="rate"><i className="star" aria-hidden="true">★</i> <b className="num">{n.rating.toFixed(1)}</b> <small className="num">({n.reviewCount})</small></span> : "–"}</td>
                     <td><span className={`st ${s.status}`} data-tour={i === 0 ? "studio-card-status" : undefined}>{t(`status.${s.status}`)}</span></td>
                     <td className="end">

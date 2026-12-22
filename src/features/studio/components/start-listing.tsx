@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { send } from "@/components/send";
 import { Icon } from "@/components/ui/icon";
 import { useRouter } from "@/i18n/navigation";
-import { CITIES, send, STEP_ICON } from "../listing";
+import { CITIES, STEP_ICON } from "../listing";
 
 /** The first screen of listing a space: a name and a city, which start a draft. Beside it, what the next steps will ask. */
 export function StartListing() {

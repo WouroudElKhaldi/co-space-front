@@ -48,7 +48,8 @@
     "privacy": "Privacy",
     "legal": "© {year} CoSpace. Coworking spaces in Lebanon.",
     "pitch": "A good place to work is closer than you think.",
-    "top": "Back to top"
+    "top": "Back to top",
+    "ai": "Use it from your AI"
   },
   "home": {
     "title": "CoSpace",
@@ -718,7 +719,9 @@
       "dayTitle": "Bookings for the day",
       "weekNote": "{n, plural, =0 {No bookings} one {# booking} other {# bookings}}",
       "stars": "{n} out of 5 stars",
-      "edit": "Edit details"
+      "edit": "Edit details",
+      "team": "Team",
+      "noAccess": "Your role does not include bookings or the floor plan."
     },
     "overview": {
       "title": "Overview",
@@ -953,6 +956,215 @@
     "manage": "Manage",
     "more": "More",
     "notices": "Notifications",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "team": "Team",
+    "ai": "Connect your AI"
+  },
+  "team": {
+    "title": "Team",
+    "lead": "Invite the people who run your space with you, and choose what each one can do.",
+    "back": "Back to the space",
+    "loading": "Loading…",
+    "loadFailed": "We could not load the team. Reload the page.",
+    "failed": "That did not work. Try again.",
+    "invite": "Invite someone",
+    "inviteTitle": "Invite someone to the team",
+    "inviteIntro": "They get an email with a link to create an account or sign in, and join with the role you pick here.",
+    "sendInvite": "Send invitation",
+    "sending": "Sending…",
+    "inviteSent": "Invitation sent to {email}.",
+    "members": "Members",
+    "member": "Member",
+    "role": "Role",
+    "roleOf": "Role of {name}",
+    "owner": "Owner",
+    "you": "You",
+    "actions": "Actions",
+    "remove": "Remove",
+    "changeTitle": "Change {name}’s role to {role}?",
+    "changeBody": "Their access changes right away.",
+    "changeYes": "Change role",
+    "removeTitle": "Remove {name} from the team?",
+    "removeBody": "They lose access at once, including any AI app they connected.",
+    "cancelTitle": "Cancel the invitation to {name}?",
+    "cancelBody": "The link in the email stops working. You can invite them again later.",
+    "cancelYes": "Cancel invitation",
+    "cancelInvite": "Cancel",
+    "invitations": "Invitations",
+    "noInvitations": "No invitations yet.",
+    "invitee": "Invited",
+    "status": "Status",
+    "sent": "Sent",
+    "sentBy": "{name}, {date}",
+    "inviteStatus": {
+      "pending": "Waiting",
+      "accepted": "Joined",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "roles": "Roles",
+    "rolesLead": "Each role is a set of things a person may do. You can only give what you have yourself.",
+    "newRole": "New role",
+    "memberCount": "{count, plural, =0 {Nobody yet} one {# person} other {# people}}",
+    "ownerRole": "The owner can do everything here. This cannot be changed.",
+    "roleName": "Role name",
+    "roleAbout": "What it is for (optional)",
+    "permissions": "What they can do",
+    "saveRole": "Save role",
+    "createRole": "Create role",
+    "deleteRole": "Delete role",
+    "deleteRoleTitle": "Delete the role {name}?",
+    "deleteRoleBody": "Nobody uses it. This cannot be undone.",
+    "roleLocked": "You cannot change this role.",
+    "noRoleToGive": "There is no role you can give yet. Make one first.",
+    "name": "Full name",
+    "email": "Email",
+    "can": {
+      "bookings_view": {
+        "title": "See bookings",
+        "text": "Who is coming, when and where they sit"
+      },
+      "bookings_manage": {
+        "title": "Answer bookings",
+        "text": "Approve, decline and cancel"
+      },
+      "plan_manage": {
+        "title": "Floor plan and prices",
+        "text": "Draw floors, change rooms and prices"
+      },
+      "space_manage": {
+        "title": "Space details",
+        "text": "Photos, description, hours and contact"
+      },
+      "events_manage": {
+        "title": "Events",
+        "text": "Create events and see who is coming"
+      },
+      "reports_view": {
+        "title": "See the numbers",
+        "text": "Earnings and how full the space is"
+      },
+      "team_manage": {
+        "title": "Manage the team",
+        "text": "Invite people and change roles"
+      },
+      "ai_connect": {
+        "title": "Connect an AI app",
+        "text": "With no more access than they have here"
+      }
+    }
+  },
+  "invite": {
+    "meta": "Team invitation",
+    "loading": "Opening your invitation…",
+    "title": "Join {place}",
+    "lead": "{name} invited you to the team as <b>{role}</b>.",
+    "emailFixed": "The invitation was sent to this email.",
+    "join": "Join the team",
+    "failed": "We could not accept the invitation. Try again.",
+    "other": "This invitation was sent to {email}, but you are signed in as {current}. Sign out, then open the link again.",
+    "signOut": "Sign out",
+    "signInFirst": "You already have an account with {email}. Sign in to join.",
+    "signIn": "Sign in to join",
+    "badTitle": "This invitation is not valid",
+    "bad": "It may have been cancelled. Ask the owner to send a new one.",
+    "expiredTitle": "This invitation has expired",
+    "expired": "Ask {name} to send you a new one.",
+    "doneTitle": "You are already on the team",
+    "done": "You joined {place}.",
+    "open": "Open the dashboard"
+  },
+  "assistant": {
+    "title": "Connect your AI",
+    "lead": "Make a key and connect Claude, Cursor or any app that takes an MCP key to this space. It sees what you can see, nothing more.",
+    "leadAdmin": "Make a key and connect Claude, Cursor or any app that takes an MCP key to the admin desk.",
+    "back": "Back to the space",
+    "newKey": "New key",
+    "newKeyNote": "One for each app, so you can stop one without the others.",
+    "keyName": "Key name",
+    "keyNameHint": "For example Claude on my laptop",
+    "expires": "Stops working after",
+    "days": "{count} days",
+    "never": "Never",
+    "write": "Allow changes",
+    "writeSpace": "Lets the app approve, decline or cancel bookings and close or open dates, as far as your role allows. It asks you before each change.",
+    "writeAdmin": "Lets the app approve or turn down spaces. It asks you before each change.",
+    "create": "Create key",
+    "copyNow": "Copy this key now. It is not shown again.",
+    "secret": "Your key",
+    "desktop": "Claude Desktop or Cursor",
+    "copiedIt": "I have copied it",
+    "copy": "Copy",
+    "copied": "Copied",
+    "yourKeys": "Your keys",
+    "noKeys": "No keys yet.",
+    "readOnly": "Read only",
+    "readWrite": "Read and change",
+    "lastUsed": "last used {when}",
+    "neverUsed": "never used",
+    "until": "until {when}",
+    "revoke": "Stop",
+    "revokeTitle": "Stop the key {name}?",
+    "revokeBody": "Any AI app using it stops working at once.",
+    "apps": "Apps connected by signing in",
+    "appsNote": "ChatGPT, Claude and others can connect without a key: add this address as a custom connector, then sign in and pick this space.",
+    "address": "Server address",
+    "noApps": "No apps connected this way yet.",
+    "someApp": "An AI app",
+    "connected": "Connected {when}",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect {name}?",
+    "disconnectBody": "It loses access to this space at once.",
+    "loading": "Loading…",
+    "loadFailed": "We could not load your keys. Reload the page.",
+    "failed": "That did not work. Try again."
+  },
+  "useAi": {
+    "meta": "Use CoSpace from your AI app",
+    "title": "Ask your AI for a desk.",
+    "lead": "Connect Claude, ChatGPT or any app that supports MCP. It searches CoSpace for you, with live prices and free places.",
+    "connect": "Connect in a minute",
+    "connectLead": "No account and no key. Copy the address, add it to your AI app, then ask.",
+    "address": "Address for visitors",
+    "claude": {
+      "title": "In Claude",
+      "open": "Open Settings, then Connectors.",
+      "add": "Choose Add custom connector.",
+      "paste": "Name it CoSpace, paste the address and save."
+    },
+    "chatgpt": {
+      "title": "In ChatGPT",
+      "open": "Open Settings, then Connectors.",
+      "add": "Create a new connector. Some plans need developer mode first.",
+      "paste": "Name it CoSpace, paste the address and save."
+    },
+    "try": "Then try asking",
+    "example": "“Find me a quiet desk in Tripoli tomorrow from 10 to 2, under $20.”",
+    "why": {
+      "app": {
+        "title": "In the app you already use",
+        "text": "Say what you need the way you would to a friend."
+      },
+      "live": {
+        "title": "Live places and prices",
+        "text": "Answers come from the real calendars, at that moment."
+      },
+      "book": {
+        "title": "One tap to book",
+        "text": "Every answer links to the page where you book."
+      }
+    },
+    "limits": "What it can and cannot do",
+    "limitsLead": "It only reads what anyone can see on CoSpace. You always book here yourself.",
+    "browse": "See the spaces",
+    "can": {
+      "search": "Search spaces by city, room and price",
+      "dates": "Check what is free and what it costs",
+      "events": "List the coming events"
+    },
+    "cannot": {
+      "book": "It cannot book for you",
+      "account": "It cannot see your account or your bookings"
+    }
   }
 }

@@ -4,12 +4,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Panel, Tiles, TilesLoading, type Tile } from "@/components/site/dash-parts";
 import { Link } from "@/i18n/navigation";
+import { type Access, may } from "@/features/team/types";
 import { MySpaces, type SpaceNumbers } from "./my-spaces";
 import { money } from "@/features/spaces/components/types";
 
 type Overview = {
   currency: string;
-  totals: { todayBookings: number; todayPeople: number; weekBookings: number; weekRevenueCents: number; waitingForAnswer: number };
+  totals: { todayBookings: number; todayPeople: number; weekBookings: number; weekRevenueCents: number | null; waitingForAnswer: number };
   spaces: SpaceNumbers[];
   upcoming: { id: string; spaceSlug: string; spaceName: string; memberName: string; roomName: string | null; startsAt: string; endsAt: string; people: number; status: string }[];
   reviews: { spaceSlug: string; spaceName: string; rating: number; text: string | null; memberName: string; createdAt: string }[];
@@ -23,6 +24,7 @@ export function StudioOverview() {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [access, setAccess] = useState<Record<string, Access | undefined>>({});
 
   const reload = () =>
     fetch(`/api/v1/studio/overview?locale=${locale}`)
@@ -53,6 +55,18 @@ export function StudioOverview() {
     };
   }, [locale]);
 
+  // What I may do in each space: someone who only sees bookings gets no approve and decline buttons.
+  useEffect(() => {
+    let live = true;
+    fetch("/api/v1/me/spaces")
+      .then((r) => (r.ok ? (r.json() as Promise<{ items: { slug: string; access?: Access }[] }>) : null))
+      .then((d) => live && d && setAccess(Object.fromEntries(d.items.map((s) => [s.slug, s.access]))))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
   if (!data)
     return (
       <>
@@ -66,7 +80,7 @@ export function StudioOverview() {
     { label: t("waiting"), value: x.waitingForAnswer, hot: x.waitingForAnswer > 0 },
     { label: t("today"), value: x.todayBookings },
     { label: t("people"), value: x.todayPeople },
-    { label: t("week"), value: money(x.weekRevenueCents, data.currency, locale), note: ts("weekNote", { n: x.weekBookings }) },
+    ...(x.weekRevenueCents === null ? [] : [{ label: t("week"), value: money(x.weekRevenueCents, data.currency, locale), note: ts("weekNote", { n: x.weekBookings }) }]),
   ];
 
   const waiting = data.upcoming.filter((b) => b.status === "held");
@@ -91,14 +105,16 @@ export function StudioOverview() {
                   <span>{b.roomName ? `${b.spaceName} · ${b.roomName}` : b.spaceName}</span>
                 </div>
                 <div className="when">{when(b.startsAt)}</div>
-                <div className="side">
-                  <button type="button" className="btn" disabled={busy === b.id} onClick={() => void answer(b.id, "confirm")}>
-                    {t("yes")}
-                  </button>
-                  <button type="button" className="btn soft" disabled={busy === b.id} onClick={() => void answer(b.id, "decline")}>
-                    {t("no")}
-                  </button>
-                </div>
+                {may(access[b.spaceSlug], "bookings.manage") && (
+                  <div className="side">
+                    <button type="button" className="btn" disabled={busy === b.id} onClick={() => void answer(b.id, "confirm")}>
+                      {t("yes")}
+                    </button>
+                    <button type="button" className="btn soft" disabled={busy === b.id} onClick={() => void answer(b.id, "decline")}>
+                      {t("no")}
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -2,12 +2,13 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { send } from "@/components/send";
 import { Icon } from "@/components/ui/icon";
 import { useConfirm } from "@/components/ui/modal";
 import { Photo } from "@/components/ui/photo";
 import { PlanEditor } from "@/features/owners/components/plan-editor";
 import { Link, useRouter } from "@/i18n/navigation";
-import { CITIES, CITY_CENTRE, type City, type Listing, LISTING_STEPS, type ListingStep, send, shrink } from "../listing";
+import { CITIES, CITY_CENTRE, type City, type Listing, LISTING_STEPS, type ListingStep, shrink } from "../listing";
 import { PinPicker } from "./pin-picker";
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0] as const;
