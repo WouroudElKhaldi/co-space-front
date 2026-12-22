@@ -88,7 +88,7 @@ export async function eventCalendar(query: { month: string; spaceSlug?: string; 
 export async function getEvent(id: string, viewer: SessionUser | null, locale = "en") {
   const event = await repo.findEvent(db, id, locale);
   // An event of a space that is not approved is only visible to the people who manage it.
-  const visible = event && (event.spaceStatus === "approved" || (viewer && canManageEvent(viewer, event)));
+  const visible = event && (event.spaceStatus === "approved" || (viewer && (await canManageEvent(viewer, event))));
   if (!event || !visible) throw notFound("Event not found");
   const mine = viewer ? ((await repo.findRsvp(db, id, viewer.id))?.status ?? null) : undefined;
   return present(event, mine);
@@ -158,7 +158,7 @@ export async function createEvent(input: { user: SessionUser; spaceSlug: string;
   const now = input.now ?? new Date();
   const space = await repo.spaceBySlug(db, input.spaceSlug);
   if (!space) throw notFound("Space not found");
-  if (!canManageEvent(input.user, space)) throw space.status === "approved" ? forbidden() : notFound("Space not found");
+  if (!(await canManageEvent(input.user, space))) throw space.status === "approved" ? forbidden() : notFound("Space not found");
   if (space.status !== "approved") throw conflict("The space must be approved first");
   await checkEventFields(space.id, input.body, now);
   let id: string;
@@ -183,7 +183,7 @@ export async function updateEvent(input: { user: SessionUser; eventId: string; b
   const now = input.now ?? new Date();
   const event = await repo.findEvent(db, input.eventId);
   if (!event) throw notFound("Event not found");
-  if (!canManageEvent(input.user, event)) throw notFound("Event not found");
+  if (!(await canManageEvent(input.user, event))) throw notFound("Event not found");
   if (event.cancelledAt) throw conflict("This event was cancelled");
   const merged = {
     startsAt: input.body.startsAt ?? event.startsAt,
@@ -216,7 +216,7 @@ export async function updateEvent(input: { user: SessionUser; eventId: string; b
 export async function cancelEvent(input: { user: SessionUser; eventId: string; now?: Date }) {
   const now = input.now ?? new Date();
   const event = await repo.findEvent(db, input.eventId);
-  if (!event || !canManageEvent(input.user, event)) throw notFound("Event not found");
+  if (!event || !(await canManageEvent(input.user, event))) throw notFound("Event not found");
   if (event.cancelledAt) return getEvent(event.id, input.user);
   await db.transaction(async (tx) => {
     await repo.lockEvent(tx, event.id);
@@ -235,6 +235,6 @@ export async function cancelEvent(input: { user: SessionUser; eventId: string; n
 
 export async function listAttendees(user: SessionUser, eventId: string) {
   const event = await repo.findEvent(db, eventId);
-  if (!event || !canManageEvent(user, event)) throw notFound("Event not found");
+  if (!event || !(await canManageEvent(user, event))) throw notFound("Event not found");
   return { items: await repo.attendees(db, eventId) };
 }

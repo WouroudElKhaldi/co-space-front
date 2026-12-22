@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, ne } from "drizzle-orm";
+import { accessSpace, isPermission, PERMISSIONS } from "@/features/team/permissions";
 import { db } from "@/db/client";
 import { isUniqueViolation } from "@/db/errors";
 import * as s from "@/db/schema";
-import { canManageSpace } from "@/features/spaces/policy";
 import { writeAudit } from "@/lib/audit";
 import { conflict, invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
@@ -100,9 +100,9 @@ async function createDraft(input: { user: SessionUser; body: z.infer<typeof crea
 }
 
 async function mine(user: SessionUser, slug: string) {
-  const [space] = await db.select({ id: s.spaces.id, ownerId: s.spaces.ownerId, status: s.spaces.status }).from(s.spaces).where(eq(s.spaces.slug, slug));
-  // A space you may not manage looks exactly like one that does not exist.
-  if (!space || !canManageSpace(user, space)) throw notFound("Space not found");
+  // Without the permission, a space looks exactly like one that does not exist.
+  const space = await accessSpace(user, slug, "space.manage");
+  if (!space) throw notFound("Space not found");
   return space;
 }
 
@@ -205,7 +205,7 @@ export async function deleteDraft(input: { user: SessionUser; slug: string }) {
   return { deleted: true };
 }
 
-/** The spaces I listed, whatever their status. */
+/** The spaces I listed, whatever their status, and the ones I work in with what I may do there. */
 export async function mySpaces(user: SessionUser) {
   const rows = await db
     .select({
@@ -223,6 +223,17 @@ export async function mySpaces(user: SessionUser) {
     .leftJoin(s.spaceTranslations, and(eq(s.spaceTranslations.spaceId, s.spaces.id), eq(s.spaceTranslations.locale, "en")))
     .where(eq(s.spaces.ownerId, user.id))
     .orderBy(desc(s.spaces.createdAt));
-  return { items: rows.map(({ citySlug, cityNameEn, cityNameAr, name, ...r }) => ({ ...r, name: name ?? r.slug, city: { slug: citySlug, nameEn: cityNameEn, nameAr: cityNameAr } })) };
+  const own = rows.map(({ citySlug, cityNameEn, cityNameAr, name, ...r }) => ({ ...r, name: name ?? r.slug, city: { slug: citySlug, nameEn: cityNameEn, nameAr: cityNameAr }, access: { isOwner: true, permissions: [...PERMISSIONS] as string[] } }));
+  const worked = await db
+    .select({ slug: s.spaces.slug, status: s.spaces.status, reviewNote: s.spaces.reviewNote, createdAt: s.spaces.createdAt, citySlug: s.cities.slug, cityNameEn: s.cities.nameEn, cityNameAr: s.cities.nameAr, name: s.spaceTranslations.name, permissions: s.spaceRoles.permissions })
+    .from(s.spaceMembers)
+    .innerJoin(s.spaces, eq(s.spaces.id, s.spaceMembers.spaceId))
+    .innerJoin(s.spaceRoles, eq(s.spaceRoles.id, s.spaceMembers.roleId))
+    .innerJoin(s.cities, eq(s.cities.id, s.spaces.cityId))
+    .leftJoin(s.spaceTranslations, and(eq(s.spaceTranslations.spaceId, s.spaces.id), eq(s.spaceTranslations.locale, "en")))
+    .where(and(eq(s.spaceMembers.userId, user.id), ne(s.spaces.status, "draft")))
+    .orderBy(desc(s.spaces.createdAt));
+  const team = worked.map(({ citySlug, cityNameEn, cityNameAr, name, permissions, ...r }) => ({ ...r, name: name ?? r.slug, city: { slug: citySlug, nameEn: cityNameEn, nameAr: cityNameAr }, access: { isOwner: false, permissions: permissions.filter(isPermission) as string[] } }));
+  return { items: [...own, ...team] };
 }
 

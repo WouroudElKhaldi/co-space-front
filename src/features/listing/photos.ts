@@ -2,7 +2,7 @@ import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
-import { canManageSpace } from "@/features/spaces/policy";
+import { accessSpace } from "@/features/team/permissions";
 import { writeAudit } from "@/lib/audit";
 import { invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
@@ -22,8 +22,8 @@ const SIGNATURES: { mimeType: string; matches: (b: Uint8Array) => boolean }[] = 
 ];
 
 async function mine(user: SessionUser, slug: string) {
-  const [space] = await db.select({ id: s.spaces.id, ownerId: s.spaces.ownerId, status: s.spaces.status }).from(s.spaces).where(eq(s.spaces.slug, slug));
-  if (!space || !canManageSpace(user, space)) throw notFound("Space not found");
+  const space = await accessSpace(user, slug, "space.manage");
+  if (!space) throw notFound("Space not found");
   return space;
 }
 

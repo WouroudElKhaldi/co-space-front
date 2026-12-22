@@ -48,14 +48,14 @@ export async function studioOverview(input: { user: SessionUser; query: z.infer<
           (array_agg(currency order by created_at desc))[1] as currency
         from bookings where space_id = s.id
       ) b on true
-      where s.owner_id = ${me} and s.status <> 'archived'
+      where (s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and 'reports.view' = any(r.permissions))) and s.status not in ('archived', 'draft')
       order by s.created_at, s.slug
     `),
     db.execute<Row>(sql`
       select b.id, s.slug as "spaceSlug", coalesce(t.name, te.name, s.slug) as "spaceName", u.name as "memberName",
         coalesce(${locale === "ar" ? sql`r.name_ar,` : sql``} r.name_en) as "roomName", b.starts_at as "startsAt", b.ends_at as "endsAt", b.seats as people, b.status
       from bookings b
-      join spaces s on s.id = b.space_id and s.owner_id = ${me} and s.status <> 'archived'
+      join spaces s on s.id = b.space_id and (s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and 'reports.view' = any(r.permissions))) and s.status not in ('archived', 'draft')
       join "user" u on u.id = b.user_id
       join rooms r on r.id = b.room_id
       left join space_translations t on t.space_id = s.id and t.locale = ${locale}
@@ -67,7 +67,7 @@ export async function studioOverview(input: { user: SessionUser; query: z.infer<
     db.execute<Row>(sql`
       select s.slug as "spaceSlug", coalesce(t.name, te.name, s.slug) as "spaceName", rv.rating, rv.body as text, u.name as "memberName", rv.created_at as "createdAt"
       from reviews rv
-      join spaces s on s.id = rv.space_id and s.owner_id = ${me} and s.status <> 'archived'
+      join spaces s on s.id = rv.space_id and (s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and 'reports.view' = any(r.permissions))) and s.status not in ('archived', 'draft')
       join "user" u on u.id = rv.user_id
       left join space_translations t on t.space_id = s.id and t.locale = ${locale}
       left join space_translations te on te.space_id = s.id and te.locale = 'en'

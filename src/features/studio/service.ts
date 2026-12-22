@@ -4,7 +4,7 @@ import { db } from "@/db/client";
 import { isOverlapError } from "@/db/errors";
 import * as s from "@/db/schema";
 import { expireHolds } from "@/features/bookings/repository";
-import { canManageSpace } from "@/features/spaces/policy";
+import { accessSpace, type Permission } from "@/features/team/permissions";
 import { writeAudit } from "@/lib/audit";
 import { conflict, invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
@@ -15,10 +15,10 @@ import type { CreateClosureBody } from "./schema";
 const HOUR = 60 * 60 * 1000;
 const MAX_RANGE_DAYS = 62;
 
-async function manageable(user: SessionUser, slug: string) {
-  const space = await repo.spaceForStudio(db, slug);
-  // A space you may not manage looks exactly like one that does not exist.
-  if (!space || !canManageSpace(user, space)) throw notFound("Space not found");
+async function manageable(user: SessionUser, slug: string, permission: Permission) {
+  // Without the permission, a space looks exactly like one that does not exist.
+  const space = await accessSpace(user, slug, permission);
+  if (!space) throw notFound("Space not found");
   return space;
 }
 
@@ -35,7 +35,7 @@ function rangeFrom(q: { date?: string; from?: string; to?: string }, timezone: s
 /** The bookings of my space on one day, or in a range, with who made them. */
 export async function listSpaceBookings(input: { user: SessionUser; slug: string; query: { date?: string; from?: string; to?: string; roomId?: string; status?: "held" | "confirmed" | "declined" | "expired" | "cancelled" }; now?: Date }) {
   const now = input.now ?? new Date();
-  const space = await manageable(input.user, input.slug);
+  const space = await manageable(input.user, input.slug, "bookings.view");
   const { from, to } = rangeFrom(input.query, space.timezone);
   // Requests nobody answered in time are shown as expired, not as waiting.
   await expireHolds(db, now, { spaceId: space.id });
@@ -44,7 +44,7 @@ export async function listSpaceBookings(input: { user: SessionUser; slug: string
 }
 
 export async function listClosures(input: { user: SessionUser; slug: string; query: { from?: string; to?: string } }) {
-  const space = await manageable(input.user, input.slug);
+  const space = await manageable(input.user, input.slug, "bookings.view");
   const now = new Date();
   const from = input.query.from ? zonedInstant(input.query.from, 0, space.timezone) : now;
   const to = input.query.to ? zonedInstant(input.query.to, 0, space.timezone) : new Date(from.getTime() + 400 * 24 * HOUR);
@@ -67,7 +67,7 @@ export async function listClosures(input: { user: SessionUser; slug: string; que
 export async function createClosure(input: { user: SessionUser; slug: string; body: CreateClosureBody; now?: Date }) {
   const now = input.now ?? new Date();
   const { body } = input;
-  const space = await manageable(input.user, input.slug);
+  const space = await manageable(input.user, input.slug, "bookings.manage");
   if (!(body.endsAt > body.startsAt)) throw invalid("The end must be after the start");
   if (body.endsAt <= now) throw invalid("That time is already past");
   if ((body.endsAt.getTime() - body.startsAt.getTime()) / (24 * HOUR) > 400) throw invalid("A closure can last at most 400 days");
@@ -98,7 +98,7 @@ export async function createClosure(input: { user: SessionUser; slug: string; bo
 
 /** Opens a closure again. The rows stay as history, switched off. */
 export async function removeClosure(input: { user: SessionUser; slug: string; groupId: string }) {
-  const space = await manageable(input.user, input.slug);
+  const space = await manageable(input.user, input.slug, "bookings.manage");
   return db.transaction(async (tx) => {
     const rows = await repo.closureGroupRooms(tx, space.id, input.groupId);
     if (rows.length === 0) throw notFound("Closure not found");
@@ -112,7 +112,7 @@ export async function removeClosure(input: { user: SessionUser; slug: string; gr
 /** Booked place-hours against the place-hours on offer, for each local day: the occupancy chart. */
 export async function occupancyStats(input: { user: SessionUser; slug: string; query: { from: string; to: string }; now?: Date }) {
   const now = input.now ?? new Date();
-  const space = await manageable(input.user, input.slug);
+  const space = await manageable(input.user, input.slug, "reports.view");
   const { from, to, fromDate, toDate } = rangeFrom({ from: input.query.from, to: input.query.to }, space.timezone);
   const [hours, places, booked] = await Promise.all([repo.openingHours(db, space.id), repo.activeResourceCount(db, space.id), repo.bookedRows(db, space.id, from, to, now)]);
 
