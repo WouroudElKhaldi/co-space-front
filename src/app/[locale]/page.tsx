@@ -12,11 +12,9 @@ import { cityOf, dayNumber, monthName, timeOf, titleOf, weekday } from "@/featur
 import type { EventItem } from "@/features/events/components/types";
 import type { DetailFloor } from "@/features/spaces/components/detail-types";
 import type { SpaceItem } from "@/features/spaces/components/types";
-import { getSpaceDetail, listSpaces } from "@/features/spaces/service";
+import { getPublicSpace, listSpaces } from "@/features/spaces/service";
 import { Link } from "@/i18n/navigation";
 import "@/styles/pages/home.css";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -32,7 +30,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const [{ items }, shubbak, events] = await Promise.all([
     listSpaces({ limit: 6, locale: lang }),
-    getSpaceDetail("shubbak", null).catch(() => null),
+    getPublicSpace("shubbak"),
     listEvents({ limit: 6, locale: lang }),
   ]);
   const spaces = spreadCovers(JSON.parse(JSON.stringify(items)) as SpaceItem[]);

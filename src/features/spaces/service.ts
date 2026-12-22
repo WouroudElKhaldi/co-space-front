@@ -1,4 +1,4 @@
-import { notFound } from "@/lib/errors";
+import { AppError, notFound } from "@/lib/errors";
 import { localParts, timeToMinutes, zonedInstant } from "@/lib/time";
 import { decodeCursor, encodeCursor, type SessionUser } from "@/lib/http";
 import { z } from "zod";
@@ -68,6 +68,13 @@ export async function listSpaces(query: ListSpacesQuery & { savedBy?: string }, 
     nextCursor: rows.length > query.limit ? encodeCursor({ slug: page.at(-1)!.slug }) : null,
   };
 }
+
+/** A live space, or null when there is none. Any other error is passed on, so a kept page is never replaced by an empty one. */
+export const getPublicSpace = (slug: string) =>
+  getSpaceDetail(slug, null).catch((error: unknown) => {
+    if (error instanceof AppError && error.code === "NOT_FOUND") return null;
+    throw error;
+  });
 
 export async function getSpaceDetail(slug: string, viewer: SessionUser | null) {
   const space = await repo.findBySlug(slug);

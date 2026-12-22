@@ -1,6 +1,7 @@
 import { z, ZodError } from "zod";
 import { auth } from "./auth";
 import { env } from "./env";
+import { changesPublicPages, refreshPublicPages } from "./refresh";
 import { AppError, forbidden, invalid, unauthenticated } from "./errors";
 
 type RouteContext = { params?: Promise<Record<string, string>> };
@@ -41,7 +42,9 @@ export function route(handler: Handler): Handler {
   return async (request, context) => {
     try {
       assertSameOrigin(request);
-      return await handler(request, context);
+      const response = await handler(request, context);
+      if (response.ok && changesPublicPages(request.method, new URL(request.url).pathname)) refreshPublicPages();
+      return response;
     } catch (error) {
       return errorResponse(error);
     }

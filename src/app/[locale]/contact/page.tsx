@@ -5,7 +5,6 @@ import { PageCover } from "@/components/site/page-cover";
 import { Icon } from "@/components/ui/icon";
 import { SITE_PHOTO } from "@/content/photos";
 import { ContactForm } from "@/features/enquiries/components/contact-form";
-import { TOPICS, type Topic } from "@/features/enquiries/topics";
 import "@/styles/pages/contact.css";
 
 const FAQ = ["pay", "cancel", "same", "month", "list"] as const;
@@ -16,12 +15,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("meta"), description: t("lead") };
 }
 
-export default async function ContactPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string }> }) {
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { topic } = await searchParams;
   const t = await getTranslations("contact");
-  const initial = TOPICS.find((k) => k === topic) as Topic | undefined;
 
   return (
     <main id="main" className="p-contact">
@@ -55,7 +52,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
             </div>
           </dl>
         </div>
-        <ContactForm initialTopic={initial} />
+        <ContactForm />
       </section>
 
       <section className="sec faq" id="faq">

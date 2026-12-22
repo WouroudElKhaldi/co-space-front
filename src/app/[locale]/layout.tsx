@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Alexandria, Bricolage_Grotesque, Onest, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChromeGate } from "@/components/site/chrome-gate";
@@ -14,14 +13,19 @@ import { env } from "@/lib/env";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
+// Only the two fonts at the top of every page are fetched early; the dashboard's and the Arabic one come when used.
 const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap", adjustFontFallback: false });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap", axes: ["opsz"] });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap", preload: false, axes: ["opsz"] });
 // Outfit has the same round letters as the logo. No fallback metrics, so Arabic goes straight to Alexandria.
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap", adjustFontFallback: false });
-const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
+const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap", preload: false });
 
 // Runs before the first paint, so the page never flashes the wrong colours.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("cs-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}`;
+
+// Public pages are the same for everyone, so they are kept ready and remade at most once a minute; see lib/refresh.ts
+// for changes that show at once. Pages that read who is signed in are still made for each visit.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -51,8 +55,6 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const t = await getTranslations("nav");
 
-  // The admin can change the colours at any time, so every page is made for each visit instead of once.
-  await connection();
   const { theme } = await getSiteSettings();
   return (
     <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable} ${outfit.variable}`} suppressHydrationWarning>

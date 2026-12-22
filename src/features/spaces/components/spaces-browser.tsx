@@ -6,6 +6,7 @@ import { DB_ROOM_TYPE, ROOM_KINDS, type RoomKind } from "@/components/floor-plan
 import { PageCover } from "@/components/site/page-cover";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
+import { useQuery } from "@/components/ui/use-query";
 import { ROOM_PHOTO } from "@/content/photos";
 import { SpaceCard } from "./space-card";
 import { SpacesMap } from "./spaces-map";
@@ -15,14 +16,18 @@ import { useSaved } from "./use-saved";
 const CITIES = ["beirut", "tripoli", "byblos", "batroun"] as const;
 type Sort = "ours" | "cheap" | "rated";
 
-type Props = { spaces: SpaceItem[]; initialCity: string; initialKind: RoomKind | "" };
+type Props = { spaces: SpaceItem[] };
 
-export function SpacesBrowser({ spaces, initialCity, initialKind }: Props) {
+export function SpacesBrowser({ spaces }: Props) {
   const t = useTranslations("spaces");
   const tc = useTranslations("cities");
   const tp = useTranslations("plan");
-  const [city, setCity] = useState(initialCity);
-  const [kind, setKind] = useState<RoomKind | "">(initialKind);
+  // A link can open the page on one city or kind of room, until the visitor picks another.
+  const [askedCity, askedKind] = [useQuery("city"), useQuery("room")];
+  const [pickedCity, setCity] = useState<string | null>(null);
+  const [pickedKind, setKind] = useState<RoomKind | "" | null>(null);
+  const city = pickedCity ?? (spaces.some((s) => s.city.slug === askedCity) ? askedCity : "");
+  const kind = pickedKind ?? ROOM_KINDS.find((k) => k === askedKind) ?? "";
   const [sort, setSort] = useState<Sort>("ours");
   const [hot, setHot] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(false);

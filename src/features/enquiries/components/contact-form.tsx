@@ -2,15 +2,18 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { useQuery } from "@/components/ui/use-query";
 import { TOPICS, type Topic } from "../topics";
 
 type Fields = { name: string; email: string; message: string; extra: string };
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
 /** The message form. Topic changes which extra detail we ask for; everything typed so far is kept. */
-export function ContactForm({ initialTopic = "booking" }: { initialTopic?: Topic }) {
+export function ContactForm() {
   const t = useTranslations("contact");
-  const [topic, setTopic] = useState<Topic>(initialTopic);
+  const asked = useQuery("topic");
+  const [picked, setTopic] = useState<Topic | null>(null);
+  const topic = picked ?? TOPICS.find((k) => k === asked) ?? "booking";
   const [fields, setFields] = useState<Fields>({ name: "", email: "", message: "", extra: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");

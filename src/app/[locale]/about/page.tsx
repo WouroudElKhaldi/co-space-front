@@ -6,7 +6,7 @@ import { toPlanFloor } from "@/components/floor-plan/from-space";
 import { PageCover } from "@/components/site/page-cover";
 import { Photo } from "@/components/ui/photo";
 import { DAY_PHOTO, SITE_PHOTO } from "@/content/photos";
-import { getSpaceDetail } from "@/features/spaces/service";
+import { getPublicSpace } from "@/features/spaces/service";
 import { Link } from "@/i18n/navigation";
 import "@/styles/pages/about.css";
 
@@ -25,7 +25,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const t = await getTranslations("about");
   const plan = await getTranslations("plan");
   // A real floor from the seed data, shown small and without names.
-  const sample = await getSpaceDetail("shubbak", null).catch(() => null);
+  const sample = await getPublicSpace("shubbak");
   const floor = sample?.floors[0] ? toPlanFloor(sample.floors[0], locale) : null;
   const taken = new Set(floor?.rooms.filter((_, i) => i % 3 === 1).map((r) => r.id));
 

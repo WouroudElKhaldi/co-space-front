@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Icon } from "@/components/ui/icon";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SpaceView } from "@/features/spaces/components/space-view";
 import type { SpaceDetail } from "@/features/spaces/components/detail-types";
 import { listSpaceReviews } from "@/features/reviews/service";
-import { getSpaceDetail } from "@/features/spaces/service";
+import { getPublicSpace } from "@/features/spaces/service";
 import "@/styles/pages/space.css";
 
-export const dynamic = "force-dynamic";
+// Each space's page is made on its first visit, then kept.
+export const generateStaticParams = () => [];
 
-const load = async (slug: string) => getSpaceDetail(slug, null).catch(() => null);
+const load = cache(getPublicSpace);
 const pick = (space: SpaceDetail, locale: string) => space.translations.find((x) => x.locale === locale) ?? space.translations[0];
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
