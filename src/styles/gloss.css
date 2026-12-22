@@ -12,8 +12,6 @@ main.p-about .tl li::before{content:"";position:absolute;inset-block-start:.35re
 main.p-about .tl li::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--hot)}
 main.p-about .dayz{background:var(--deep)}
 
-main.p-about .prom article{background:var(--glass);border:1px solid color-mix(in srgb,var(--line) 70%,#fff);box-shadow:var(--lift);transition:transform .35s var(--out)}main.p-about .prom article:hover{transform:translateY(-5px)}
-main.p-about .sec.end{position:relative;isolation:isolate;margin-inline:clamp(.4rem,1.2vw,1.25rem);padding:clamp(2rem,5vw,4.5rem);border-radius:calc(var(--r) * 1.4);background:var(--soft);overflow:hidden}
 
 
 .p-contact,main.p-about{overflow-x:clip}
