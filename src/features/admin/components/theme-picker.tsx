@@ -60,15 +60,19 @@ export function ThemePicker() {
         {THEMES.map((th) => (
           <li key={th.id}>
             <button type="button" aria-pressed={picked === th.id} onClick={() => pick(th.id)}>
-              <span className="sw" aria-hidden="true">
-                {th.swatch.map((c) => <i key={c} style={{ background: c }} />)}
-              </span>
               <span className="mock" aria-hidden="true" style={{ background: th.swatch[0], color: th.swatch[1] }}>
-                <b style={{ background: th.swatch[2], color: th.swatch[1] }}>Aa</b>
-                <u style={{ background: th.swatch[3] }} />
+                <i style={{ background: th.swatch[3], color: th.swatch[2] }}>
+                  <u />
+                  <u />
+                  <u />
+                </i>
+                <span>
+                  <strong>Aa</strong>
+                  <b style={{ background: th.swatch[2] }}>CoSpace</b>
+                </span>
               </span>
-              <strong>{locale === "ar" ? th.ar : th.en}</strong>
-              <small>{th.id === saved ? t("live") : picked === th.id ? t("preview") : "\u00a0"}</small>
+              <span className="tname">{locale === "ar" ? th.ar : th.en}</span>
+              {th.id === saved ? <span className="st approved">{t("live")}</span> : picked === th.id ? <span className="st pending">{t("preview")}</span> : null}
             </button>
           </li>
         ))}

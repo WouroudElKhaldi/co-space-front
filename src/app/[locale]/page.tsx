@@ -41,9 +41,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const spaces = JSON.parse(JSON.stringify(items)) as SpaceItem[];
   const floors = shubbak ? (JSON.parse(JSON.stringify(shubbak.floors)) as DetailFloor[]) : [];
   const rules = shubbak?.houseRules.filter((r) => r.locale === lang).sort((a, b) => a.position - b.position) ?? [];
-  // One event for each day, so the two shown are not from the same evening.
+  // One event for each day, so the three shown are not from the same evening.
   const seen = new Set<string>();
-  const soon = (JSON.parse(JSON.stringify(events.items)) as EventItem[]).filter((e) => (seen.has(e.day!) ? false : (seen.add(e.day!), true))).slice(0, 2);
+  const soon = (JSON.parse(JSON.stringify(events.items)) as EventItem[]).filter((e) => (seen.has(e.day!) ? false : (seen.add(e.day!), true))).slice(0, 3);
 
   return (
     <main id="main" data-page="home" className="p-home">
@@ -70,7 +70,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {MOSAIC.filter(([k]) => (ROOM_KINDS as readonly string[]).includes(k)).map(([k, c = ""]) => (
               <Link key={k} className={c} href={`/spaces?room=${k}`}>
                 <Photo src={ROOM_PHOTO[k as keyof typeof ROOM_PHOTO]} sizes={c ? "(max-width: 900px) 100vw, 50vw" : "(max-width: 900px) 50vw, 25vw"} />
-                <span>{tp(`kinds.${k as "open"}`)}</span>
+                <span>
+                  {tp(`kinds.${k as "open"}`)}
+                  <Icon name="arrow" flip />
+                </span>
               </Link>
             ))}
           </div>

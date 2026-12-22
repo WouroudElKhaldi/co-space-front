@@ -128,7 +128,7 @@ export function AuthForm({ mode, next, token, tokenError, google }: Props) {
             <input id="a-pass" type={show ? "text" : "password"} dir="ltr" value={f.password} onChange={set("password")} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
             <button type="button" className="eye" aria-pressed={show} aria-label={t("showPassword")} onClick={() => setShow((v) => !v)}>{show ? t("hide") : t("show")}</button>
           </div>
-          <span className="er">{errors.password || (mode !== "sign-in" ? t("hint") : "")}</span>
+          <span className={errors.password ? "er" : "er hint"}>{errors.password || (mode !== "sign-in" ? t("hint") : "")}</span>
         </div>
       )}
       <button className="btn" disabled={state === "sending"}>

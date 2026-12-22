@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageHeader } from "@/components/site/dash-parts";
 import { guard } from "@/components/site/guard";
 import { AccountForm } from "@/features/account/components/account-form";
 import "@/styles/pages/account.css";
@@ -17,7 +18,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   const t = await getTranslations("account.me");
   return (
     <main id="main" className="p-account">
-      <h1 className="xl">{t("title")}</h1>
+      <PageHeader title={t("title")} lead={t("lead")} />
       <AccountForm />
     </main>
   );

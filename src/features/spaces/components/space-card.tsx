@@ -46,12 +46,19 @@ export function SpaceCard({ space, saved, onSave, onHover, hot }: Props) {
         </button>
       </div>
       <div className="in">
-        <h2 className="md">
-          <Link href={`/spaces/${space.slug}`}>{space.name}</Link>
-        </h2>
-        <p className="w">
-          {space.address}. {space.description}
-        </p>
+        <div className="nm">
+          <h2 className="md">
+            <Link href={`/spaces/${space.slug}`}>{space.name}</Link>
+          </h2>
+          {space.rating.count > 0 && (
+            <span className="rate">
+              <Icon name="star" />
+              <b className="num">{space.rating.average.toFixed(1)}</b> <span className="num">({space.rating.count})</span>
+            </span>
+          )}
+        </div>
+        <p className="ad">{space.address}</p>
+        <p className="w">{space.description}</p>
         <div>
           {hours.length ? (
             <>
@@ -72,11 +79,12 @@ export function SpaceCard({ space, saved, onSave, onHover, hot }: Props) {
         </div>
         <ul className="rt">
           {kinds.slice(0, 4).map((k) => (
-            <li key={k} className={KIND_INFO[k].dark ? "dk" : ""} style={{ background: `var(${KIND_INFO[k].fill})` }}>
+            <li key={k}>
+              <i style={{ background: `var(${KIND_INFO[k].fill})` }} />
               {tp(`kinds.${k}`)}
             </li>
           ))}
-          {kinds.length > 4 && <li style={{ background: "var(--soft)" }}>+{kinds.length - 4}</li>}
+          {kinds.length > 4 && <li className="num">+{kinds.length - 4}</li>}
         </ul>
         <div className="bt">
           <span>
@@ -85,15 +93,10 @@ export function SpaceCard({ space, saved, onSave, onHover, hot }: Props) {
                 {t("from")} <strong className="num">{money(space.fromPriceCents, space.currency, locale)}</strong> {t("anHour")}
               </>
             )}
-            {space.rating.count > 0 && (
-              <>
-                <br />
-                <span className="num">{space.rating.average.toFixed(1)}</span> ({space.rating.count})
-              </>
-            )}
           </span>
-          <Link className="btn" href={`/spaces/${space.slug}`}>
+          <Link className="more" href={`/spaces/${space.slug}`}>
             {t("lookInside")}
+            <Icon name="arrow" flip />
           </Link>
         </div>
       </div>

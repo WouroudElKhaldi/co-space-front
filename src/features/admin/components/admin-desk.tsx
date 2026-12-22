@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { usePaged } from "@/components/ui/use-paged";
-import { AdminStats } from "./admin-stats";
+import { AdminCharts, AdminTiles, useAdminStats } from "./admin-stats";
 import { Link } from "@/i18n/navigation";
 
 type Status = "pending" | "approved" | "rejected" | "archived";
@@ -17,6 +17,7 @@ export function AdminDesk() {
   const [waiting, setWaiting] = useState<number | null>(null);
   const [fresh, setFresh] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
+  const { stats, failed } = useAdminStats(tick);
 
   // The desk stays live: every half minute it asks again, so a new space or message shows up without a reload.
   useEffect(() => {
@@ -36,17 +37,15 @@ export function AdminDesk() {
 
   return (
     <>
-      <ul className="tiles two" aria-label={t("summary")}>
-        <li className={waiting ? "hot" : ""}><b className="num">{waiting ?? "–"}</b><span>{t("tileSpaces")}</span></li>
-        <li className={fresh ? "hot" : ""}><b className="num">{fresh === null ? "–" : fresh >= 50 ? "50+" : fresh}</b><span>{t("tileMessages")}</span></li>
-      </ul>
-      <p className="crumb"><Link href="/admin/settings">{t("settingsLink")} →</Link></p>
-      <AdminStats tick={tick} />
-      <div className="chips" role="tablist">
-        <button role="tab" aria-selected={tab === "spaces"} onClick={() => setTab("spaces")}>{t("tabs.spaces")}{waiting ? ` (${waiting})` : ""}</button>
-        <button role="tab" aria-selected={tab === "enquiries"} onClick={() => setTab("enquiries")}>{t("tabs.enquiries")}{fresh ? ` (${fresh >= 50 ? "50+" : fresh})` : ""}</button>
-      </div>
-      {tab === "spaces" ? <Spaces onWaiting={setWaiting} tick={tick} /> : <Enquiries tick={tick} />}
+      <AdminTiles stats={stats} waiting={waiting} messages={fresh} />
+      <section className="block" aria-label={t("queue")}>
+        <div className="tabs" role="tablist" aria-label={t("queue")}>
+          <button role="tab" aria-selected={tab === "spaces"} onClick={() => setTab("spaces")}>{t("tabs.spaces")}{waiting ? <i className="count num">{waiting}</i> : null}</button>
+          <button role="tab" aria-selected={tab === "enquiries"} onClick={() => setTab("enquiries")}>{t("tabs.enquiries")}{fresh ? <i className="count num">{fresh >= 50 ? "50+" : fresh}</i> : null}</button>
+        </div>
+        {tab === "spaces" ? <Spaces onWaiting={setWaiting} tick={tick} /> : <Enquiries tick={tick} />}
+      </section>
+      <AdminCharts stats={stats} failed={failed} />
     </>
   );
 }
@@ -80,14 +79,14 @@ function Spaces({ onWaiting, tick }: { onWaiting: (n: number) => void; tick: num
       </div>
       {error && <p className="note bad" role="alert">{error}</p>}
       {failed && <p className="note bad" role="alert">{t("loadFailed")}</p>}
-      {items && items.length === 0 && <div className="empty"><p>{t("empty")}</p></div>}
+      {items && items.length === 0 && <p className="none card">{t("empty")}</p>}
       <ul className="rows">
         {(items ?? []).map((s) => (
           <li key={s.slug} className="row adm">
             <div className="what">
               <b>{s.name}</b>
-              <span>{s.address}, {s.city.nameEn} · {t("rooms", { n: s.rooms })}</span>
-              <span>{s.ownerName} · <a href={`mailto:${s.ownerEmail}`}>{s.ownerEmail}</a></span>
+              <span><bdi>{s.address.includes(s.city.nameEn) ? s.address : `${s.address}, ${s.city.nameEn}`}</bdi> · {t("rooms", { n: s.rooms })}</span>
+              <span><bdi>{s.ownerName}</bdi> · <a href={`mailto:${s.ownerEmail}`}>{s.ownerEmail}</a></span>
               {s.reviewNote && <span>{t("note")}: {s.reviewNote}</span>}
             </div>
             <div className="side">
@@ -105,7 +104,7 @@ function Spaces({ onWaiting, tick }: { onWaiting: (n: number) => void; tick: num
           </li>
         ))}
       </ul>
-      {more && <button className="btn soft more" onClick={() => void loadMore()}>{t("more")}</button>}
+      {more && <button className="btn soft" onClick={() => void loadMore()}>{t("more")}</button>}
     </>
   );
 }
@@ -134,7 +133,7 @@ function Enquiries({ tick }: { tick: number }) {
       </div>
       {error && <p className="note bad" role="alert">{error}</p>}
       {failed && <p className="note bad" role="alert">{t("loadFailed")}</p>}
-      {items && items.length === 0 && <div className="empty"><p>{t("empty")}</p></div>}
+      {items && items.length === 0 && <p className="none card">{t("empty")}</p>}
       <ul className="rows">
         {(items ?? []).map((e) => (
           <li key={e.id} className="row adm">
@@ -153,7 +152,7 @@ function Enquiries({ tick }: { tick: number }) {
           </li>
         ))}
       </ul>
-      {more && <button className="btn soft more" onClick={() => void loadMore()}>{t("more")}</button>}
+      {more && <button className="btn soft" onClick={() => void loadMore()}>{t("more")}</button>}
     </>
   );
 }

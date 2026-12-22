@@ -24,7 +24,7 @@ export function DayTimeline({ hours, label }: { hours: Hour[]; label: string }) 
   };
 
   return (
-    <div className="dt">
+    <div className="hours">
       <div className="pic" aria-hidden="true">
         {hours.map((h, i) => (
           <div key={h.time} className={i === on ? "on" : undefined}>
