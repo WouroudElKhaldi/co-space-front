@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { clockOf } from "@/components/ui/clock";
 import { addDays, dayIn } from "@/components/ui/day";
 import { PlanEditor } from "@/features/owners/components/plan-editor";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 type Row = {
   id: string;
@@ -38,7 +38,17 @@ export function StudioSpace({ slug, name }: { slug: string; name: string }) {
   }, []);
   return (
     <>
-      <PageHeader title={name} lead={t("lead")} back={{ href: "/studio", label: t("back"), tour: "studio-back" }} />
+      <PageHeader
+        title={name}
+        lead={t("lead")}
+        back={{ href: "/studio", label: t("back"), tour: "studio-back" }}
+        actions={
+          <Link className="btn soft" href={`/studio/${slug}/setup`}>
+            <Icon name="sliders" />
+            {t("edit")}
+          </Link>
+        }
+      />
       <div className="tabs" role="tablist" data-tour="studio-tabs">
         {(["today", "plan"] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>

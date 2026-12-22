@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/site/dash-parts";
 import { guard } from "@/components/site/guard";
-import { NewSpaceForm } from "@/features/studio/components/new-space-form";
+import { StartListing } from "@/features/studio/components/start-listing";
 import "@/styles/pages/account.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,7 +19,7 @@ export default async function NewSpacePage({ params }: { params: Promise<{ local
   return (
     <main id="main" className="p-account">
       <PageHeader title={t("title")} lead={t("lead")} />
-      <NewSpaceForm />
+      <StartListing />
     </main>
   );
 }
