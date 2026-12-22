@@ -30,3 +30,7 @@ main{display:block}.wrap{padding-inline:var(--edge)}.sec{padding:clamp(3.4rem,6v
 /* photos open from the bottom edge up */
 .rise.open{opacity:1;translate:0}.rise.open>*{clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.15,1);transition-delay:calc(var(--i,0)*110ms)}.rise.open.in>*{clip-path:inset(0)}
 @media(prefers-reduced-motion:reduce){.rise.open>*{clip-path:none}}
+/* a line of text with its copy button */
+.copyf{display:grid;gap:.4rem;min-width:0}.copyf>span{font-weight:600;font-size:.92rem}.copyf>div{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);overflow:hidden}
+.copyf code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:.8rem 1rem;font:500 .9rem/1.5 ui-monospace,Consolas,monospace;scrollbar-width:thin}
+.copyf button{flex:none;padding:0 1.1rem;background:var(--ink);color:var(--bg);font-weight:600;font-size:.92rem;min-height:2.75rem;transition:background .2s,color .2s}.copyf button:hover{background:var(--hot);color:var(--on-hot)}

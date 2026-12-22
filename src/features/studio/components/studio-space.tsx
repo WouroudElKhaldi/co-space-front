@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { clockOf } from "@/components/ui/clock";
 import { addDays, dayIn } from "@/components/ui/day";
 import { PlanEditor } from "@/features/owners/components/plan-editor";
+import { type Access, may } from "@/features/team/types";
 import { Link, useRouter } from "@/i18n/navigation";
 
 type Row = {
@@ -26,9 +27,11 @@ type DayStat = { date: string; occupancy: number };
 const REFRESH_EVERY_MS = 30_000;
 
 /** One space's studio: the day's bookings with the requests to answer, how full it has been, and the floor plan. */
-export function StudioSpace({ slug, name }: { slug: string; name: string }) {
+export function StudioSpace({ slug, name, access }: { slug: string; name: string; access?: Access }) {
   const t = useTranslations("studio.space");
-  const [tab, setTab] = useState<"today" | "plan">("today");
+  const views = (["today", "plan"] as const).filter((k) => may(access, k === "plan" ? "plan.manage" : "bookings.view"));
+  const [picked, setTab] = useState<"today" | "plan">("today");
+  const tab = views.includes(picked) ? picked : views[0];
   // The guided tour (and a shared link) can open the floor plan with #plan.
   useEffect(() => {
     const sync = () => setTab(location.hash === "#plan" ? "plan" : "today");
@@ -43,25 +46,34 @@ export function StudioSpace({ slug, name }: { slug: string; name: string }) {
         lead={t("lead")}
         back={{ href: "/studio", label: t("back"), tour: "studio-back" }}
         actions={
-          <Link className="btn soft" href={`/studio/${slug}/setup`}>
-            <Icon name="sliders" />
-            {t("edit")}
-          </Link>
+          <>
+            <Link className="btn soft" href={`/studio/${slug}/team`}>
+              <Icon name="user" />
+              {t("team")}
+            </Link>
+            {may(access, "space.manage") && (
+              <Link className="btn soft" href={`/studio/${slug}/setup`}>
+                <Icon name="sliders" />
+                {t("edit")}
+              </Link>
+            )}
+          </>
         }
       />
       <div className="tabs" role="tablist" data-tour="studio-tabs">
-        {(["today", "plan"] as const).map((k) => (
+        {views.map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>
         ))}
       </div>
       {/* Both stay mounted, so unsaved floor edits survive a look at today's bookings. */}
-      <div hidden={tab !== "today"}><DayView slug={slug} /></div>
-      <div hidden={tab !== "plan"} className="p-owners"><PlanEditor studio={{ slug }} /></div>
+      {views.includes("today") && <div hidden={tab !== "today"}><DayView slug={slug} answers={may(access, "bookings.manage")} /></div>}
+      {views.includes("plan") && <div hidden={tab !== "plan"} className="p-owners"><PlanEditor studio={{ slug }} /></div>}
+      {views.length === 0 && <p className="none card">{t("noAccess")}</p>}
     </>
   );
 }
 
-function BookingRow({ b, tz, locale, busy, onAnswer, showDate }: { b: Row; tz: string; locale: string; busy: boolean; onAnswer: (id: string, action: "confirm" | "decline") => void; showDate?: boolean }) {
+function BookingRow({ b, tz, locale, busy, onAnswer, showDate }: { b: Row; tz: string; locale: string; busy: boolean; onAnswer?: (id: string, action: "confirm" | "decline") => void; showDate?: boolean }) {
   const t = useTranslations("studio.space");
   const ts = useTranslations("account.bookings");
   const time = `${clockOf(b.startsAt, tz)} – ${clockOf(b.endsAt, tz)}`;
@@ -79,7 +91,7 @@ function BookingRow({ b, tz, locale, busy, onAnswer, showDate }: { b: Row; tz: s
       </div>
       <div className="side">
         {!showDate && <span className={`st ${b.status}`}>{ts(`status.${b.status}`)}</span>}
-        {b.status === "held" && (
+        {b.status === "held" && onAnswer && (
           <>
             <button className="btn" data-tour="studio-queue-yes" disabled={busy} onClick={() => onAnswer(b.id, "confirm")}>{t("yes")}</button>
             <button className="btn soft" data-tour="studio-queue-no" disabled={busy} onClick={() => onAnswer(b.id, "decline")}>{t("no")}</button>
@@ -95,7 +107,7 @@ const get = async <T,>(url: string): Promise<{ status: number; body: T | null }>
   return { status: res?.status ?? 0, body: res?.ok ? ((await res.json()) as T) : null };
 };
 
-function DayView({ slug }: { slug: string }) {
+function DayView({ slug, answers }: { slug: string; answers: boolean }) {
   const t = useTranslations("studio.space");
   const locale = useLocale();
   const router = useRouter();
@@ -173,7 +185,7 @@ function DayView({ slug }: { slug: string }) {
     { label: t("tileFull"), value: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
     { label: t("tileNext"), value: next ? clockOf(next.startsAt, tz) : "–", note: next?.memberName.split(" ")[0] },
   ];
-  const row = (b: Row, showDate?: boolean) => <BookingRow key={b.id} b={b} tz={tz} locale={locale} busy={busy === b.id} onAnswer={answer} showDate={showDate} />;
+  const row = (b: Row, showDate?: boolean) => <BookingRow key={b.id} b={b} tz={tz} locale={locale} busy={busy === b.id} onAnswer={answers ? answer : undefined} showDate={showDate} />;
 
   return (
     <>

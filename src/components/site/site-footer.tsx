@@ -63,6 +63,9 @@ export async function SiteFooter() {
               <Link href="/contact#faq">{t("questions")}</Link>
             </li>
             <li>
+              <Link href="/assistant">{t("ai")}</Link>
+            </li>
+            <li>
               <Link href="/privacy">{t("privacy")}</Link>
             </li>
           </ul>

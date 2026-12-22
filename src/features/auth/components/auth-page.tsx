@@ -12,7 +12,7 @@ import { listSpaces } from "@/features/spaces/service";
 
 type Query = { next?: string; token?: string; error?: string };
 
-/** Every sign-in page: the form on one side and a few real spaces on the other. */
+/** Every sign-in page. */
 export async function AuthPage({ mode, query }: { mode: AuthMode; query: Query }) {
   const locale = await getLocale();
   // Already signed in (or just back from Google): straight on to where this person works.
@@ -20,6 +20,16 @@ export async function AuthPage({ mode, query }: { mode: AuthMode; query: Query }
     const session = await auth.api.getSession({ headers: await headers() });
     if (session) redirect({ href: afterSignIn(await getMe(session.user as Parameters<typeof getMe>[0]), query.next), locale });
   }
+  return (
+    <AuthFrame>
+      <AuthForm mode={mode} next={query.next} token={query.token} tokenError={Boolean(query.error)} google={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} />
+    </AuthFrame>
+  );
+}
+
+/** The frame of the sign-in, invitation and connect pages: what to fill in on one side, real spaces on the other. */
+export async function AuthFrame({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   const found = await listSpaces(listSpacesQuery.parse({ limit: 12, locale })).catch(() => null);
   const slides: Slide[] = (found?.items ?? [])
     .filter((s) => s.photos[0])
@@ -29,9 +39,7 @@ export async function AuthPage({ mode, query }: { mode: AuthMode; query: Query }
     <main id="main" className="p-auth">
       <div className="side">
         <Link className="logo" href="/" aria-label="CoSpace"><Wordmark /></Link>
-        <div className="card">
-          <AuthForm mode={mode} next={query.next} token={query.token} tokenError={Boolean(query.error)} google={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} />
-        </div>
+        <div className="card">{children}</div>
       </div>
       <AuthAside slides={slides} />
     </main>

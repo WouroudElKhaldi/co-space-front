@@ -36,7 +36,7 @@ export function SiteHeader() {
   const { data: session } = useSession();
   const user = session?.user;
   const me = useMe(Boolean(user));
-  const studio = me?.role === "owner" || me?.role === "admin";
+  const studio = me?.role === "owner" || me?.role === "admin" || Boolean(me?.hasStudio);
   const leave = async () => {
     menu.current?.close();
     await signOut();

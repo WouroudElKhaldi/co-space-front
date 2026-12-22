@@ -1,5 +1,6 @@
 /* Listing a space step by step, pop-ups, the team and the AI connection: all inside the dashboard frame. */
 .dash {
+  .menu-nav .deep { margin-inline-start: 1.4rem; min-height: 2.5rem; font-weight: 500; }
   .btn.danger { background: var(--bad); color: #fff; }
 
   /* pop-ups */
@@ -71,10 +72,57 @@
   .sentok h2 { font-size: 1.4rem; font-weight: 650; }
   .sentok p { color: var(--muted); }
 
+  /* the team */
+  .note.good { color: var(--good); font-weight: 600; }
+  .hdr { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+  .hdr p { color: var(--muted); }
+  .hdr .hd2 { margin-bottom: .2rem; }
+  .who b .st { margin-inline-start: .35rem; font-style: normal; }
+  .pick { min-height: 2.5rem; padding: 0 .75rem; border: 0; border-radius: var(--rs); background: var(--panel); box-shadow: 0 0 0 1px var(--edge-ink); font-weight: 600; }
+  .modal .sform { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .folds { display: grid; gap: .6rem; }
+  .folds details { border-radius: var(--rd); background: var(--panel); box-shadow: var(--hair); }
+  .folds summary { display: flex; align-items: center; gap: .8rem; min-height: 3.5rem; padding: 0 1.25rem; cursor: pointer; list-style: none; }
+  .folds summary::-webkit-details-marker { display: none; }
+  .folds summary b { font-weight: 650; }
+  .folds summary span { color: var(--muted); font-size: .875rem; }
+  .folds summary svg { width: 1.1rem; margin-inline-start: auto; transition: rotate .25s; }
+  .folds details[open] summary svg { rotate: 45deg; }
+  .folds details > :not(summary) { padding: 0 1.25rem 1.25rem; max-width: none; }
+  .folds details > p { color: var(--muted); }
+  .folds .sform { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .folds .sform > :is(.perms, .mf, .hint) { grid-column: 1 / -1; }
+  .sform .perms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: 0; background: none; box-shadow: none; }
+  .sform .perms legend { font-size: .875rem; font-weight: 600; font-family: inherit; }
+  .perms label { display: flex; align-items: flex-start; gap: .7rem; padding: .75rem; border-radius: var(--rs); box-shadow: var(--hair); cursor: pointer; }
+  .perms label:has(:checked) { background: var(--tint); box-shadow: 0 0 0 1px var(--tint-line); }
+  .perms label:has(:disabled) { opacity: .6; cursor: default; }
+  .perms :is(b, small) { display: block; }
+  .perms b { font-weight: 650; }
+  .perms small { color: var(--muted); font-weight: 450; }
+
+  /* the AI connection */
+  .aig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+  .aig > div { display: grid; gap: 1.25rem; min-width: 0; }
+  .aig .panel { margin: 0; min-width: 0; }
+  .aig .sform { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .fresh { display: grid; gap: 1rem; justify-items: stretch; background: var(--tint); box-shadow: 0 0 0 1px var(--tint-line); }
+  .fresh h2 { font-size: 1.05rem; font-weight: 650; }
+  .fresh > .btn { justify-self: start; }
+  .keys li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 0; }
+  .keys li + li { border-top: 1px solid var(--line); }
+  .keys b { font-weight: 650; }
+  .keys code { color: var(--muted); font-size: .8125rem; }
+  .keys span { display: block; color: var(--muted); font-size: .875rem; }
+
+  @media (max-width: 1080px) {
+    .aig { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 860px) {
     .start { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 560px) {
+    :is(.folds .sform, .sform .perms) { grid-template-columns: minmax(0, 1fr); }
     .flow .sform .panel { grid-template-columns: minmax(0, 1fr); }
     .phs li:first-child { grid-column: 1 / -1; }
   }

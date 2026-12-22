@@ -7,7 +7,7 @@ import { Photo } from "@/components/ui/photo";
 import { money } from "@/features/spaces/components/types";
 import { Link, useRouter } from "@/i18n/navigation";
 
-type Mine = { slug: string; name: string; status: "draft" | "pending" | "approved" | "rejected" | "archived"; reviewNote: string | null; city: { nameEn: string; nameAr: string | null } | string | null };
+type Mine = { slug: string; name: string; status: "draft" | "pending" | "approved" | "rejected" | "archived"; reviewNote: string | null; access?: { isOwner: boolean }; city: { nameEn: string; nameAr: string | null } | string | null };
 
 /** What the overview knows about a space, beside its name and status. */
 export type SpaceNumbers = { slug: string; name: string; coverUrl: string | null; rating: number | null; reviewCount: number; weekBookings: number; weekRevenueCents: number };

@@ -36,16 +36,6 @@ export type Listing = {
   ready: boolean;
 };
 
-export type Sent<T> = { ok: true; body: T } | { ok: false; status: number; message: string | null };
-
-/** Calls the API and hands back either the answer or the server's own words for what went wrong. */
-export async function send<T = unknown>(url: string, method = "GET", body?: unknown): Promise<Sent<T>> {
-  const form = body instanceof FormData;
-  const res = await fetch(url, { method, ...(body === undefined ? {} : form ? { body } : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) }).catch(() => null);
-  const data = (await res?.json().catch(() => null)) as (T & { error?: { message?: string } }) | null;
-  return res?.ok ? { ok: true, body: data as T } : { ok: false, status: res?.status ?? 0, message: data?.error?.message ?? null };
-}
-
 /** Phone photos are often far over the upload limit, so each one is made smaller in the browser first. */
 export async function shrink(file: File, longest = 2000): Promise<Blob> {
   const picture = await createImageBitmap(file, { imageOrientation: "from-image" });
