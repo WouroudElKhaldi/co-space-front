@@ -115,3 +115,13 @@ All sizes in metres from the floor's top-left corner, in steps of 0.25.
 - `GET /me` `{ id, name, email, emailVerified, image, role, locale, createdAt }`: use `role` to show the Studio or Admin links.
 - `PATCH /me` `{ name?, locale?: "en"|"ar" }` (at least one). The email and the role cannot be changed here.
 - `DELETE /me` `{ password }` (5 tries an hour): wrong password 403; 409 while the person still has a space that is not archived; 400 for an account that has no password (Google only). Otherwise the sign-in, saved spaces, notifications, enquiries and places at events are removed, coming bookings are cancelled and their seats freed, and the account becomes "Deleted user" with an unusable address. Past bookings and reviews stay under that name. The browser must sign out afterwards (the session is already gone on the server).
+
+## AI assistants (MCP)
+
+Three MCP servers over Streamable HTTP, without sessions: `POST` one JSON-RPC message (or a batch), get one JSON answer (202 for notifications, 405 for `GET`). They speak `initialize`, `ping`, `tools/list` and `tools/call`. Every tool call is logged in `mcp_calls`.
+
+- `/api/mcp/guest` visitors, no sign in, public data only, rate limited by IP: `search_spaces`, `get_space`, `check_availability`, `list_events`.
+- `/api/mcp` one space, `Authorization: Bearer csk_...`: reads `list_bookings`, `get_calendar`, `list_rooms`, `check_availability`, `get_report`. A key made with `canWrite` also gets `confirm_booking`, `decline_booking`, `cancel_booking`, `close_dates`, `reopen_dates`. The key works for one space and only with what its person may do there; it is checked again on every call, so a removed employee, someone who lost `ai.connect`, or a revoked or expired key gets 401 at once.
+- `/api/mcp/admin` admins only (checked on every call): `platform_stats`, `list_spaces`, `list_enquiries`, and with `canWrite` `approve_space` and `reject_space`.
+- A changing tool never changes on the first call. It answers `{ preview: true, summary, confirm, expiresInMinutes: 5 }`; the second call must repeat the same arguments plus `confirm`. The code works once and only for those arguments.
+- Keys: `GET /studio/spaces/:slug/keys` (needs `ai.connect`; only my own keys) `{ items: [{ id, name, prefix, canWrite, lastUsedAt, expiresAt }], apps: [] }`; `POST` `{ name, expiresInDays | null, canWrite }` returns `{ id, secret }` once (only a hash is stored); `DELETE .../keys/:id`. The same under `/admin/keys` for admins.

@@ -8,6 +8,7 @@ import { deleteMeBody, updateMeBody } from "@/features/account/service";
 import { createSpaceOrDraftBody, updateSpaceBody } from "@/features/listing/schema";
 import { listNotificationsQuery, readBody } from "@/features/notifications/service";
 import { photoOrderBody } from "@/features/listing/photos";
+import { createKeyBody } from "@/features/mcp/keys";
 import { createRoleBody, inviteBody, memberBody, registerBody, updateRoleBody } from "@/features/team/schema";
 import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
 import { availabilityQuery, detailQuery, listSpacesQuery, photosQuery } from "@/features/spaces/schema";
@@ -16,7 +17,7 @@ import { updateSettingsBody } from "@/features/settings/schema";
 import { patchOnboardingBody, tourBody } from "@/features/onboarding/service";
 import { closuresQuery, createClosureBody, statsQuery, studioBookingsQuery } from "@/features/studio/schema";
 
-type Who = "anyone" | "signed in" | "team with team.manage" | "invited person" | "space owner or admin" | "admin";
+type Who = "anyone" | "signed in" | "team with team.manage" | "team with ai.connect" | "invited person" | "space owner or admin" | "admin";
 type Method = "get" | "post" | "put" | "patch" | "delete";
 type Op = { method: Method; path: string; summary: string; who: Who; query?: z.ZodType; body?: z.ZodType; status?: number };
 
@@ -94,6 +95,12 @@ export const operations: Op[] = [
   { method: "get", path: "/invitations/{token}", summary: "What an invitation link is for", who: "anyone" },
   { method: "post", path: "/invitations/{token}/accept", summary: "Join the team with the account the invitation was sent to", who: "invited person" },
   { method: "post", path: "/invitations/{token}/register", summary: "Make an account from the invitation and join", who: "anyone", body: registerBody, status: 201 },
+  { method: "get", path: "/studio/spaces/{slug}/keys", summary: "My AI keys for this space and the apps connected", who: "team with ai.connect" },
+  { method: "post", path: "/studio/spaces/{slug}/keys", summary: "Make an AI key (the secret is shown once)", who: "team with ai.connect", body: createKeyBody, status: 201 },
+  { method: "delete", path: "/studio/spaces/{slug}/keys/{id}", summary: "Delete one of my AI keys", who: "team with ai.connect" },
+  { method: "get", path: "/admin/keys", summary: "My admin AI keys", who: "admin" },
+  { method: "post", path: "/admin/keys", summary: "Make an admin AI key (the secret is shown once)", who: "admin", body: createKeyBody, status: 201 },
+  { method: "delete", path: "/admin/keys/{id}", summary: "Delete one of my admin AI keys", who: "admin" },
   { method: "get", path: "/photos/{id}", summary: "An uploaded photo", who: "anyone" },
   { method: "get", path: "/studio/spaces/{slug}/bookings", summary: "Bookings of a day or range", who: "space owner or admin", query: studioBookingsQuery },
   { method: "get", path: "/studio/spaces/{slug}/closures", summary: "Closures", who: "space owner or admin", query: closuresQuery },
