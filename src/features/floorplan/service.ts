@@ -6,7 +6,7 @@ import { writeAudit } from "@/lib/audit";
 import { conflict, invalid, notFound } from "@/lib/errors";
 import type { SessionUser } from "@/lib/http";
 import { checkFloorPlan } from "@/features/spaces/floor-plan";
-import { canManageSpace } from "@/features/spaces/policy";
+import { accessSpace } from "@/features/team/permissions";
 import { centre, seatGrid } from "./layout";
 import * as repo from "./repository";
 import type { RoomInput, SaveFloorBody } from "./schema";
@@ -22,9 +22,9 @@ const isFuture = (b: { status: string; endsAt: Date }, now: Date) => (b.status =
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "en", { numeric: true });
 
 async function manageableSpace(user: SessionUser, slug: string) {
-  const space = await repo.spaceAccess(db, slug);
-  // A space you may not manage looks exactly like one that does not exist.
-  if (!space || !canManageSpace(user, space)) throw notFound("Space not found");
+  // Without the permission, a space looks exactly like one that does not exist.
+  const space = await accessSpace(user, slug, "plan.manage");
+  if (!space) throw notFound("Space not found");
   return space;
 }
 

@@ -8,6 +8,7 @@ import { deleteMeBody, updateMeBody } from "@/features/account/service";
 import { createSpaceOrDraftBody, updateSpaceBody } from "@/features/listing/schema";
 import { listNotificationsQuery, readBody } from "@/features/notifications/service";
 import { photoOrderBody } from "@/features/listing/photos";
+import { createRoleBody, inviteBody, memberBody, registerBody, updateRoleBody } from "@/features/team/schema";
 import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
 import { availabilityQuery, detailQuery, listSpacesQuery, photosQuery } from "@/features/spaces/schema";
 import { overviewQuery } from "@/features/studio/overview";
@@ -15,7 +16,7 @@ import { updateSettingsBody } from "@/features/settings/schema";
 import { patchOnboardingBody, tourBody } from "@/features/onboarding/service";
 import { closuresQuery, createClosureBody, statsQuery, studioBookingsQuery } from "@/features/studio/schema";
 
-type Who = "anyone" | "signed in" | "space owner or admin" | "admin";
+type Who = "anyone" | "signed in" | "team with team.manage" | "invited person" | "space owner or admin" | "admin";
 type Method = "get" | "post" | "put" | "patch" | "delete";
 type Op = { method: Method; path: string; summary: string; who: Who; query?: z.ZodType; body?: z.ZodType; status?: number };
 
@@ -82,6 +83,17 @@ export const operations: Op[] = [
   { method: "post", path: "/studio/spaces/{slug}/photos", summary: "Upload a photo (multipart field file; jpg, png or webp)", who: "space owner or admin", status: 201 },
   { method: "delete", path: "/studio/spaces/{slug}/photos/{photoId}", summary: "Delete a photo", who: "space owner or admin" },
   { method: "put", path: "/studio/spaces/{slug}/photos/order", summary: "Set the photo order (the first is the cover)", who: "space owner or admin", body: photoOrderBody },
+  { method: "get", path: "/studio/spaces/{slug}/team", summary: "Members, invitations and roles of a space (invitations only with team.manage)", who: "signed in" },
+  { method: "post", path: "/studio/spaces/{slug}/team/invitations", summary: "Invite someone by email with a role", who: "team with team.manage", body: inviteBody, status: 201 },
+  { method: "delete", path: "/studio/spaces/{slug}/team/invitations/{id}", summary: "Cancel an invitation", who: "team with team.manage" },
+  { method: "patch", path: "/studio/spaces/{slug}/team/members/{id}", summary: "Change a member's role", who: "team with team.manage", body: memberBody },
+  { method: "delete", path: "/studio/spaces/{slug}/team/members/{id}", summary: "Remove a member", who: "team with team.manage" },
+  { method: "post", path: "/studio/spaces/{slug}/team/roles", summary: "Add a role", who: "team with team.manage", body: createRoleBody, status: 201 },
+  { method: "patch", path: "/studio/spaces/{slug}/team/roles/{id}", summary: "Change a role", who: "team with team.manage", body: updateRoleBody },
+  { method: "delete", path: "/studio/spaces/{slug}/team/roles/{id}", summary: "Delete a role nobody uses", who: "team with team.manage" },
+  { method: "get", path: "/invitations/{token}", summary: "What an invitation link is for", who: "anyone" },
+  { method: "post", path: "/invitations/{token}/accept", summary: "Join the team with the account the invitation was sent to", who: "invited person" },
+  { method: "post", path: "/invitations/{token}/register", summary: "Make an account from the invitation and join", who: "anyone", body: registerBody, status: 201 },
   { method: "get", path: "/photos/{id}", summary: "An uploaded photo", who: "anyone" },
   { method: "get", path: "/studio/spaces/{slug}/bookings", summary: "Bookings of a day or range", who: "space owner or admin", query: studioBookingsQuery },
   { method: "get", path: "/studio/spaces/{slug}/closures", summary: "Closures", who: "space owner or admin", query: closuresQuery },

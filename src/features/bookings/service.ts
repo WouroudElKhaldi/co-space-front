@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { isOverlapError, isUniqueViolation } from "@/db/errors";
@@ -9,7 +9,16 @@ import { sendEmailInBackground } from "@/lib/email";
 import { writeAudit } from "@/lib/audit";
 import { AppError, conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { decodeCursor, encodeCursor, type SessionUser } from "@/lib/http";
-import { canCancelBooking, canDecideBooking, canViewBooking } from "./policy";
+import { rightsIn } from "@/features/team/permissions";
+import { canCancelBooking, canDecideBooking, canViewBooking, type StaffRights } from "./policy";
+
+/** What the person may do with this booking as a member of the space's team. */
+async function staffOf(user: SessionUser, booking: { spaceId: string; ownerId: string; userId: string }): Promise<StaffRights> {
+  // Your own booking needs no lookup.
+  if (booking.userId === user.id) return { view: false, manage: false };
+  const { permissions } = await rightsIn(user, { id: booking.spaceId, ownerId: booking.ownerId });
+  return { view: permissions.has("bookings.view"), manage: permissions.has("bookings.manage") };
+}
 import * as repo from "./repository";
 import { checkBookable } from "./rules";
 import type { CreateBookingBody } from "./schema";
@@ -54,6 +63,23 @@ async function announce(kind: "confirmed" | "requested" | "declined" | "cancelle
       body: `${base.roomName}, ${base.when}`,
       data: { bookingId: booking.id, spaceId },
     });
+    // The team members who answer requests hear about it too.
+    const staff = await db
+      .select({ id: s.user.id, email: s.user.email, locale: s.user.locale })
+      .from(s.spaceMembers)
+      .innerJoin(s.spaceRoles, eq(s.spaceRoles.id, s.spaceMembers.roleId))
+      .innerJoin(s.user, eq(s.user.id, s.spaceMembers.userId))
+      .where(and(eq(s.spaceMembers.spaceId, spaceId), sql`'bookings.manage' = any(${s.spaceRoles.permissions})`));
+    for (const member of staff) {
+      sendEmailInBackground(bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: member.email, locale: member.locale, ...base }));
+      await db.insert(s.notifications).values({
+        userId: member.id,
+        type: kind === "requested" ? "booking.requested" : "booking.cancelled",
+        title: bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: "", ...base }).subject,
+        body: `${base.roomName}, ${base.when}`,
+        data: { bookingId: booking.id, spaceId },
+      });
+    }
   }
   // When the owner answers a request, the person who asked finds the answer in their notifications too.
   if (options.tellMember && (kind === "confirmed" || kind === "declined")) {
@@ -188,7 +214,7 @@ export async function createBooking(input: { user: SessionUser; body: CreateBook
 export async function getBooking(user: SessionUser, id: string) {
   const booking = await repo.findBooking(db, id);
   // A booking you may not see looks exactly like one that does not exist.
-  if (!booking || !canViewBooking(user, booking)) throw notFound("Booking not found");
+  if (!booking || !canViewBooking(user, booking, await staffOf(user, booking))) throw notFound("Booking not found");
   const { ownerId: _owner, ...rest } = booking;
   return present(rest);
 }
@@ -203,7 +229,7 @@ export async function getBookingByToken(user: SessionUser, token: string) {
 export async function cancelBooking(input: { user: SessionUser; id: string; now?: Date }) {
   const now = input.now ?? new Date();
   const booking = await repo.findBooking(db, input.id);
-  if (!booking || !canCancelBooking(input.user, booking)) throw notFound("Booking not found");
+  if (!booking || !canCancelBooking(input.user, booking, await staffOf(input.user, booking))) throw notFound("Booking not found");
   if (booking.status === "confirmed" && booking.startsAt <= now) throw conflict("This booking has already started");
 
   const cancelled = await db.transaction(async (tx) => {
@@ -222,8 +248,9 @@ export async function decideBooking(input: { user: SessionUser; id: string; acti
   const now = input.now ?? new Date();
   const booking = await repo.findBooking(db, input.id);
   if (!booking) throw notFound("Booking not found");
-  if (!canViewBooking(input.user, booking)) throw notFound("Booking not found");
-  if (!canDecideBooking(input.user, booking)) throw forbidden("Only the space owner can answer a request");
+  const staff = await staffOf(input.user, booking);
+  if (!canViewBooking(input.user, booking, staff)) throw notFound("Booking not found");
+  if (!canDecideBooking(input.user, booking, staff)) throw forbidden("Only the space owner or the team can answer a request");
   if (booking.status === "held" && booking.holdExpiresAt && booking.holdExpiresAt <= now) {
     await repo.expireHolds(db, now, { roomId: booking.roomId });
     throw conflict("This request has expired");

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -30,7 +30,10 @@ const mine = async (user: SessionUser) => {
 export async function getMe(user: SessionUser) {
   const me = await mine(user);
   const { show, done } = await getOnboarding({ id: me.id, role: me.role });
-  return { ...me, onboarding: { show, done } };
+  // Whether there is a studio for this person: they list a space, or they work in one.
+  const [owned] = await db.select({ one: sql<number>`1` }).from(s.spaces).where(eq(s.spaces.ownerId, me.id)).limit(1);
+  const [works] = await db.select({ one: sql<number>`1` }).from(s.spaceMembers).where(eq(s.spaceMembers.userId, me.id)).limit(1);
+  return { ...me, onboarding: { show, done }, hasStudio: me.role === "owner" || Boolean(owned) || Boolean(works) };
 }
 
 /** Only the name and the language can be changed here. The email and the role never can. */
@@ -65,6 +68,7 @@ export async function deleteMe(input: { user: SessionUser; password: string; now
       await tx.update(s.bookings).set({ status: "cancelled", cancelledAt: now }).where(inArray(s.bookings.id, ids));
       await tx.update(s.occupancy).set({ active: false }).where(inArray(s.occupancy.bookingId, ids));
     }
+    await tx.delete(s.spaceMembers).where(eq(s.spaceMembers.userId, input.user.id));
     await tx.delete(s.ownerProfiles).where(eq(s.ownerProfiles.userId, input.user.id));
     await tx.delete(s.eventRsvps).where(eq(s.eventRsvps.userId, input.user.id));
     await tx.delete(s.savedSpaces).where(eq(s.savedSpaces.userId, input.user.id));

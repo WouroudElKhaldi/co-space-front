@@ -1,4 +1,5 @@
+import { can } from "@/features/team/permissions";
 import type { SessionUser } from "@/lib/http";
 
-// An owner manages the events of their own spaces; an admin manages all of them.
-export const canManageEvent = (user: SessionUser, event: { ownerId: string }) => user.role === "admin" || (user.role === "owner" && user.id === event.ownerId);
+// The owner and the team members with events.manage manage the events of a space; an admin manages all of them.
+export const canManageEvent = (user: SessionUser, event: { spaceId?: string; id?: string; ownerId: string }) => can(user, { id: event.spaceId ?? event.id!, ownerId: event.ownerId }, "events.manage");
