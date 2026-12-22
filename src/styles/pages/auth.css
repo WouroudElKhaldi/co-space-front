@@ -1,22 +1,22 @@
 /* styles for sign in, sign up and password pages, all under .p-auth.
    Wide screens: the form on the open page, and a photo of a real space on a solid panel that stays in view.
    Narrow screens: the form is the whole page. There is only ever one scroll, the page's own. */
-.p-auth{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1rem,3vw,3rem);padding:1rem;overflow:clip}
-.p-auth .side{display:grid;grid-template-rows:auto 1fr;padding-inline:clamp(.4rem,2vw,2rem)}
+.p-auth{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);overflow:clip}
+.p-auth .side{display:grid;grid-template-rows:auto 1fr;padding:1.2rem clamp(1.2rem,4vw,4rem)}
 .p-auth .logo{justify-self:start;display:inline-flex;align-items:center;font-size:1.7rem;min-height:3rem;color:var(--ink);text-decoration:none}
 .p-auth .card{width:min(26rem,100%);margin:auto;padding-block:1.5rem 3rem}
-.p-auth h1{font-size:clamp(2rem,3.1vw,2.9rem)}
+.p-auth h1{font-size:clamp(2.6rem,4.2vw,4.4rem)}
+[lang=ar] .p-auth h1{font-size:clamp(2rem,3vw,3rem)}
 .p-auth .lead{margin:.9rem 0 2rem;color:var(--muted)}
 
 .p-auth .fd{display:grid;gap:.4rem;margin-bottom:.35rem}
-.p-auth label{font-weight:600}
-.p-auth .inp{display:flex;align-items:center;border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);border-radius:.5rem;background:var(--panel);transition:border-color .2s,box-shadow .2s}
+.p-auth label{font-weight:500;color:var(--muted)}
+.p-auth .inp{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--ink) 45%,transparent);transition:border-color .3s,box-shadow .3s}
 .p-auth .inp:hover{border-color:var(--ink)}
-.p-auth .inp:focus-within{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}
+.p-auth .inp:focus-within{border-color:var(--hot);box-shadow:0 1px 0 var(--hot)}
 .p-auth .inp:has(input[aria-invalid=true]){border-color:#c0392b}
-.p-auth .ic{flex:none;width:1.2rem;height:1.2rem;margin-inline-start:.95rem;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.p-auth .inp:focus-within .ic{stroke:var(--hot)}
-.p-auth input{flex:1;min-width:0;min-height:3.2rem;padding:.4rem .8rem;border:0;background:transparent;color:var(--ink);outline:0}
+.p-auth .ic{display:none}
+.p-auth input{flex:1;min-width:0;min-height:3rem;padding:.4rem 0;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:1.15rem;outline:0}
 .p-auth .eye{flex:none;margin-inline-end:.4rem;min-height:2.5rem;padding:0 .7rem;border-radius:.4rem;color:var(--muted);font-weight:600;font-size:.9rem}
 .p-auth .eye:hover{background:var(--soft);color:var(--ink)}
 .p-auth .er{min-height:1.5em;color:#c0392b;font-size:.95rem}
@@ -35,24 +35,26 @@
 .p-auth .msg p{color:var(--muted);max-width:30em}
 
 /* the picture side */
-.p-auth .aside{position:sticky;top:1rem;height:calc(100dvh - 2rem);min-height:28rem;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:var(--r);overflow:hidden;background:var(--deep);color:var(--on-deep);animation:auth-in .7s var(--out) both}
+.p-auth .aside{position:sticky;top:0;height:100dvh;min-height:28rem;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:var(--deep);color:var(--on-deep);animation:auth-in .9s var(--out) both}
 .p-auth .pic{position:relative;overflow:hidden}
 .p-auth .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .p-auth .slide.on{opacity:1}
 .p-auth .slide.on img{animation:auth-zoom 9s ease-out forwards}
 /* the name of the space is cut out of the corner of its photo */
-.p-auth .peek{position:absolute;inset-inline-start:0;bottom:-1px;display:grid;gap:.1rem;padding:1.2rem 2rem .2rem clamp(1.4rem,3vw,2.8rem);background:var(--deep);border-start-end-radius:var(--r);text-decoration:none;animation:auth-rise .6s both}
+.p-auth .peek{position:absolute;inset-inline-start:0;bottom:-1px;display:grid;gap:.1rem;padding:1.4rem 2.4rem .4rem clamp(1.4rem,3vw,2.8rem);background:var(--deep);text-decoration:none;animation:auth-rise .8s both}
 [dir=rtl] .p-auth .peek{padding:1.2rem clamp(1.4rem,3vw,2.8rem) .2rem 2rem}
-.p-auth .peek b{font-weight:650;font-size:1.15rem}
+.p-auth .peek b{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.2}
+[lang=ar] .p-auth .peek b{font-family:var(--sans-ar);font-weight:300;font-size:1.4rem}
 .p-auth .peek:hover b{color:var(--hot)}
 .p-auth .peek span{opacity:.75}
 .p-auth .over{display:grid;gap:clamp(1rem,2.4vh,1.8rem);padding:clamp(1.2rem,3vh,2.4rem) clamp(1.4rem,3vw,2.8rem) clamp(1.4rem,3vw,2.6rem)}
-.p-auth .over h2{font-size:clamp(1.9rem,3.5vw,3.6rem);max-width:12em}
+.p-auth .over h2{font-size:clamp(2.2rem,4.2vw,4.6rem);max-width:11em}
+[lang=ar] .p-auth .over h2{font-size:clamp(1.8rem,3vw,3.2rem)}
 .p-auth .pts{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;padding-top:clamp(.9rem,2vh,1.4rem);border-top:1px solid #ffffff2b;font-weight:500}
 .p-auth .pts li{display:flex;align-items:center;gap:.6rem}
 .p-auth .pts li::before{content:"";width:.45rem;height:.45rem;border-radius:.1rem;background:var(--hot)}
 .p-auth .dots{display:flex;gap:.4rem}
-.p-auth .dots button{width:2rem;padding-block:.6rem}
+.p-auth .dots button{width:2.4rem;padding-block:.9rem}
 .p-auth .dots button::before{content:"";display:block;height:2px;background:#ffffff4d;transition:background .4s}
 .p-auth .dots button.on::before{background:var(--hot)}
 
@@ -63,7 +65,7 @@
 @media(prefers-reduced-motion:reduce){.p-auth *{animation:none!important;transition:none!important}}
 
 @media(max-width:900px){
-.p-auth{grid-template-columns:minmax(0,1fr);padding:.6rem}
+.p-auth{grid-template-columns:minmax(0,1fr)}
 .p-auth .aside{display:none}
 .p-auth .lead{margin:.6rem 0 1.4rem}
 .p-auth .card{padding-block:.8rem 1.5rem}
@@ -76,4 +78,4 @@
 .p-auth .card{padding-block:.4rem .8rem}
 .p-auth .alt{margin-top:.8rem;padding-top:.3rem}
 }
-@media(max-height:600px){.p-auth .lead,.p-auth .pts{display:none}.p-auth h1{font-size:1.8rem;margin-bottom:.6rem}}
+@media(max-height:600px){.p-auth .lead,.p-auth .pts{display:none}.p-auth h1{font-size:2rem;margin-bottom:.6rem}}
