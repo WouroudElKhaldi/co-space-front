@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import { createAuth } from "@/lib/auth";
+import { LOOKS } from "@/emails/look";
 import { outbox } from "@/lib/email";
 import { resetPasswordEmail } from "@/emails/templates";
 
@@ -118,12 +119,12 @@ describe("rate limits", () => {
 describe("emails", () => {
   it("escapes a name that contains HTML", () => {
     const email = resetPasswordEmail({ to: "a@b.c", name: `<script>alert(1)</script>`, url: "http://x/y" });
-    expect(email.html).not.toContain("<script>");
-    expect(email.html).toContain("&lt;script&gt;");
+    expect(email.html(LOOKS.ember)).not.toContain("<script>");
+    expect(email.html(LOOKS.ember)).toContain("&lt;script&gt;");
   });
 
   it("writes Arabic emails for Arabic users", () => {
     const email = resetPasswordEmail({ to: "a@b.c", name: "Omar", url: "http://x/y", locale: "ar" });
-    expect(email.html).toContain('dir="rtl"');
+    expect(email.html(LOOKS.ember)).toContain('dir="rtl"');
   });
 });

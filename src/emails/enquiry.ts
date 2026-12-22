@@ -1,7 +1,5 @@
 import type { Email } from "@/lib/email";
-
-const escapeHtml = (value: string) =>
-  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+import { buildEmail } from "./layout";
 
 type Enquiry = { name: string; email: string; topic: string; message: string; extra: string | null };
 
@@ -9,9 +7,14 @@ type Enquiry = { name: string; email: string; topic: string; message: string; ex
 export function enquiryEmail(input: { to: string; spaceName: string | null; enquiry: Enquiry }): Email {
   const { enquiry } = input;
   const subject = input.spaceName ? `New message about ${input.spaceName}` : `New message from ${enquiry.name}`;
-  const lines = [`From: ${enquiry.name} <${enquiry.email}>`, `About: ${enquiry.topic}`, ...(enquiry.extra ? [`Detail: ${enquiry.extra}`] : []), "", enquiry.message];
-  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#1c1917">${lines
-    .map((line) => (line ? `<p style="margin:0 0 6px">${escapeHtml(line)}</p>` : "<br>"))
-    .join("")}</body></html>`;
-  return { to: input.to, subject, html, text: lines.join("\n"), replyTo: enquiry.email };
+  return buildEmail({
+    to: input.to,
+    replyTo: enquiry.email,
+    locale: "en",
+    subject,
+    title: subject,
+    facts: [["From", `${enquiry.name} <${enquiry.email}>`], ["About", enquiry.topic], ...(enquiry.extra ? [["Detail", enquiry.extra] as [string, string]] : [])],
+    quote: { label: "Message", text: enquiry.message },
+    note: `Reply to this email to answer ${enquiry.name}.`,
+  });
 }

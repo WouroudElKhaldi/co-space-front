@@ -29,8 +29,10 @@ type Booking = NonNullable<Awaited<ReturnType<typeof repo.findByIdempotencyKey>>
 
 const present = ({ publicToken, ...b }: Booking) => ({ ...b, publicToken });
 
-const when = (b: { startsAt: Date; endsAt: Date }, tz = "Asia/Beirut") =>
-  `${new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(b.startsAt)} - ${new Intl.DateTimeFormat("en-GB", { timeZone: tz, timeStyle: "short" }).format(b.endsAt)}`;
+const when = (b: { startsAt: Date; endsAt: Date }, tz = "Asia/Beirut", locale = "en") => {
+  const language = locale === "ar" ? "ar-LB-u-nu-latn" : "en-GB";
+  return `${new Intl.DateTimeFormat(language, { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(b.startsAt)} - ${new Intl.DateTimeFormat(language, { timeZone: tz, timeStyle: "short" }).format(b.endsAt)}`;
+};
 
 /** Emails and notifications are sent after the database commit, so a rolled back booking never emails anyone. */
 async function announce(kind: "confirmed" | "requested" | "declined" | "cancelled", booking: Booking, spaceId: string, options: { tellMember?: boolean } = {}) {
@@ -52,10 +54,11 @@ async function announce(kind: "confirmed" | "requested" | "declined" | "cancelle
     .limit(1);
   if (!info) return;
   const base = { spaceName: info.spaceName ?? "CoSpace", roomName: info.roomName, when: when(booking, info.timezone) };
-  sendEmailInBackground(bookingEmail({ kind, to: info.memberEmail, locale: info.memberLocale, checkInCode: booking.checkInCode, ...base }));
+  const whenIn = (locale: string) => when(booking, info.timezone, locale);
+  sendEmailInBackground(bookingEmail({ kind, to: info.memberEmail, locale: info.memberLocale, checkInCode: booking.checkInCode, ...base, when: whenIn(info.memberLocale) }));
   if (kind === "requested" || kind === "cancelled") {
     const [owner] = await db.select({ email: s.user.email, locale: s.user.locale }).from(s.user).where(eq(s.user.id, info.ownerId));
-    if (owner) sendEmailInBackground(bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: owner.email, locale: owner.locale, ...base }));
+    if (owner) sendEmailInBackground(bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: owner.email, locale: owner.locale, forSpace: true, ...base, when: whenIn(owner.locale) }));
     await db.insert(s.notifications).values({
       userId: info.ownerId,
       type: kind === "requested" ? "booking.requested" : "booking.cancelled",
@@ -71,7 +74,7 @@ async function announce(kind: "confirmed" | "requested" | "declined" | "cancelle
       .innerJoin(s.user, eq(s.user.id, s.spaceMembers.userId))
       .where(and(eq(s.spaceMembers.spaceId, spaceId), sql`'bookings.manage' = any(${s.spaceRoles.permissions})`));
     for (const member of staff) {
-      sendEmailInBackground(bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: member.email, locale: member.locale, ...base }));
+      sendEmailInBackground(bookingEmail({ kind: kind === "requested" ? "new_request" : "cancelled", to: member.email, locale: member.locale, forSpace: true, ...base, when: whenIn(member.locale) }));
       await db.insert(s.notifications).values({
         userId: member.id,
         type: kind === "requested" ? "booking.requested" : "booking.cancelled",

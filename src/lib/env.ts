@@ -11,6 +11,9 @@ const schema = z
     BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
     // In development a fixed value is used so nobody has to set one. Production must provide its own.
     BETTER_AUTH_SECRET: z.string().min(32).default("dev-only-secret-dev-only-secret-0000"),
+    // Sends email from the Gmail address in EMAIL_FROM. An app password, never the account's own; Google shows it with spaces.
+    GMAIL_APP_PASSWORD: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().length(16, "Must be the 16 letters Google gives")).optional(),
+    // Sends email from your own domain instead. Only used when there is no Gmail password.
     RESEND_API_KEY: z.string().min(1).optional(),
     // Vercel sends this as a bearer token to the cron routes.
     CRON_SECRET: z.string().min(16).optional(),
@@ -24,8 +27,11 @@ const schema = z
     if (isProduction && !process.env.BETTER_AUTH_SECRET) {
       ctx.addIssue({ code: "custom", path: ["BETTER_AUTH_SECRET"], message: "Required in production" });
     }
-    if (isProduction && !value.RESEND_API_KEY) {
-      ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "Required in production" });
+    if (isProduction && !value.GMAIL_APP_PASSWORD && !value.RESEND_API_KEY) {
+      ctx.addIssue({ code: "custom", path: ["GMAIL_APP_PASSWORD"], message: "Set this or RESEND_API_KEY in production" });
+    }
+    if (value.GMAIL_APP_PASSWORD && !process.env.EMAIL_FROM) {
+      ctx.addIssue({ code: "custom", path: ["EMAIL_FROM"], message: "Set your Gmail address here" });
     }
     if (Boolean(value.GOOGLE_CLIENT_ID) !== Boolean(value.GOOGLE_CLIENT_SECRET)) {
       ctx.addIssue({ code: "custom", path: ["GOOGLE_CLIENT_ID"], message: "Set both Google values or neither" });

@@ -33,7 +33,7 @@ npm run e2e
 The tests run in their own database, `<name>_test` on the same server. It is created and migrated automatically, so the sample data is never touched.
 
 ## Settings
-Copy `.env.example`; the comments say what each value is for. Nothing is needed to develop except `DATABASE_URL`: without a Resend key, emails (sign-up links, booking notices) are printed in the terminal. Production needs `BETTER_AUTH_SECRET` and `RESEND_API_KEY`, and the app refuses to start without them.
+Copy `.env.example`; the comments say what each value is for. Nothing is needed to develop except `DATABASE_URL`: without a Gmail password or Resend key, emails (sign-up links, booking notices) are printed in the terminal. Production needs `BETTER_AUTH_SECRET` and one of `GMAIL_APP_PASSWORD` or `RESEND_API_KEY`, and the app refuses to start without them. Emails to `.test` addresses (the sample accounts) are always only printed.
 
 ## The live site
 Vercel deploys `main`; the API is part of the same app. Before a push that adds a migration, run it on the live database first:

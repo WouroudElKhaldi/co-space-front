@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { LOOKS } from "@/emails/look";
 import { outbox } from "@/lib/email";
 import { contactBody } from "@/features/enquiries/schema";
 import { listSpaceEnquiries, listTeamEnquiries, sendEnquiry, setEnquiryStatus } from "@/features/enquiries/service";
@@ -49,7 +50,7 @@ describe("contact messages", () => {
     outbox.length = 0;
     await sendEnquiry({ user: null, body: body({ spaceSlug: f.slug, message: "<script>alert(1)</script>" }) });
     await flush();
-    expect(outbox.at(-1)?.html).not.toContain("<script>");
+    expect(outbox.at(-1)?.html(LOOKS.ember)).not.toContain("<script>");
   });
 });
 

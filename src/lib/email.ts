@@ -1,26 +1,45 @@
 import { after } from "next/server";
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
+import { LOGOS } from "@/emails/logo";
+import { LOOKS, type Look } from "@/emails/look";
+import { getSiteSettings } from "@/features/settings/service";
 import { env } from "./env";
 
-export type Email = { to: string; subject: string; html: string; text: string; replyTo?: string };
+/** The html takes the colours last, so an email always wears the theme the site has when it leaves. */
+export type Email = { to: string; subject: string; html: (look: Look) => string; text: string; replyTo?: string };
 
 // Emails sent in this process, newest last. Only filled outside production, for tests and local checks.
 export const outbox: Email[] = [];
 
-const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
+const address = env.EMAIL_FROM.match(/<(.+)>/)?.[1] ?? env.EMAIL_FROM;
+const from = env.EMAIL_FROM.includes("<") ? env.EMAIL_FROM : `CoSpace <${address}>`;
+
+const gmail = env.GMAIL_APP_PASSWORD
+  ? nodemailer.createTransport({ service: "gmail", auth: { user: address, pass: env.GMAIL_APP_PASSWORD }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 })
+  : null;
+const resend = !gmail && env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
 /**
- * Sends an email through Resend. With no API key the email is printed to the console instead,
- * so sign-up and reset links can be followed while developing.
+ * Sends an email through Gmail or Resend, whichever is set up. With neither it is printed to the console instead,
+ * so sign-up and reset links can be followed while developing. Tests and the sample `.test` accounts never get real mail.
  */
 export async function sendEmail(email: Email): Promise<void> {
   if (env.NODE_ENV !== "production") outbox.push(email);
-  if (!resend) {
-    if (env.NODE_ENV !== "test") console.log(`\n[email] to ${email.to}: ${email.subject}\n${email.text}\n`);
+  if (env.NODE_ENV === "test") return;
+  if ((!gmail && !resend) || email.to.endsWith(".test")) {
+    console.log(`\n[email] to ${email.to}: ${email.subject}\n${email.text}\n`);
     return;
   }
-  const { error } = await resend.emails.send({ from: env.EMAIL_FROM, to: email.to, subject: email.subject, html: email.html, text: email.text, replyTo: email.replyTo });
-  if (error) throw new Error(`Could not send email: ${error.message}`);
+  const { theme } = await getSiteSettings();
+  const message = { from, to: email.to, subject: email.subject, html: email.html(LOOKS[theme]), text: email.text, replyTo: email.replyTo };
+  const logo = { filename: "logo.png", content: Buffer.from(LOGOS[theme], "base64"), contentType: "image/png" };
+  if (gmail) {
+    await gmail.sendMail({ ...message, attachments: [{ ...logo, cid: "logo", contentDisposition: "inline" }] });
+  } else if (resend) {
+    const { error } = await resend.emails.send({ ...message, attachments: [{ ...logo, contentId: "logo" }] });
+    if (error) throw new Error(`Could not send email: ${error.message}`);
+  }
 }
 
 /**
