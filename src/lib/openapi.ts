@@ -8,6 +8,7 @@ import { deleteMeBody, updateMeBody } from "@/features/account/service";
 import { createSpaceOrDraftBody, updateSpaceBody } from "@/features/listing/schema";
 import { listNotificationsQuery, readBody } from "@/features/notifications/service";
 import { photoOrderBody } from "@/features/listing/photos";
+import { authorizeBody, requestQuery } from "@/features/mcp/oauth";
 import { createKeyBody } from "@/features/mcp/keys";
 import { createRoleBody, inviteBody, memberBody, registerBody, updateRoleBody } from "@/features/team/schema";
 import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
@@ -101,6 +102,10 @@ export const operations: Op[] = [
   { method: "get", path: "/admin/keys", summary: "My admin AI keys", who: "admin" },
   { method: "post", path: "/admin/keys", summary: "Make an admin AI key (the secret is shown once)", who: "admin", body: createKeyBody, status: 201 },
   { method: "delete", path: "/admin/keys/{id}", summary: "Delete one of my admin AI keys", who: "admin" },
+  { method: "delete", path: "/studio/spaces/{slug}/connected-apps/{id}", summary: "Disconnect an AI app", who: "team with ai.connect" },
+  { method: "delete", path: "/admin/connected-apps/{id}", summary: "Disconnect an admin AI app", who: "admin" },
+  { method: "get", path: "/oauth/request", summary: "Which app asks to connect and which workspaces I can give it", who: "signed in", query: requestQuery },
+  { method: "post", path: "/oauth/authorize", summary: "Say yes (or no) to an app: returns where to send the browser", who: "signed in", body: authorizeBody },
   { method: "get", path: "/photos/{id}", summary: "An uploaded photo", who: "anyone" },
   { method: "get", path: "/studio/spaces/{slug}/bookings", summary: "Bookings of a day or range", who: "space owner or admin", query: studioBookingsQuery },
   { method: "get", path: "/studio/spaces/{slug}/closures", summary: "Closures", who: "space owner or admin", query: closuresQuery },

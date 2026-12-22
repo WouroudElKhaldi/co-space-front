@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 import { clientIp, errorResponse } from "@/lib/http";
 import { McpAuthError } from "@/lib/mcp";
 import { rateLimit } from "@/lib/rate-limit";
@@ -5,6 +6,9 @@ import { rateLimit } from "@/lib/rate-limit";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 /** One MCP endpoint: reads the JSON-RPC body, runs the server, and answers with JSON (or 202 when there is nothing to say). */
+// Points an AI app at the sign-in server, so it can start the OAuth flow on its own.
+const challenge = (request: Request) => `Bearer realm="cospace", resource_metadata="${env.BETTER_AUTH_URL.replace(/\/$/, "")}/.well-known/oauth-protected-resource${new URL(request.url).pathname}"`;
+
 export async function mcpEndpoint(request: Request, limit: { key: string; max: number }, serve: (body: unknown) => Promise<unknown>) {
   try {
     await rateLimit(limit.key, { windowSeconds: 60, max: limit.max });
@@ -20,7 +24,7 @@ export async function mcpEndpoint(request: Request, limit: { key: string; max: n
     if (answer === null) return new Response(null, { status: 202, headers: NO_STORE });
     return Response.json(answer, { headers: NO_STORE });
   } catch (error) {
-    if (error instanceof McpAuthError) return Response.json({ error: { code: "UNAUTHENTICATED", message: "Use a valid key: Authorization: Bearer <key>" } }, { status: 401, headers: { ...NO_STORE, "WWW-Authenticate": 'Bearer realm="cospace"' } });
+    if (error instanceof McpAuthError) return Response.json({ error: { code: "UNAUTHENTICATED", message: "Use a valid key: Authorization: Bearer <key>" } }, { status: 401, headers: { ...NO_STORE, "WWW-Authenticate": challenge(request) } });
     return errorResponse(error);
   }
 }

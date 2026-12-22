@@ -266,6 +266,7 @@ export const ownerServer = (body: unknown, authorize: () => Promise<KeyContext>)
     serverName: "cospace-studio",
     instructions: "You help the team of one coworking space. Read bookings, the calendar and reports. Tools that change something show a preview first; tell the person what will happen and only call again with the confirm code when they agree.",
     authorize,
+    authorizeAtInitialize: true,
     tools: ownerToolsFor,
     call: async (ctx, tool, args) => {
       if (tool.writes && !ctx.canWrite) return textResult("This key can only read.", true);
@@ -318,6 +319,7 @@ export const adminServer = (body: unknown, authorize: () => Promise<KeyContext>)
     serverName: "cospace-admin",
     instructions: "You help the CoSpace admins: platform numbers, the spaces waiting for approval and the contact messages. Tools that change something show a preview first.",
     authorize,
+    authorizeAtInitialize: true,
     tools: (ctx) => adminTools.filter((t) => !t.writes || ctx.canWrite),
     call: async (ctx, tool, args) => {
       if (tool.writes && !ctx.canWrite) return textResult("This key can only read.", true);
