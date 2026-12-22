@@ -17,6 +17,11 @@ const shortName = (name: string) => {
   return last ? `${first} ${[...last][0]}.` : first;
 };
 
+/** Owner, or a team member whose role holds the permission, for the spaces row s. */
+const holds = (me: string, permission: string) =>
+  sql`(s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and ${permission} = any(r.permissions)))`;
+const onTeam = (me: string) => sql`(s.owner_id = ${me} or exists (select 1 from space_members m where m.space_id = s.id and m.user_id = ${me}))`;
+
 /**
  * Everything the studio start page shows, for the spaces the person owns and nobody else's: today, this week
  * (Monday to Sunday, on each space's own clock), what waits for an answer, the next arrivals and the latest reviews.
@@ -32,7 +37,8 @@ export async function studioOverview(input: { user: SessionUser; query: z.infer<
       select s.slug, s.status, coalesce(t.name, te.name, s.slug) as name, c.name_en as "cityEn", c.name_ar as "cityAr",
         (select i.url from space_images i where i.space_id = s.id and i.room_id is null order by i.sort_order, i.id limit 1) as cover,
         r.average, r.count as "reviewCount",
-        b.today, b.people, b.week, b.revenue, b.waiting, b.currency
+        b.today, b.people, b.week, b.revenue, b.waiting, b.currency,
+        ${holds(me, "bookings.view")} as "canBook", ${holds(me, "reports.view")} as "canReport"
       from spaces s
       join cities c on c.id = s.city_id
       left join space_translations t on t.space_id = s.id and t.locale = ${locale}
@@ -48,14 +54,14 @@ export async function studioOverview(input: { user: SessionUser; query: z.infer<
           (array_agg(currency order by created_at desc))[1] as currency
         from bookings where space_id = s.id
       ) b on true
-      where (s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and 'reports.view' = any(r.permissions))) and s.status not in ('archived', 'draft')
+      where ${onTeam(me)} and s.status not in ('archived', 'draft')
       order by s.created_at, s.slug
     `),
     db.execute<Row>(sql`
       select b.id, s.slug as "spaceSlug", coalesce(t.name, te.name, s.slug) as "spaceName", u.name as "memberName",
         coalesce(${locale === "ar" ? sql`r.name_ar,` : sql``} r.name_en) as "roomName", b.starts_at as "startsAt", b.ends_at as "endsAt", b.seats as people, b.status
       from bookings b
-      join spaces s on s.id = b.space_id and (s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and 'reports.view' = any(r.permissions))) and s.status not in ('archived', 'draft')
+      join spaces s on s.id = b.space_id and ${holds(me, "bookings.view")} and s.status not in ('archived', 'draft')
       join "user" u on u.id = b.user_id
       join rooms r on r.id = b.room_id
       left join space_translations t on t.space_id = s.id and t.locale = ${locale}
@@ -67,7 +73,7 @@ export async function studioOverview(input: { user: SessionUser; query: z.infer<
     db.execute<Row>(sql`
       select s.slug as "spaceSlug", coalesce(t.name, te.name, s.slug) as "spaceName", rv.rating, rv.body as text, u.name as "memberName", rv.created_at as "createdAt"
       from reviews rv
-      join spaces s on s.id = rv.space_id and (s.owner_id = ${me} or exists (select 1 from space_members m join space_roles r on r.id = m.role_id where m.space_id = s.id and m.user_id = ${me} and 'reports.view' = any(r.permissions))) and s.status not in ('archived', 'draft')
+      join spaces s on s.id = rv.space_id and ${holds(me, "reports.view")} and s.status not in ('archived', 'draft')
       join "user" u on u.id = rv.user_id
       left join space_translations t on t.space_id = s.id and t.locale = ${locale}
       left join space_translations te on te.space_id = s.id and te.locale = 'en'
@@ -84,19 +90,22 @@ export async function studioOverview(input: { user: SessionUser; query: z.infer<
     city: { nameEn: r.cityEn as string, nameAr: (r.cityAr as string | null) ?? (r.cityEn as string) },
     rating: r.average === null ? null : Number(r.average),
     reviewCount: num(r.reviewCount),
-    todayBookings: num(r.today),
-    todayPeople: num(r.people),
-    weekBookings: num(r.week),
-    weekRevenueCents: num(r.revenue),
-    waitingForAnswer: num(r.waiting),
+    canReport: Boolean(r.canReport),
+    todayBookings: r.canBook ? num(r.today) : 0,
+    todayPeople: r.canBook ? num(r.people) : 0,
+    weekBookings: r.canBook ? num(r.week) : 0,
+    // Earnings need reports.view; without it the figure is null, not zero.
+    weekRevenueCents: r.canReport ? num(r.revenue) : (null as number | null),
+    waitingForAnswer: r.canBook ? num(r.waiting) : 0,
     currency: (r.currency as string | null) ?? "USD",
   }));
-  const sum = (key: "todayBookings" | "todayPeople" | "weekBookings" | "weekRevenueCents" | "waitingForAnswer") => spaces.reduce((n, x) => n + x[key], 0);
+  const sum = (key: "todayBookings" | "todayPeople" | "weekBookings" | "waitingForAnswer") => spaces.reduce((n, x) => n + x[key], 0);
+  const earned = spaces.some((x) => x.canReport) ? spaces.reduce((n, x) => n + (x.weekRevenueCents ?? 0), 0) : null;
 
   return {
-    currency: spaces.find((x) => x.weekRevenueCents > 0)?.currency ?? spaces[0]?.currency ?? "USD",
-    totals: { todayBookings: sum("todayBookings"), todayPeople: sum("todayPeople"), weekBookings: sum("weekBookings"), weekRevenueCents: sum("weekRevenueCents"), waitingForAnswer: sum("waitingForAnswer") },
-    spaces: spaces.map(({ todayPeople: _people, currency: _currency, ...rest }) => rest),
+    currency: spaces.find((x) => (x.weekRevenueCents ?? 0) > 0)?.currency ?? spaces[0]?.currency ?? "USD",
+    totals: { todayBookings: sum("todayBookings"), todayPeople: sum("todayPeople"), weekBookings: sum("weekBookings"), weekRevenueCents: earned, waitingForAnswer: sum("waitingForAnswer") },
+    spaces: spaces.map(({ todayPeople: _people, currency: _currency, canReport: _report, ...rest }) => rest),
     upcoming: upcomingRows.rows.map((r) => ({
       id: r.id as string,
       spaceSlug: r.spaceSlug as string,

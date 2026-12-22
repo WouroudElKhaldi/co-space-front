@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createBooking } from "@/features/bookings/service";
 import { studioOverview } from "@/features/studio/overview";
+import { acceptInvitation, getTeam, inviteMember } from "@/features/team/service";
+import { outbox } from "@/lib/email";
 import { at, dayFromNow, makeFixture, type Fixture } from "./fixtures";
 
 let f: Fixture;
@@ -33,7 +35,7 @@ describe("studio overview", () => {
     expect(other.spaces.map((s) => s.slug)).not.toContain(f.slug);
     expect(other.upcoming.map((u) => u.id)).not.toContain(booking.id);
     const member = await studioOverview({ user: f.users.member, query });
-    expect(member).toMatchObject({ spaces: [], upcoming: [], reviews: [], totals: { todayBookings: 0, todayPeople: 0, weekBookings: 0, weekRevenueCents: 0, waitingForAnswer: 0 } });
+    expect(member).toMatchObject({ spaces: [], upcoming: [], reviews: [], totals: { todayBookings: 0, todayPeople: 0, weekBookings: 0, weekRevenueCents: null, waitingForAnswer: 0 } });
 
     // Even an admin only gets the spaces they own.
     expect((await studioOverview({ user: f.users.admin, query })).spaces.map((s) => s.slug)).not.toContain(f.slug);
@@ -44,5 +46,23 @@ describe("studio overview", () => {
     const res = await studioOverview({ user: f.users.owner, query: { locale: "ar" }, now });
     expect(res.spaces.find((s) => s.slug === f.slug)).toMatchObject({ name: expect.any(String), city: { nameEn: expect.any(String), nameAr: expect.any(String) }, reviewCount: expect.any(Number), rating: null });
     expect(res.currency).toBe("USD");
+  });
+
+  it("reception sees the requests but not the earnings; a manager sees both", async () => {
+    const owner = f.users.owner;
+    const team = await getTeam({ user: owner, slug: f.slug });
+    const reception = team.roles.find((r) => r.name === "Reception")!;
+    outbox.length = 0;
+    await inviteMember({ user: owner, slug: f.slug, body: { name: "Desk", email: f.users.otherMember.email, roleId: reception.id } });
+    await acceptInvitation({ user: f.users.otherMember, token: outbox.at(-1)!.text.match(/\/invite\/([\w-]+)/)![1]! });
+    const request = await createBooking({ user: f.users.member, body: { spaceSlug: f.slug, roomId: f.hall.id, startsAt: at(dayFromNow(3), 9), endsAt: at(dayFromNow(3), 10), seats: 1, unit: "hour" } });
+    const desk = await studioOverview({ user: f.users.otherMember, query });
+    expect(desk.totals.waitingForAnswer).toBeGreaterThan(0);
+    expect(desk.totals.weekRevenueCents).toBeNull();
+    expect(desk.upcoming.map((u) => u.id)).toContain(request.id);
+    expect(desk.reviews).toEqual([]);
+    expect(desk.spaces.find((s) => s.slug === f.slug)).toMatchObject({ weekRevenueCents: null });
+    const boss = await studioOverview({ user: owner, query });
+    expect(boss.totals.weekRevenueCents).toEqual(expect.any(Number));
   });
 });
