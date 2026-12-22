@@ -17,6 +17,7 @@ import { notFound } from "@/lib/errors";
 import { handleMcp, McpAuthError, textResult, type Tool, type ToolResult } from "@/lib/mcp";
 import { addDays, localParts, zonedInstant } from "@/lib/time";
 import type { KeyContext } from "./auth";
+import { GUEST_INSTRUCTIONS, guestTools, type Guest } from "./guest-tools";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 const confirm = z.string().max(20).optional().describe("The confirm code from the preview. Leave out on the first call.");
@@ -63,53 +64,12 @@ async function runTool<Ctx extends { keyId?: string; user?: { id: string } }>(se
 const site = (path: string) => `${env.BETTER_AUTH_URL}/en${path}`;
 const money = (cents: number | null, currency: string) => (cents === null ? null : `${(cents / 100).toFixed(2)} ${currency}`);
 
-// ---------- Visitors ----------
-
-type Guest = { keyId?: undefined; user?: undefined };
-
-const guestTools: Tool<Guest>[] = [
-  {
-    name: "search_spaces",
-    description: "Search coworking spaces in Lebanon by city, name or kind of room. Returns the best matches with their prices and links.",
-    input: z.object({ query: z.string().max(80).optional(), city: z.string().max(60).optional().describe("City slug, such as beirut"), roomType: z.enum(["open_area", "shared_lounge", "private_lounge", "zoom_pod", "meeting_room", "workshop_room", "event_hall", "solo_room"]).optional(), limit: z.number().int().min(1).max(20).default(8) }),
-    async run(_ctx, a) {
-      const page = await listSpaces({ limit: (a.limit as number) ?? 8, q: a.query as string | undefined, city: a.city as string | undefined, roomType: a.roomType as never, locale: "en" });
-      return page.items.map((i) => ({ slug: i.slug, name: i.name, city: i.city.nameEn, address: i.address, from: money(i.fromPriceCents, i.currency), roomTypes: i.roomTypes, rating: i.rating, link: site(`/spaces/${i.slug}`) }));
-    },
-  },
-  {
-    name: "get_space",
-    description: "Everything about one space: rooms, prices, opening hours, amenities and house rules.",
-    input: z.object({ slug: z.string().min(1).max(100) }),
-    async run(_ctx, a) {
-      const d = await getSpaceDetail(a.slug as string, null);
-      return { ...d, link: site(`/spaces/${d.slug}`) };
-    },
-  },
-  {
-    name: "check_availability",
-    description: "The start times of one day for one room, with how many places are free. Use get_space first to find the room id.",
-    input: z.object({ slug: z.string().min(1).max(100), roomId: z.string().uuid(), date: day, seats: z.number().int().min(1).max(500).default(1), durationMinutes: z.number().int().min(30).max(1440).optional() }),
-    async run(_ctx, a) {
-      return getAvailability({ slug: a.slug as string, roomId: a.roomId as string, query: { date: a.date as string, seats: (a.seats as number) ?? 1, durationMinutes: a.durationMinutes as number | undefined }, viewer: null });
-    },
-  },
-  {
-    name: "list_events",
-    description: "Upcoming events at coworking spaces, optionally for one space, city or kind.",
-    input: z.object({ spaceSlug: z.string().max(100).optional(), city: z.string().max(60).optional(), kind: z.enum(["social", "learn", "talk", "quiet"]).optional(), limit: z.number().int().min(1).max(30).default(10) }),
-    async run(_ctx, a) {
-      const page = await listEvents({ limit: (a.limit as number) ?? 10, spaceSlug: a.spaceSlug as string | undefined, city: a.city as string | undefined, kind: a.kind as never, locale: "en" });
-      return page.items;
-    },
-  },
-];
-
+// The visitors' tools are in guest-tools.ts.
 export const guestServer = (body: unknown) =>
   handleMcp<Guest>({
     body,
     serverName: "cospace-guest",
-    instructions: "Find and compare coworking spaces and events in Lebanon. Read only: you cannot book. Give people the link to book on the site.",
+    instructions: GUEST_INSTRUCTIONS,
     authorize: async () => ({}),
     tools: () => guestTools,
     call: (ctx, tool, args) => runTool("guest", ctx, tool, args),
