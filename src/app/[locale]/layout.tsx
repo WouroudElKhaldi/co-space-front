@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Alexandria, Bricolage_Grotesque, Onest } from "next/font/google";
+import { Alexandria, Bricolage_Grotesque, Onest, Playfair } from "next/font/google";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -16,6 +16,7 @@ import "../globals.css";
 
 const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap", axes: ["opsz"] });
+const playfair = Playfair({ subsets: ["latin"], variable: "--font-playfair", display: "swap", adjustFontFallback: false, axes: ["opsz"] });
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
 
 // Runs before the first paint, so the page never flashes the wrong colours.
@@ -53,7 +54,7 @@ export default async function LocaleLayout({
   await connection();
   const { theme } = await getSiteSettings();
   return (
-    <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable}`} suppressHydrationWarning>
+    <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body>
         {/* The browser runs it once from the server's page; the copy React builds later is inert. */}
         <script suppressHydrationWarning type={typeof window === "undefined" ? undefined : "application/json"} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
