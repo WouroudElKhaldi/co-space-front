@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ROOM_KINDS } from "@/components/floor-plan/room-kinds";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
-import { ROOM_PHOTO } from "@/content/photos";
+import { eventPhoto, SITE_PHOTO, spreadCovers } from "@/content/photos";
 import { HomeShell } from "@/features/home/components/home-shell";
 import { InsidePlan } from "@/features/home/components/inside-plan";
-import { SpacesFan } from "@/features/home/components/spaces-fan";
+import { RoomIndex } from "@/features/home/components/room-index";
+import { SpacesGallery } from "@/features/home/components/spaces-gallery";
 import { listEvents } from "@/features/events/service";
 import { cityOf, dayNumber, monthName, timeOf, titleOf, weekday } from "@/features/events/components/format";
 import type { EventItem } from "@/features/events/components/types";
@@ -17,8 +17,6 @@ import { Link } from "@/i18n/navigation";
 import "@/styles/pages/home.css";
 
 export const dynamic = "force-dynamic";
-
-const MOSAIC: [string, string?][] = [["open", "big"], ["event", "wide"], ["plounge"], ["meeting"], ["lounge"], ["workshop", "wide"], ["pod"]];
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -31,14 +29,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const lang = locale === "ar" ? "ar" : "en";
   const t = await getTranslations("home");
-  const tp = await getTranslations("plan");
 
   const [{ items }, shubbak, events] = await Promise.all([
-    listSpaces({ limit: 6, locale: lang }),
+    listSpaces({ limit: 8, locale: lang }),
     getSpaceDetail("shubbak", null).catch(() => null),
     listEvents({ limit: 6, locale: lang }),
   ]);
-  const spaces = JSON.parse(JSON.stringify(items)) as SpaceItem[];
+  const spaces = spreadCovers(JSON.parse(JSON.stringify(items)) as SpaceItem[]);
   const floors = shubbak ? (JSON.parse(JSON.stringify(shubbak.floors)) as DetailFloor[]) : [];
   const rules = shubbak?.houseRules.filter((r) => r.locale === lang).sort((a, b) => a.position - b.position) ?? [];
   // One event for each day, so the three shown are not from the same evening.
@@ -48,35 +45,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <main id="main" data-page="home" className="p-home">
       <HomeShell>
-        <section className="sec">
-          <div className="split rise">
-            <h2 className="lg">{t("today.title")}</h2>
-            <Link className="more" href="/spaces">
-              <span>{t("today.all")}</span>
-              <Icon name="arrow" flip />
-            </Link>
-          </div>
-          <SpacesFan spaces={spaces} />
+        <section className="sec today">
+          <SpacesGallery spaces={spaces} title={t("today.title")} />
         </section>
 
-        <section className="sec" style={{ paddingTop: 0 }}>
+        <section className="sec rooms">
           <div className="split rise">
             <h2 className="lg">{t("kinds.title")}</h2>
-            <p className="lead" style={{ maxWidth: "22em" }}>
-              {t("kinds.lead")}
-            </p>
+            <p className="lead">{t("kinds.lead")}</p>
           </div>
-          <div className="mos rise">
-            {MOSAIC.filter(([k]) => (ROOM_KINDS as readonly string[]).includes(k)).map(([k, c = ""]) => (
-              <Link key={k} className={c} href={`/spaces?room=${k}`}>
-                <Photo src={ROOM_PHOTO[k as keyof typeof ROOM_PHOTO]} sizes={c ? "(max-width: 900px) 100vw, 50vw" : "(max-width: 900px) 50vw, 25vw"} />
-                <span>
-                  {tp(`kinds.${k as "open"}`)}
-                  <Icon name="arrow" flip />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <RoomIndex />
         </section>
 
         {floors.length > 0 && (
@@ -87,6 +65,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </InsidePlan>
           </section>
         )}
+
+        <div className="vista">
+          <Photo src={SITE_PHOTO.aboutLights} sizes="100vw" />
+        </div>
 
         {rules.length > 0 && (
           <section className="sec tipsec">
@@ -113,27 +95,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <Icon name="arrow" flip />
               </Link>
             </div>
-            <div className="posts two2 rise">
+            <ul className="nights">
               {soon.map((e) => (
-                <article key={e.id} className={`pst ${e.kind ? `k-${e.kind}` : ""}`}>
-                  <Link className="im" href="/events" aria-label={titleOf(e, lang)} style={{ position: "relative", display: "block" }}>
-                    <Photo src={e.coverUrl ?? ROOM_PHOTO.event} sizes="(max-width: 900px) 100vw, 50vw" />
-                    <span className="dt">
+                <li key={e.id} className="rise">
+                  <Link href="/events">
+                    <span className="day">
                       <b className="num">{dayNumber(e.startsAt)}</b>
                       {monthName(e.startsAt, lang)}
                     </span>
-                  </Link>
-                  <div className="bd">
-                    <h3>{titleOf(e, lang)}</h3>
+                    <h3 className="md">{titleOf(e, lang)}</h3>
                     <p>
                       {weekday(e.startsAt, lang)}, <span className="num">{timeOf(e.startsAt, lang)}</span>
                       <br />
                       {e.spaceName}, {cityOf(e, lang)}
                     </p>
-                  </div>
-                </article>
+                    <span className="ph">
+                      <Photo src={eventPhoto(e)} sizes="(max-width: 900px) 100vw, 22vw" />
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
       </HomeShell>

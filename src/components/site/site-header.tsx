@@ -52,15 +52,17 @@ export function SiteHeader() {
   return (
     <>
       <header className="top" style={{ viewTransitionName: "site-header" }}>
-        <Link className="logo" href="/" aria-label="CoSpace">
-          <Wordmark />
-        </Link>
         <nav aria-label={t("main")}>
           {PAGES.map((p) => (
             <Link key={p.href} className="w" href={p.href} aria-current={current(p.href)}>
               {t(p.key)}
             </Link>
           ))}
+        </nav>
+        <Link className="logo" href="/" aria-label="CoSpace">
+          <Wordmark />
+        </Link>
+        <div className="acts">
           {user && <Link className="w acc" href="/bookings" aria-current={current("/bookings")}>{t("bookings")}</Link>}
           {studio && <Link className="w acc" href="/studio" aria-current={current("/studio")}>{t("studio")}</Link>}
           {me?.role === "admin" && <Link className="w acc" href="/admin" aria-current={current("/admin")}>{t("admin")}</Link>}
@@ -85,7 +87,7 @@ export function SiteHeader() {
           <button type="button" className="bg" onClick={() => menu.current?.showModal()} aria-label={t("menu")}>
             <Icon name="menu" />
           </button>
-        </nav>
+        </div>
       </header>
 
       <dialog className="menu" ref={menu} aria-label={t("menu")}>

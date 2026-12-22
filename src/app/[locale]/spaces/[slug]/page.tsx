@@ -102,7 +102,7 @@ export default async function SpacePage({ params }: Params) {
           <ul className="rv">
             {reviews.items.map((r) => (
               <li key={r.id}>
-                {r.body && <p className="q">{r.body}</p>}
+                {r.body && <p className="q" dir="auto">{r.body}</p>}
                 <div className="by">
                   <span>
                     <b>{r.author}</b>

@@ -35,7 +35,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <h1>{t("title")}</h1>
         {PICTURE.map((src, i) => (
           <div key={src} className={`ph ${HERO_CLASS[i]}`}>
-            <Photo src={src} sizes="(max-width: 820px) 50vw, 30vw" priority={i === 0} />
+            <Photo src={src} sizes={i ? "(max-width: 820px) 60vw, 40vw" : "100vw"} priority={i === 0} />
           </div>
         ))}
       </section>
