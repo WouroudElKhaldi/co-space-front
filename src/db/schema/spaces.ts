@@ -18,9 +18,12 @@ import {
   bigint,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { customType } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 import { user } from "./auth";
 
-export const spaceStatusEnum = pgEnum("space_status", ["pending", "approved", "rejected", "archived"]);
+export const spaceStatusEnum = pgEnum("space_status", ["draft", "pending", "approved", "rejected", "archived"]);
 export const bookingModeEnum = pgEnum("booking_mode", ["instant", "approval"]);
 export const roomTypeEnum = pgEnum("room_type", [
   "open_area",
@@ -116,6 +119,17 @@ export const spaceImages = pgTable(
   },
   (t) => [index("space_images_space_idx").on(t.spaceId, t.sortOrder), index("space_images_room_idx").on(t.roomId)],
 );
+
+// Photos kept in the database until a Blob store is set up; served by /api/v1/photos/:id.
+export const photoFiles = pgTable("photo_files", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  spaceId: uuid("space_id")
+    .notNull()
+    .references(() => spaces.id, { onDelete: "cascade" }),
+  mimeType: text("mime_type").notNull(),
+  bytes: bytea("bytes").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const amenities = pgTable("amenities", {
   id: uuid("id").primaryKey().defaultRandom(),

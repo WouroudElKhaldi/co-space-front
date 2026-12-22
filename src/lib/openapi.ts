@@ -5,8 +5,9 @@ import { contactBody, listEnquiriesQuery, updateEnquiryBody } from "@/features/e
 import { calendarQuery, createEventBody, listEventsQuery, updateEventBody } from "@/features/events/schema";
 import { saveFloorBody } from "@/features/floorplan/schema";
 import { deleteMeBody, updateMeBody } from "@/features/account/service";
-import { createSpaceBody, updateSpaceBody } from "@/features/listing/schema";
+import { createSpaceOrDraftBody, updateSpaceBody } from "@/features/listing/schema";
 import { listNotificationsQuery, readBody } from "@/features/notifications/service";
+import { photoOrderBody } from "@/features/listing/photos";
 import { createReviewBody, listReviewsQuery, updateReviewBody } from "@/features/reviews/schema";
 import { availabilityQuery, detailQuery, listSpacesQuery, photosQuery } from "@/features/spaces/schema";
 import { overviewQuery } from "@/features/studio/overview";
@@ -29,7 +30,7 @@ export const operations: Op[] = [
   { method: "get", path: "/studio/overview", summary: "The owner's start page: today, this week, waiting requests, next arrivals, latest reviews (own spaces only)", who: "signed in", query: overviewQuery },
   { method: "get", path: "/settings", summary: "Site settings (the colour theme)", who: "anyone" },
   { method: "patch", path: "/admin/settings", summary: "Choose the site's colour theme", who: "admin", body: updateSettingsBody },
-  { method: "post", path: "/spaces", summary: "List a new space (waits for an admin)", who: "signed in", body: createSpaceBody, status: 201 },
+  { method: "post", path: "/spaces", summary: "List a new space (waits for an admin)", who: "signed in", body: createSpaceOrDraftBody, status: 201 },
   { method: "get", path: "/spaces/{slug}", summary: "One space with floors, rooms, rates and offers", who: "anyone", query: detailQuery },
   { method: "get", path: "/spaces/{slug}/photos", summary: "All photos of a space, gallery first", who: "anyone", query: photosQuery },
   { method: "get", path: "/spaces/{slug}/reviews", summary: "Reviews of a space with a summary", who: "anyone", query: listReviewsQuery },
@@ -75,7 +76,13 @@ export const operations: Op[] = [
   { method: "patch", path: "/me/notifications/{id}", summary: "Mark one notification read", who: "signed in" },
 
   { method: "patch", path: "/studio/spaces/{slug}", summary: "Change a space and its booking rules", who: "space owner or admin", body: updateSpaceBody },
-  { method: "post", path: "/studio/spaces/{slug}/submit", summary: "Send a turned-down space back to the queue", who: "space owner or admin" },
+  { method: "get", path: "/studio/spaces/{slug}", summary: "One of my spaces for the editor, with the listing steps and whether it is ready", who: "space owner or admin" },
+  { method: "delete", path: "/studio/spaces/{slug}", summary: "Delete a draft", who: "space owner or admin" },
+  { method: "post", path: "/studio/spaces/{slug}/submit", summary: "Send a draft (when ready) or a turned-down space to the queue", who: "space owner or admin" },
+  { method: "post", path: "/studio/spaces/{slug}/photos", summary: "Upload a photo (multipart field file; jpg, png or webp)", who: "space owner or admin", status: 201 },
+  { method: "delete", path: "/studio/spaces/{slug}/photos/{photoId}", summary: "Delete a photo", who: "space owner or admin" },
+  { method: "put", path: "/studio/spaces/{slug}/photos/order", summary: "Set the photo order (the first is the cover)", who: "space owner or admin", body: photoOrderBody },
+  { method: "get", path: "/photos/{id}", summary: "An uploaded photo", who: "anyone" },
   { method: "get", path: "/studio/spaces/{slug}/bookings", summary: "Bookings of a day or range", who: "space owner or admin", query: studioBookingsQuery },
   { method: "get", path: "/studio/spaces/{slug}/closures", summary: "Closures", who: "space owner or admin", query: closuresQuery },
   { method: "post", path: "/studio/spaces/{slug}/closures", summary: "Close a room or the space for a time", who: "space owner or admin", body: createClosureBody, status: 201 },

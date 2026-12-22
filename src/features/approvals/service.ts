@@ -87,7 +87,7 @@ export async function decideSpace(input: { user: SessionUser; slug: string; body
       .leftJoin(s.spaceTranslations, and(eq(s.spaceTranslations.spaceId, s.spaces.id), eq(s.spaceTranslations.locale, "en")))
       .where(eq(s.spaces.slug, input.slug))
       .for("update", { of: s.spaces });
-    if (!space) throw notFound("Space not found");
+    if (!space || space.status === "draft") throw notFound("Space not found");
     if (!allowed[action].includes(space.status)) throw conflict(`A space that is ${space.status} cannot be ${becomes[action]}`);
 
     if (action === "archive") {
