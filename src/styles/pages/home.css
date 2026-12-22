@@ -13,13 +13,13 @@
 .p-home .say.past{translate:0 -2rem}
 .p-home .say .lead{font-weight:500}
 .p-home .s1{top:50%;transform:translateY(-44%);width:min(52rem,56vw)}
-.p-home .s1 .xl{font-size:clamp(3rem,min(8.1vw,17vh),10.5rem);line-height:.93}
-[lang=ar] .p-home .s1 .xl{font-size:clamp(2.1rem,min(5.6vw,11vh),7rem);line-height:1.3;max-width:6em}
-.p-home .s1 .lead{margin:1.8rem 0 2.4rem;max-width:26em;opacity:.86}
+.p-home .s1 .xl{font-size:clamp(2.6rem,min(5.4vw,11vh),6rem);line-height:1}
+[lang=ar] .p-home .s1 .xl{font-size:clamp(2rem,min(4.2vw,9vh),4.8rem);line-height:1.35;max-width:8em}
+.p-home .s1 .lead{margin:1.3rem 0 2rem;max-width:26em;opacity:.86}
 .p-home .s2,.p-home .s3{bottom:clamp(2rem,8vh,6rem);width:min(40rem,46vw)}
 .p-home .s2{bottom:0;inset-inline-start:0;width:min(44rem,52vw);padding:clamp(1.6rem,3vw,3.4rem) clamp(1.6rem,3vw,3.4rem) clamp(1.6rem,4vh,3rem) var(--edge);background:var(--deep)}
 [dir=rtl] .p-home .s2{padding:clamp(1.6rem,3vw,3.4rem) var(--edge) clamp(1.6rem,4vh,3rem) clamp(1.6rem,3vw,3.4rem)}
-.p-home .s2 .md{font-size:clamp(1.8rem,3.2vw,3.4rem)}
+.p-home .s2 .md{font-size:clamp(1.6rem,2.4vw,2.5rem)}
 .p-home :is(.s2,.s3) .lead{margin-top:1rem;opacity:.8}
 .p-home .s3 .btn{margin-top:1.8rem}
 /* the search is one fine line, not a box */
@@ -38,8 +38,8 @@
 .p-home .tall .story{height:320vh;height:320svh}
 .p-home .tall .say{inset-inline:var(--edge);width:auto}
 .p-home .tall .s1{top:6rem;transform:none}
-.p-home .tall .s1 .xl{font-size:clamp(2.6rem,min(14.6vw,9.5vh),8rem)}
-[lang=ar] .p-home .tall .s1 .xl{font-size:clamp(1.9rem,10vw,5rem)}
+.p-home .tall .s1 .xl{font-size:clamp(2.3rem,min(11vw,7.4vh),5.4rem)}
+[lang=ar] .p-home .tall .s1 .xl{font-size:clamp(1.8rem,8.4vw,4rem)}
 .p-home .tall .s1 .lead{margin:.7rem 0 1rem}
 .p-home .tall .s2{inset-inline:0;padding-inline:var(--edge)}
 .p-home .tall .s3{bottom:auto;top:6rem}
@@ -50,36 +50,31 @@ body:has(.help) .p-home .clock{bottom:clamp(5.2rem,11vh,6.4rem)}
 @media(max-width:340px){.p-home .tall .s1 .lead{display:none}}
 .p-home .tall .still{translate:0 21%!important}
 .p-home .sheet{position:relative;z-index:3;background:var(--bg)}
-/* the row of spaces runs off the far edge of the screen */
-.p-home .today{padding-inline-end:0;overflow:hidden}
-.p-home .today .split{padding-inline-end:var(--edge)}
-.p-home .ctl{display:flex;align-items:center;gap:.6rem}
-.p-home .ctl .more{margin-inline-end:1.2rem}
-.p-home .ctl button{width:3.25rem;height:3.25rem;display:grid;place-items:center;border-radius:.25rem;box-shadow:inset 0 0 0 1px var(--rule);transition:background .3s,color .3s}
-.p-home .ctl button:hover{background:var(--ink);color:var(--bg)}
-.p-home .ctl button svg{stroke-width:1.5}
-.p-home .gal{display:flex;gap:clamp(1rem,2vw,2.2rem);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline-end:var(--edge)}
-.p-home .gal li{flex:0 0 clamp(17rem,31vw,38rem);scroll-snap-align:start}
-.p-home .gal li:nth-child(even){padding-top:clamp(2rem,5vw,6rem)}
-.p-home .gal a{display:block;text-decoration:none}
-.p-home .gal .ph{position:relative;aspect-ratio:4/5;overflow:hidden}
-.p-home .gal img{transition:scale 1.6s var(--out)}
-.p-home .gal a:hover img{scale:1.05}
-.p-home .gal h3{font-size:clamp(1.9rem,2.9vw,3.2rem);margin-top:1.3rem}
-.p-home .gal p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1.5rem;margin-top:.5rem;color:var(--muted)}
+/* a row of spaces; the one you point at opens wide */
+.p-home .fan{display:flex;gap:.6rem;height:clamp(22rem,60vh,42rem)}
+.p-home .fan a{position:relative;flex:1 1 0;min-width:0;border-radius:var(--r);overflow:hidden;color:var(--ink);text-decoration:none;transition:flex-grow .8s cubic-bezier(.25,1,.3,1);border-end-start-radius:0}
+.p-home .fan a.open{flex-grow:5.4}
+.p-home .fan .nm{position:absolute;inset-inline-start:0;bottom:0;width:min(27rem,88%);background:var(--bg);border-start-end-radius:var(--r);padding:1.2rem 1.6rem .1rem 0;transition:opacity .3s}
+[dir=rtl] .p-home .fan .nm{padding:1.2rem 0 .1rem 1.6rem}
+.p-home .fan .nm p{margin-top:.4rem;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.p-home .fan .live{position:absolute;top:.9rem;inset-inline-start:.9rem;transition:opacity .3s;white-space:nowrap}
+.p-home .fan a:not(.open) :is(.nm,.live){opacity:0}
+.p-home .fan .side{position:absolute;bottom:0;left:0;width:max-content;writing-mode:vertical-rl;rotate:180deg;font-weight:600;font-size:1.05rem;background:var(--bg);border-radius:0 0 0 var(--r);padding:0 .7rem .9rem .5rem;transition:opacity .3s}
+[dir=rtl] .p-home .fan .side{left:auto;right:0;border-radius:0 0 var(--r) 0}
+.p-home .fan a.open .side{opacity:0}
 /* rooms: a list to read, a photo that follows */
 .p-home .rooms{background:var(--deep);color:var(--on-deep)}
 .p-home .rooms .lead{opacity:.8}
-.p-home .idx{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(2rem,6vw,8rem)}
+.p-home .idx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.6rem,4vw,4.5rem)}
 .p-home .idx li{border-top:1px solid #ffffff2b}
 .p-home .idx li:last-child{border-bottom:1px solid #ffffff2b}
-.p-home .idx a{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;padding:clamp(.8rem,1.35vw,1.6rem) 0;font-family:var(--display);font-size:clamp(1.7rem,3.1vw,3.6rem);line-height:1.12;letter-spacing:-.02em;text-decoration:none;opacity:.55;transition:opacity .4s,padding .6s var(--out)}
-[lang=ar] .p-home .idx a{font-family:var(--sans-ar);font-weight:300;letter-spacing:0;font-size:clamp(1.4rem,2.3vw,2.7rem);line-height:1.45}
+.p-home .idx a{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;padding:clamp(.7rem,1vw,1.05rem) 0;font-family:var(--display);font-weight:500;font-size:clamp(1.2rem,1.7vw,1.75rem);line-height:1.2;letter-spacing:-.02em;text-decoration:none;opacity:.55;transition:opacity .4s,padding .6s var(--out)}
+[lang=ar] .p-home .idx a{font-family:var(--sans-ar);font-weight:500;letter-spacing:0;font-size:clamp(1.1rem,1.4vw,1.4rem);line-height:1.5}
 .p-home .idx a svg{width:1.6rem;height:1.6rem;stroke-width:1.2;opacity:0;transition:opacity .4s}
 .p-home .idx a:is(.on,:hover){opacity:1;padding-inline-start:clamp(0rem,1.2vw,1.4rem)}
 .p-home .idx a.on svg{opacity:1;color:var(--hot)}
 .p-home .idx .th{display:none}
-.p-home .idx .ph{position:relative;overflow:hidden;min-height:26rem}
+.p-home .idx .ph{position:relative;overflow:hidden;min-height:24rem;border-radius:var(--r)}
 .p-home .idx .ph img{opacity:0;scale:1.08;transition:opacity .8s,scale 1.8s var(--out)}
 .p-home .idx .ph .on{opacity:1;scale:1}
 /* the floor plan */
@@ -88,39 +83,37 @@ body:has(.help) .p-home .clock{bottom:clamp(5.2rem,11vh,6.4rem)}
 .p-home .flo{gap:1.6rem;margin-bottom:2.2rem}
 .p-home .flo.chips button{padding:0;background:none;border-radius:0;font-weight:500;border-bottom:1px solid transparent;color:var(--muted)}
 .p-home .flo.chips button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--ink)}
-.p-home .pane{border:1px solid var(--rule);padding:clamp(1rem,3vw,3.4rem)}
-/* house rules */
-.p-home .tipsec{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:2.5rem clamp(2rem,6vw,8rem)}
-.p-home .tipsec .split{display:block;margin:0}
-.p-home .tipsec .lead{margin-top:1.4rem;color:var(--muted)}
-.p-home .tipl li{border-top:1px solid var(--rule);padding:clamp(1.4rem,2.2vw,2.4rem) 0;font-family:var(--display);font-size:clamp(1.5rem,2.6vw,2.9rem);letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
-.p-home .tipl li:last-child{border-bottom:1px solid var(--rule)}
-[lang=ar] .p-home .tipl li{font-family:var(--sans-ar);font-weight:300;letter-spacing:0;font-size:clamp(1.25rem,2vw,2.2rem);line-height:1.6}
+.p-home .pane{background:var(--soft);border-radius:var(--r);padding:clamp(1rem,3vw,3.4rem)}
+/* house rules: the place itself on one side, what to know on the other */
+.p-home .tipsec{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:.8rem;padding-top:0}
+.p-home .tipsec .pic{position:relative;overflow:hidden;border-radius:var(--r);min-height:clamp(18rem,27vw,30rem);display:flex;align-items:flex-end;background:var(--deep);color:#fff1e6;isolation:isolate}
+.p-home .tipsec .pic img{z-index:-2}.p-home .tipsec .pic::after{content:"";position:absolute;inset:0;z-index:-1;background:#2a0e19;opacity:.5}
+.p-home .tipsec .pic div{padding:clamp(1.4rem,2.4vw,2.4rem)}.p-home .tipsec .pic p{margin-top:.6rem;opacity:.9}
+.p-home .tipl{display:grid;gap:.8rem}
+.p-home .tipl li{display:flex;align-items:center;gap:1.2rem;padding:1.1rem clamp(1.2rem,2vw,2rem);border-radius:var(--r);background:var(--soft);font-size:clamp(1.05rem,1.3vw,1.3rem);font-weight:500;line-height:1.45}
+.p-home .tipl svg{box-sizing:content-box;width:1.2rem;height:1.2rem;padding:.6rem;border-radius:.4rem;background:var(--bg);color:var(--hot)}
 /* evenings */
 .p-home .soon{padding-top:0}
-.p-home .nights li{border-top:1px solid var(--rule)}
-.p-home .nights li:last-child{border-bottom:1px solid var(--rule)}
-.p-home .nights a{display:grid;grid-template-columns:clamp(7rem,13vw,15rem) minmax(0,1fr) minmax(0,15rem) clamp(12rem,20vw,24rem);gap:clamp(1rem,3vw,3.5rem);align-items:center;padding:clamp(1.2rem,1.8vw,2rem) 0;text-decoration:none}
-.p-home .nights .day{color:var(--muted)}
-.p-home .nights .day b{display:block;width:fit-content;font-family:var(--display);font-feature-settings:"lnum";font-weight:400;font-size:clamp(3.6rem,7vw,8rem);letter-spacing:-.04em;line-height:.9;color:var(--ink)}
-.p-home .nights p{color:var(--muted)}
-.p-home .nights .ph{position:relative;aspect-ratio:3/2;overflow:hidden}
+.p-home .nights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,1.6vw,1.6rem)}
+.p-home .nights a{display:block;text-decoration:none}
+.p-home .nights .ph{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r)}
 .p-home .nights img{transition:scale 1.4s var(--out)}
-.p-home .nights a:hover img{scale:1.06}
-.p-home .nights h3{transition:translate .6s var(--out)}
-.p-home .nights a:hover h3{translate:.6rem}
-[dir=rtl] .p-home .nights a:hover h3{translate:-.6rem}
+.p-home .nights a:hover img{scale:1.05}
+.p-home .nights .day{position:absolute;top:.8rem;inset-inline-start:.8rem;padding:.6rem .85rem .5rem;border-radius:.4rem;background:#fffaf6;color:#2a0e19;font-size:.9rem;font-weight:500;line-height:1.3;text-align:center}
+.p-home .nights .day b{display:block;font:500 1.7rem/1 var(--display);letter-spacing:-.03em}
+.p-home .nights h3{font-size:clamp(1.25rem,1.6vw,1.6rem);margin-top:1rem}
+.p-home .nights p{margin-top:.35rem;color:var(--muted)}
 @media(max-width:900px){
-.p-home .gal li{flex-basis:min(76vw,24rem)}
-.p-home .gal li:nth-child(even){padding-top:0}
-.p-home .ctl button{display:none}
+.p-home .fan{overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--edge)*-1);padding-inline:var(--edge);scroll-padding-inline:var(--edge);height:clamp(19rem,58vh,30rem);scrollbar-width:none}
+.p-home .fan a{flex:0 0 min(82vw,27rem);scroll-snap-align:start}
+.p-home .fan a :is(.nm,.live){opacity:1!important}
+.p-home .fan .side{display:none}
 .p-home :is(.inside,.tipsec,.idx){grid-template-columns:minmax(0,1fr)}
 .p-home .idx .ph{display:none}
 .p-home .idx a{opacity:1;justify-content:start;padding-inline-start:0!important}
 .p-home .idx a svg{margin-inline-start:auto;opacity:.6}
-.p-home .idx .th{display:block;position:relative;flex:none;width:4.6rem;aspect-ratio:1;overflow:hidden}
-.p-home .nights a{grid-template-columns:5.4rem minmax(0,1fr);gap:.6rem 1.2rem;padding:1.4rem 0 1.6rem}
-.p-home .nights .day{grid-row:1/3}
-.p-home .nights .ph{grid-column:1/-1;margin-top:.6rem}}
+.p-home .idx .th{display:block;position:relative;flex:none;width:3.6rem;aspect-ratio:1;overflow:hidden;border-radius:.4rem}
+.p-home .nights{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--edge)*-1);padding-inline:var(--edge);scroll-padding-inline:var(--edge);scrollbar-width:none}
+.p-home .nights li{flex:0 0 min(82vw,22rem);scroll-snap-align:start}}
 @media(max-height:560px){.p-home .say .lead{display:none}.p-home .s1 .xl{margin-bottom:1rem}}
 @media(max-width:340px){.p-home .tall .s1 .lead{display:none}.p-home .find label:nth-of-type(2){display:none}}
