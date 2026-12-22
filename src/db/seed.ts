@@ -1,4 +1,4 @@
-// Sample data for development. Wipes the tables first, so it refuses to run in production.
+// Sample data for development. Wipes the tables first and makes accounts with a known password, so it only runs on a local database.
 // Users have no password yet: sign-in accounts come with the auth step.
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -10,11 +10,14 @@ import { addActivity, type RoomInfo } from "./seed-activity";
 import { fx, type RoomType, type SeedRoom, type SeedSpace } from "./seed-types";
 import { hoursBySlug, moreSpaces, secondFloors } from "./seed-spaces";
 import { galleries, roomPhotos } from "./seed-photos";
+import { onlyLocal } from "./only-local";
+import { AMENITIES, CITIES } from "./reference-data";
 import * as s from "./schema/index";
 
 if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed in production");
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
+onlyLocal(url);
 
 const pool = new Pool({ connectionString: url });
 const db = drizzle(pool, { schema: s });
@@ -295,35 +298,13 @@ async function main() {
 
   const cities = await db
     .insert(s.cities)
-    .values([
-      { slug: "beirut", nameEn: "Beirut", nameAr: "بيروت", lat: 33.8938, lng: 35.5018 },
-      { slug: "tripoli", nameEn: "Tripoli", nameAr: "طرابلس", lat: 34.4367, lng: 35.8497 },
-      { slug: "byblos", nameEn: "Byblos", nameAr: "جبيل", lat: 34.123, lng: 35.6519 },
-      { slug: "batroun", nameEn: "Batroun", nameAr: "البترون", lat: 34.2553, lng: 35.6581 },
-      { slug: "saida", nameEn: "Saida", nameAr: "صيدا", lat: 33.5631, lng: 35.3689 },
-      { slug: "zahle", nameEn: "Zahle", nameAr: "زحلة", lat: 33.8497, lng: 35.9020 },
-    ])
+    .values(CITIES)
     .returning();
   const cityId = (slug: string) => cities.find((c) => c.slug === slug)!.id;
 
   const amenities = await db
     .insert(s.amenities)
-    .values([
-      { slug: "wifi", nameEn: "Fast Wi-Fi", nameAr: "إنترنت سريع", icon: "wifi" },
-      { slug: "coffee", nameEn: "Coffee and tea", nameAr: "قهوة وشاي", icon: "coffee" },
-      { slug: "printer", nameEn: "Printer", nameAr: "طابعة", icon: "printer" },
-      { slug: "parking", nameEn: "Parking", nameAr: "موقف سيارات", icon: "parking" },
-      { slug: "ac", nameEn: "Air conditioning", nameAr: "تكييف", icon: "snowflake" },
-      { slug: "generator", nameEn: "Backup power", nameAr: "كهرباء احتياطية", icon: "zap" },
-      { slug: "kitchen", nameEn: "Kitchen", nameAr: "مطبخ", icon: "utensils" },
-      { slug: "screen", nameEn: "Screen", nameAr: "شاشة", icon: "monitor" },
-      { slug: "whiteboard", nameEn: "Whiteboard", nameAr: "سبورة", icon: "presentation" },
-      { slug: "projector", nameEn: "Projector", nameAr: "جهاز عرض", icon: "projector" },
-      { slug: "sound-system", nameEn: "Sound system", nameAr: "نظام صوت", icon: "speaker" },
-      { slug: "soundproof", nameEn: "Soundproof", nameAr: "عازل للصوت", icon: "volume-x" },
-      { slug: "coffee-service", nameEn: "Coffee service", nameAr: "خدمة قهوة", icon: "coffee" },
-      { slug: "standing-desks", nameEn: "Standing desks", nameAr: "مكاتب للوقوف", icon: "arrow-up" },
-    ])
+    .values(AMENITIES)
     .returning();
   const amenityId = (slug: string) => amenities.find((a) => a.slug === slug)!.id;
 

@@ -2,6 +2,9 @@
   "name": "co-space",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "e2e": "playwright test",
@@ -12,6 +15,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local src/db/migrate.mts",
+    "db:setup": "tsx --env-file-if-exists=.env.local src/db/setup.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.ts",
     "db:start": "tsx scripts/local-db.mts",
     "db:reset": "tsx --env-file-if-exists=.env.local src/db/reset.mts",

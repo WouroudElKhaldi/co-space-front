@@ -35,10 +35,23 @@ The tests run in their own database, `<name>_test` on the same server. It is cre
 ## Settings
 Copy `.env.example`; the comments say what each value is for. Nothing is needed to develop except `DATABASE_URL`: without a Resend key, emails (sign-up links, booking notices) are printed in the terminal. Production needs `BETTER_AUTH_SECRET` and `RESEND_API_KEY`, and the app refuses to start without them.
 
+## The live site
+Vercel deploys `main`; the API is part of the same app. Before a push that adds a migration, run it on the live database first:
+
+```powershell
+$env:DATABASE_URL = "the live connection string"
+npm run db:migrate
+npm run db:setup       # new database only
+Remove-Item Env:DATABASE_URL
+```
+
+Never use `db:seed` there: it empties the tables and makes accounts with a known password. It and `db:reset` refuse any database that is not on this computer.
+
 ## Useful commands
 | Command | What it does |
 | --- | --- |
 | `npm run db:generate -- --name x` | Writes a migration after a change in `src/db/schema` |
+| `npm run db:setup` | Adds the cities and amenities a new database needs, and nothing else. For the live site; safe to run again |
 | `npm run db:reset` | Empties the local database (then run `db:migrate` and `db:seed`) |
 | `npm run admin:make -- email` | Makes an existing user an admin |
 | `npm run openapi` | Rebuilds `docs/openapi.json` after a route or schema change (a test fails when it is stale) |
