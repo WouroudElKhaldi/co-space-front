@@ -29,7 +29,6 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         <div>
           <h1 className="xl">{t("title")}</h1>
           <p className="lead">{t("lead")}</p>
-        </div>
         <dl>
           <div>
             <dt>{t("email")}</dt>
@@ -47,17 +46,15 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
             <dt>{t("today")}</dt>
             <dd>{t("todayText")}</dd>
           </div>
-        </dl>
-      </section>
-
-      <section className="ct">
-        <div className="ph">
-          <Photo src={SITE_PHOTO.contact} sizes="(max-width: 900px) 100vw, 40vw" priority />
+          </dl>
         </div>
         <ContactForm initialTopic={initial} />
       </section>
 
       <section className="mpw">
+        <div className="ph">
+          <Photo src={SITE_PHOTO.contact} sizes="(max-width: 900px) 100vw, 34vw" />
+        </div>
         <div id="mp">
           <PlaceMap lng={35.8365} lat={34.4405} label={t("mapLabel")} />
         </div>
