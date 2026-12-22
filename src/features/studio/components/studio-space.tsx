@@ -2,10 +2,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PageHeader, Panel, Tiles, TilesLoading, type Tile } from "@/components/site/dash-parts";
+import { Icon } from "@/components/ui/icon";
 import { clockOf } from "@/components/ui/clock";
 import { addDays, dayIn } from "@/components/ui/day";
 import { PlanEditor } from "@/features/owners/components/plan-editor";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 type Row = {
   id: string;
@@ -36,9 +38,8 @@ export function StudioSpace({ slug, name }: { slug: string; name: string }) {
   }, []);
   return (
     <>
-      <p className="crumb" data-tour="studio-back"><Link href="/studio">← {t("back")}</Link></p>
-      <h1 className="xl">{name}</h1>
-      <div className="chips" role="tablist" data-tour="studio-tabs">
+      <PageHeader title={name} lead={t("lead")} back={{ href: "/studio", label: t("back"), tour: "studio-back" }} />
+      <div className="tabs" role="tablist" data-tour="studio-tabs">
         {(["today", "plan"] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>
         ))}
@@ -152,52 +153,56 @@ function DayView({ slug }: { slug: string }) {
   const confirmed = (rows ?? []).filter((r) => r.status === "confirmed");
   const next = date === today ? confirmed.find((r) => new Date(r.startsAt).getTime() > now) : undefined;
   const full = days.find((d) => d.date === date);
-  const tiles: { k: string; v: string; hot?: boolean; sub?: string }[] = [
-    { k: "tileWaiting", v: String(queue.length), hot: queue.length > 0 },
-    { k: "tileConfirmed", v: String(confirmed.length) },
-    { k: "tilePlaces", v: String(confirmed.reduce((n, r) => n + r.seats, 0)) },
-    { k: "tileFull", v: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
-    { k: "tileNext", v: next ? clockOf(next.startsAt, tz) : "–", sub: next?.memberName.split(" ")[0] },
+  // A quiet place fills only a few percent of its day, so the chart zooms in until its tallest bar can be read.
+  const peak = Math.max(0, ...days.map((d) => d.occupancy));
+  const top = [0.05, 0.1, 0.25, 0.5].find((x) => peak <= x) ?? 1;
+  const tiles: Tile[] = [
+    { label: t("tileWaiting"), value: queue.length, hot: queue.length > 0 },
+    { label: t("tileConfirmed"), value: confirmed.length },
+    { label: t("tilePlaces"), value: confirmed.reduce((n, r) => n + r.seats, 0) },
+    { label: t("tileFull"), value: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
+    { label: t("tileNext"), value: next ? clockOf(next.startsAt, tz) : "–", note: next?.memberName.split(" ")[0] },
   ];
   const row = (b: Row, showDate?: boolean) => <BookingRow key={b.id} b={b} tz={tz} locale={locale} busy={busy === b.id} onAnswer={answer} showDate={showDate} />;
 
   return (
     <>
-      <ul className="tiles" aria-label={t("summary")} data-tour="studio-tiles">
-        {tiles.map((x) => (
-          <li key={x.k} className={x.hot ? "hot" : ""}>
-            <b className="num">{x.v}</b>
-            <span>{t(x.k)}{x.sub ? ` · ${x.sub}` : ""}</span>
-          </li>
-        ))}
-      </ul>
+      {rows ? <Tiles label={t("summary")} tiles={tiles} tour="studio-tiles" /> : <TilesLoading n={5} />}
+      {error && <p className="note bad" role="alert">{error}</p>}
       {queue.length > 0 && (
-        <section className="queue" aria-label={t("queueTitle")} data-tour="studio-queue">
-          <h2 className="md">{t("queueTitle")}</h2>
+        <section className="block" aria-label={t("queueTitle")} data-tour="studio-queue">
+          <h2 className="hd2">{t("queueTitle")} <i className="count num">{queue.length}</i></h2>
           <ul className="rows">{queue.map((b) => row(b, true))}</ul>
         </section>
       )}
-      <div className="daynav" data-tour="studio-daynav">
-        <button className="btn soft" onClick={() => setPicked(addDays(date, -1))} aria-label={t("prev")}>‹</button>
-        <b>{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`))}</b>
-        <button className="btn soft" onClick={() => setPicked(addDays(date, 1))} aria-label={t("next")}>›</button>
-        <button className="btn soft" data-tour="studio-today-button" onClick={() => setPicked(null)}>{t("today")}</button>
-      </div>
-      {error && <p className="note bad" role="alert">{error}</p>}
-      {rows?.length === 0 && <div className="empty"><p>{t("nothing")}</p></div>}
-      <ul className="rows" data-tour="studio-day-list">{(rows ?? []).map((b) => row(b))}</ul>
-
-      <h2 className="md sub">{t("howFull")}</h2>
-      <div className="bars" role="img" aria-label={t("howFull")} data-tour="studio-howfull">
-        {days.map((d) => (
-          <div key={d.date} className={`bar ${d.date === today ? "today" : d.date > today ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
-            <em className="num">{d.occupancy > 0 ? Math.round(d.occupancy * 100) : ""}</em>
-            <i style={{ height: `${d.occupancy * 100}%` }} />
-            <span className="num">{d.date.slice(8)}</span>
+      <Panel
+        title={new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`))}
+        note={t("dayTitle")}
+        action={
+          <div className="daynav" data-tour="studio-daynav">
+            <button className="btn soft sq" onClick={() => setPicked(addDays(date, -1))} aria-label={t("prev")}><Icon name="left" flip /></button>
+            <button className="btn soft" data-tour="studio-today-button" disabled={date === today} onClick={() => setPicked(null)}>{t("today")}</button>
+            <button className="btn soft sq" onClick={() => setPicked(addDays(date, 1))} aria-label={t("next")}><Icon name="right" flip /></button>
           </div>
-        ))}
-      </div>
-      <p className="legend"><span><i style={{ background: "var(--hot)" }} />{t("past")}</span><span><i style={{ background: "color-mix(in srgb, var(--hot) 45%, var(--bg))" }} />{t("ahead")}</span><span>{t("scale")}</span></p>
+        }
+      >
+        {!rows && !error && <p className="none">{t("loading")}</p>}
+        {rows?.length === 0 && <p className="none">{t("nothing")}</p>}
+        <ul className="rows flat" data-tour="studio-day-list">{(rows ?? []).map((b) => row(b))}</ul>
+      </Panel>
+
+      <Panel title={t("howFull")} note={t("scale", { n: top * 100 })}>
+        <div className="bars" role="img" aria-label={t("howFull")} data-tour="studio-howfull">
+          {days.map((d) => (
+            <div key={d.date} className={`bar ${d.date === today ? "today" : d.date > today ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
+              <em className="num">{d.occupancy > 0 ? Math.max(1, Math.round(d.occupancy * 100)) : ""}</em>
+              <i style={{ "--v": d.occupancy / top } as React.CSSProperties} />
+              <span className="num">{d.date.slice(8)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="legend"><span><i style={{ background: "var(--hot)" }} />{t("past")}</span><span><i style={{ background: "color-mix(in srgb, var(--hot) 45%, var(--bg))" }} />{t("ahead")}</span></p>
+      </Panel>
     </>
   );
 }

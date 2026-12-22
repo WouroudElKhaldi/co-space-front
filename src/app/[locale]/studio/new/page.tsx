@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageHeader } from "@/components/site/dash-parts";
 import { guard } from "@/components/site/guard";
 import { NewSpaceForm } from "@/features/studio/components/new-space-form";
 import "@/styles/pages/account.css";
@@ -17,8 +18,7 @@ export default async function NewSpacePage({ params }: { params: Promise<{ local
   const t = await getTranslations("studio.new");
   return (
     <main id="main" className="p-account">
-      <h1 className="xl">{t("title")}</h1>
-      <p className="lead">{t("lead")}</p>
+      <PageHeader title={t("title")} lead={t("lead")} />
       <NewSpaceForm />
     </main>
   );

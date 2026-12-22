@@ -305,9 +305,9 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
   const people = total.reduce((a, r) => a + r.cap, 0);
   const unit = room ? (room.unit ?? KIND_INFO[room.kind].unit) : "seat";
 
+  if (!loaded) return <p className="note">{t("loading")}</p>;
   return (
     <section className="stu">
-      {!loaded && <p className="note">{t("loading")}</p>}
       <div className="tb">
         <div className="chips" data-tour="plan-floors">
           {floors.map((_, i) => (
@@ -342,7 +342,7 @@ export function PlanEditor({ studio }: { studio?: { slug: string } }) {
             <h2>{t("addRoom")}</h2>
             <div className="addg" data-tour="plan-add-room">
               {ROOM_KINDS.map((k) => (
-                <button key={k} className={KIND_INFO[k].dark ? "dk" : ""} style={{ background: `var(${KIND_INFO[k].fill})` }} onClick={() => add(k)}>
+                <button key={k} className={KIND_INFO[k].dark ? "dk" : ""} style={{ "--k": `var(${KIND_INFO[k].fill})` } as React.CSSProperties} onClick={() => add(k)}>
                   {tp(`kinds.${k}`)}
                 </button>
               ))}

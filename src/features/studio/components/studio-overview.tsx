@@ -2,21 +2,41 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Panel, Tiles, TilesLoading, type Tile } from "@/components/site/dash-parts";
 import { Link } from "@/i18n/navigation";
+import { MySpaces, type SpaceNumbers } from "./my-spaces";
 import { money } from "@/features/spaces/components/types";
 
 type Overview = {
   currency: string;
   totals: { todayBookings: number; todayPeople: number; weekBookings: number; weekRevenueCents: number; waitingForAnswer: number };
+  spaces: SpaceNumbers[];
   upcoming: { id: string; spaceSlug: string; spaceName: string; memberName: string; roomName: string | null; startsAt: string; endsAt: string; people: number; status: string }[];
   reviews: { spaceSlug: string; spaceName: string; rating: number; text: string | null; memberName: string; createdAt: string }[];
 };
 
-/** Numbers and the next things to deal with, across all of an owner's spaces. It shows nothing until the data arrives. */
+/** Numbers and the next things to deal with, across all of an owner's spaces. The requests come first, because people are waiting on them. */
 export function StudioOverview() {
   const t = useTranslations("studio.overview");
+  const ts = useTranslations("studio.space");
   const locale = useLocale();
   const [data, setData] = useState<Overview | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const reload = () =>
+    fetch(`/api/v1/studio/overview?locale=${locale}`)
+      .then((r) => (r.ok ? (r.json() as Promise<Overview>) : null))
+      .then((d) => d && setData(d))
+      .catch(() => {});
+
+  const answer = async (id: string, action: "confirm" | "decline") => {
+    setBusy(id);
+    const res = await fetch(`/api/v1/bookings/${id}/decision`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }) }).catch(() => null);
+    setError(res?.ok ? "" : res?.status === 409 ? ts("answerGone") : ts("answerFailed"));
+    await reload();
+    setBusy(null);
+  };
 
   useEffect(() => {
     let live = true;
@@ -33,66 +53,92 @@ export function StudioOverview() {
     };
   }, [locale]);
 
-  if (!data) return null;
+  if (!data)
+    return (
+      <>
+        <TilesLoading n={4} />
+        <MySpaces key="spaces" />
+      </>
+    );
   const { totals: x } = data;
   const when = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-  const tiles: [string, string, boolean?][] = [
-    [t("today"), String(x.todayBookings)],
-    [t("people"), String(x.todayPeople)],
-    [t("week"), money(x.weekRevenueCents, data.currency, locale)],
-    [t("waiting"), String(x.waitingForAnswer), x.waitingForAnswer > 0],
+  const tiles: Tile[] = [
+    { label: t("waiting"), value: x.waitingForAnswer, hot: x.waitingForAnswer > 0 },
+    { label: t("today"), value: x.todayBookings },
+    { label: t("people"), value: x.todayPeople },
+    { label: t("week"), value: money(x.weekRevenueCents, data.currency, locale), note: ts("weekNote", { n: x.weekBookings }) },
   ];
 
+  const waiting = data.upcoming.filter((b) => b.status === "held");
+  const coming = data.upcoming.filter((b) => b.status !== "held");
+
   return (
-    <section className="ov" aria-label={t("title")}>
-      <div className="ovt">
-        {tiles.map(([label, value, hot]) => (
-          <div key={label} className={hot ? "tile hot" : "tile"}>
-            <b className="num">{value}</b>
-            <span>{label}</span>
-          </div>
-        ))}
-      </div>
+    <>
+      <Tiles label={t("title")} tiles={tiles} />
+      <section className="block">
+        <h2 className="hd2">
+          {t("requests")} {waiting.length > 0 && <i className="count num">{waiting.length}</i>}
+        </h2>
+        {error && <p className="note bad" role="alert">{error}</p>}
+        {waiting.length === 0 ? (
+          <p className="none card">{t("noRequests")}</p>
+        ) : (
+          <ul className="rows">
+            {waiting.map((b) => (
+              <li key={b.id} className="row">
+                <div className="what">
+                  <b>{b.memberName}</b>
+                  <span>{b.roomName ? `${b.spaceName} · ${b.roomName}` : b.spaceName}</span>
+                </div>
+                <div className="when">{when(b.startsAt)}</div>
+                <div className="side">
+                  <button type="button" className="btn" disabled={busy === b.id} onClick={() => void answer(b.id, "confirm")}>
+                    {t("yes")}
+                  </button>
+                  <button type="button" className="btn soft" disabled={busy === b.id} onClick={() => void answer(b.id, "decline")}>
+                    {t("no")}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <MySpaces key="spaces" numbers={data.spaces} currency={data.currency} />
       <div className="duo">
-        <div className="box">
-          <h2>{t("coming")}</h2>
-          {data.upcoming.length === 0 && <p className="note">{t("nothing")}</p>}
-          <ul>
-            {data.upcoming.map((b) => (
+        <Panel title={t("coming")}>
+          {coming.length === 0 && <p className="none">{t("nothing")}</p>}
+          <ul className="lines">
+            {coming.map((b) => (
               <li key={b.id}>
                 <div>
                   <b>{b.memberName}</b>
-                  <span>
-                    {b.spaceName}
-                    {b.roomName ? ` · ${b.roomName}` : ""}
-                  </span>
+                  <span>{b.roomName ? `${b.spaceName} · ${b.roomName}` : b.spaceName}</span>
                 </div>
-                <div className="r">
-                  <span>{when(b.startsAt)}</span>
-                  {b.status === "held" && <i className="st held">{t("held")}</i>}
-                </div>
+                <time dateTime={b.startsAt}>{when(b.startsAt)}</time>
               </li>
             ))}
           </ul>
-        </div>
-        <div className="box">
-          <h2>{t("reviews")}</h2>
-          {data.reviews.length === 0 && <p className="note">{t("noReviews")}</p>}
-          <ul>
+        </Panel>
+        <Panel title={t("reviews")}>
+          {data.reviews.length === 0 && <p className="none">{t("noReviews")}</p>}
+          <ul className="lines">
             {data.reviews.map((r, i) => (
               <li key={i}>
                 <div>
-                  <b>
-                    {r.memberName} <span className="star">{"★".repeat(Math.round(r.rating))}</span>
-                  </b>
-                  {r.text && <span>{r.text}</span>}
+                  <b><bdi>{r.memberName}</bdi></b>
+                  {r.text && <span dir="auto">{r.text}</span>}
+                  <Link href={`/studio/${r.spaceSlug}`}>{r.spaceName}</Link>
                 </div>
-                <Link href={`/studio/${r.spaceSlug}`}>{r.spaceName}</Link>
+                <span className="star" role="img" aria-label={ts("stars", { n: Math.round(r.rating) })}>
+                  {"★".repeat(Math.round(r.rating))}
+                  <i>{"★".repeat(5 - Math.round(r.rating))}</i>
+                </span>
               </li>
             ))}
           </ul>
-        </div>
+        </Panel>
       </div>
-    </section>
+    </>
   );
 }
