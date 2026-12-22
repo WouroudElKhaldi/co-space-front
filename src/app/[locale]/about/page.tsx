@@ -118,7 +118,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
 
       <section className="sec end">
-        <p className="lead" style={{ maxWidth: "20em" }}>
+        <p className="md">
           {t("end.text")}
         </p>
         <span className="chips">
