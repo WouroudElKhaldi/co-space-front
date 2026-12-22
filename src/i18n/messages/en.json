@@ -23,7 +23,15 @@
     "bellUnread": "Notifications, {n} new",
     "studio": "Studio",
     "admin": "Admin",
-    "account": "Account"
+    "account": "Account",
+    "themeShort": "Light or dark",
+    "blurb": {
+      "spaces": "Every space, with its floor plan and prices",
+      "events": "Talks, workshops and quiet evenings",
+      "owners": "List your space and manage bookings",
+      "about": "Who we are and what we promise",
+      "contact": "Write to us, a person answers"
+    }
   },
   "cities": {
     "all": "All of Lebanon",
@@ -77,9 +85,7 @@
     ],
     "today": {
       "title": "Where are you working today?",
-      "all": "All spaces",
-      "prev": "Previous spaces",
-      "next": "More spaces"
+      "all": "All spaces"
     },
     "fromPrice": "From {price} an hour",
     "kinds": {
