@@ -19,7 +19,7 @@ type Item = { href: string; label: string; icon: IconName; match?: (p: string) =
 type Group = { title: string; items: Item[] };
 
 /** The frame of the owner studio and the admin desk: a side menu, a top bar, and the page. On a phone the menu opens from a button. */
-export function DashShell({ kind, children }: { kind: "studio" | "admin"; children: React.ReactNode }) {
+export function DashShell({ kind, admin, hosting, children }: { kind: "studio" | "admin"; /** Admins keep the admin menu everywhere; while hosting, their studio is listed below it. */ admin: boolean; hosting: boolean; children: React.ReactNode }) {
   const t = useTranslations("dash");
   const locale = useLocale();
   const path = usePathname();
@@ -34,7 +34,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
   const visiting = me?.role === "admin" && mine && slug && slug !== "new" && !mine.includes(slug) ? slug : null;
 
   useEffect(() => {
-    if (kind !== "studio") return;
+    if (kind !== "studio" && !hosting) return;
     let live = true;
     fetch("/api/v1/me/spaces")
       .then((r) => (r.ok ? r.json() : null))
@@ -43,7 +43,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
     return () => {
       live = false;
     };
-  }, [kind]);
+  }, [kind, hosting]);
 
   // The space you are in opens to show its own pages.
   const spaceItem = (s: Mine): Item => {
@@ -52,25 +52,33 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
     if (may(s.access, "ai.connect")) sub.push({ href: `${href}/ai`, label: t("ai"), icon: "chat" });
     return { href, label: s.name, icon: "place", match: (p) => p === href || p === `${href}/setup`, sub: path === href || path.startsWith(`${href}/`) ? sub : undefined };
   };
+  const studio = !admin || hosting;
   const groups: Group[] = [
-    kind === "studio"
-      ? {
-          title: t("manage"),
-          items: [
-            { href: "/studio", label: t("overview"), icon: "grid", match: (p) => p === "/studio" },
-            { href: "/studio/new", label: t("newSpace"), icon: "plus" },
-          ],
-        }
-      : {
-          title: t("manage"),
-          items: [
-            { href: "/admin", label: t("desk"), icon: "grid", match: (p) => p === "/admin" },
-            { href: "/admin/people", label: t("people"), icon: "user" },
-            { href: "/admin/settings", label: t("settings"), icon: "sliders" },
-            { href: "/admin/ai", label: t("ai"), icon: "chat" },
-          ],
-        },
-    ...(spaces.length ? [{ title: t("yourSpaces"), items: spaces.map(spaceItem) }] : []),
+    ...(admin
+      ? [
+          {
+            title: t("admin"),
+            items: [
+              { href: "/admin", label: t("desk"), icon: "grid", match: (p) => p === "/admin" },
+              { href: "/admin/people", label: t("people"), icon: "user" },
+              { href: "/admin/settings", label: t("settings"), icon: "sliders" },
+              { href: "/admin/ai", label: t("ai"), icon: "chat" },
+            ],
+          } satisfies Group,
+        ]
+      : []),
+    ...(studio
+      ? [
+          {
+            title: admin ? t("studio") : t("manage"),
+            items: [
+              { href: "/studio", label: t("overview"), icon: "grid", match: (p) => p === "/studio" },
+              { href: "/studio/new", label: t("newSpace"), icon: "plus" },
+            ],
+          } satisfies Group,
+        ]
+      : []),
+    ...(studio && spaces.length ? [{ title: t("yourSpaces"), items: spaces.map(spaceItem) }] : []),
     {
       title: t("you"),
       items: [
@@ -84,7 +92,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
   const all = groups.flatMap((g) => g.items.flatMap((i) => [i, ...(i.sub ?? [])]));
   const here = all.filter(on).at(-1);
   // The phone's bottom bar: the two main pages of this area, then the person's own. Everything else is under "More".
-  const tabs = [all[0]!, spaces.length ? groups[1]!.items[0]! : all[1]!, ...groups.at(-1)!.items.filter((i) => i.href !== "/notifications")];
+  const tabs = [all[0]!, !admin && spaces.length ? groups[1]!.items[0]! : all[1]!, ...groups.at(-1)!.items.filter((i) => i.href !== "/notifications")];
 
   const switchTheme = () => {
     const root = document.documentElement;
@@ -142,7 +150,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
               </>
             )}
           </p>
-          {other && kind === "studio" && !visiting && <ModeSwitch to={other} className="ms" />}
+          {other && !visiting && <ModeSwitch to={other} className="ms" />}
           <Link className="vs" href="/">
             {t("viewSite")}
             <Icon name="external" />
