@@ -36,11 +36,6 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
 
   return (
     <main id="main" className="p-events">
-      <div className="hd">
-        <h1 className="xl">{t("title")}</h1>
-        <p className="lead">{t("lead")}</p>
-      </div>
-
       <EventsBrowser featured={(lead as EventItem | null) ?? null} initial={JSON.parse(JSON.stringify(list))} initialCalendar={calendar.days} initialMonth={month} />
 
       <section className="give">

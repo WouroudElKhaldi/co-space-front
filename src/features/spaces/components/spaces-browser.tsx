@@ -38,7 +38,10 @@ export function SpacesBrowser({ spaces, initialCity, initialKind }: Props) {
 
   return (
     <>
-      <div className="hd">
+      <div className="cover">
+        <div className="pic">
+          <Photo src={ROOM_PHOTO.open} sizes="100vw" priority />
+        </div>
         <h1 className="xl">{t("title")}</h1>
         <div className="chips">
           {(["", ...CITIES] as const).map((c) => (

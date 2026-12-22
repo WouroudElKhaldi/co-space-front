@@ -4,9 +4,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
-import { eventPhoto } from "@/content/photos";
+import { eventPhoto, SITE_PHOTO } from "@/content/photos";
 import { EventDialog } from "./event-dialog";
-import { cityOf, dayNumber, dayTitle, monthName, monthShape, monthTitle, shiftMonth, timeOf, titleOf, todayInBeirut, weekday, bodyOf } from "./format";
+import { cityOf, dayNumber, dayTitle, monthName, monthShape, monthTitle, shiftMonth, timeOf, titleOf, todayInBeirut, weekday } from "./format";
 import { RsvpButton, SeatsLine } from "./rsvp-button";
 import { EVENT_KINDS, type EventItem, type EventKind } from "./types";
 import { useRsvp } from "./use-rsvp";
@@ -112,34 +112,31 @@ export function EventsBrowser({ featured, initial, initialCalendar, initialMonth
 
   return (
     <>
+      <section className="cover">
+        <div className="pic">
+          <Photo src={hero ? eventPhoto(hero) : SITE_PHOTO.eventsHall} sizes="100vw" priority />
+        </div>
+        <h1 className="xl">{t("title")}</h1>
+        <p className="lead">{t("lead")}</p>
+      </section>
       {hero && (
         <section className="hero">
-          <div className="ph">
-            <Photo src={eventPhoto(hero)} sizes="100vw" priority />
+          <p className="date">
+            <b className="num">{dayNumber(hero.startsAt)}</b>
+            {monthName(hero.startsAt, locale)}
+          </p>
+          <div>
+            <h2 className="md">{titleOf(hero, locale)}</h2>
+            <p>
+              {weekday(hero.startsAt, locale)}, <span className="num">{timeOf(hero.startsAt, locale)} – {timeOf(hero.endsAt, locale)}</span> · {hero.spaceName}, {cityOf(hero, locale)}
+            </p>
           </div>
-          <div className="bx">
-            <p className="date">
-              <b className="num">{dayNumber(hero.startsAt)}</b>
-              {monthName(hero.startsAt, locale)}
-            </p>
-            <p className="at">
-              {weekday(hero.startsAt, locale)}, <span className="num">{timeOf(hero.startsAt, locale)} – {timeOf(hero.endsAt, locale)}</span>
-              <br />
-              {hero.spaceName}, {cityOf(hero, locale)}
-            </p>
-            <div>
-              <h2 className="lg">{titleOf(hero, locale)}</h2>
-              <p className="lead">{bodyOf(hero, locale)}</p>
-            </div>
-            <div className="ft">
-              <SeatsLine event={hero} />
-              <span style={{ display: "flex", gap: "1.2rem", alignItems: "center", flexWrap: "wrap" }}>
-                <button className="lk" onClick={() => show(hero)}>
-                  {t("details")}
-                </button>
-                <RsvpButton event={hero} busy={rsvp.busy === hero.id} onToggle={rsvp.toggle} />
-              </span>
-            </div>
+          <SeatsLine event={hero} />
+          <div className="ft">
+            <button className="lk" onClick={() => show(hero)}>
+              {t("details")}
+            </button>
+            <RsvpButton event={hero} busy={rsvp.busy === hero.id} onToggle={rsvp.toggle} />
           </div>
         </section>
       )}
