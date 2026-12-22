@@ -1076,8 +1076,8 @@
   },
   "assistant": {
     "title": "Connect your AI",
-    "lead": "Make a key and connect Claude, ChatGPT or any app that supports MCP to this space. It sees what you can see, nothing more.",
-    "leadAdmin": "Make a key and connect Claude, ChatGPT or any app that supports MCP to the admin desk.",
+    "lead": "Make a key and connect Claude, Cursor or any app that takes an MCP key to this space. It sees what you can see, nothing more.",
+    "leadAdmin": "Make a key and connect Claude, Cursor or any app that takes an MCP key to the admin desk.",
     "back": "Back to the space",
     "newKey": "New key",
     "newKeyNote": "One for each app, so you can stop one without the others.",

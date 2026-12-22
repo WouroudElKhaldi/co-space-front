@@ -75,6 +75,7 @@
   /* the team */
   .note.good { color: var(--good); font-weight: 600; }
   .hdr { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+  .who span bdi { overflow-wrap: anywhere; }
   .hdr p { color: var(--muted); }
   .hdr .hd2 { margin-bottom: .2rem; }
   .who b .st { margin-inline-start: .35rem; font-style: normal; }
@@ -90,11 +91,11 @@
   .folds details[open] summary svg { rotate: 45deg; }
   .folds details > :not(summary) { padding: 0 1.25rem 1.25rem; max-width: none; }
   .folds details > p { color: var(--muted); }
-  .folds .sform { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .folds .sform { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
   .folds .sform > :is(.perms, .mf, .hint) { grid-column: 1 / -1; }
   .sform .perms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: 0; background: none; box-shadow: none; }
   .sform .perms legend { font-size: .875rem; font-weight: 600; font-family: inherit; }
-  .perms label { display: flex; align-items: flex-start; gap: .7rem; padding: .75rem; border-radius: var(--rs); box-shadow: var(--hair); cursor: pointer; }
+  .sform .perms label { display: flex; align-items: flex-start; gap: .7rem; padding: .75rem; border-radius: var(--rs); box-shadow: var(--hair); cursor: pointer; }
   .perms label:has(:checked) { background: var(--tint); box-shadow: 0 0 0 1px var(--tint-line); }
   .perms label:has(:disabled) { opacity: .6; cursor: default; }
   .perms :is(b, small) { display: block; }

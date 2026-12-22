@@ -113,11 +113,10 @@ export function KeyManager({ kind, api, mcpUrl, here }: { kind: "space" | "admin
             ))}
           </ul>
         </Panel>
-        {kind === "space" && (
+        {apps.length > 0 && (
           <Panel title={t("apps")} note={t("appsNote")}>
             <CopyField label={t("address")} value={mcpUrl} />
-            {keys && apps.length === 0 && <p className="none">{t("noApps")}</p>}
-            <ul className="keys">
+                        <ul className="keys">
               {apps.map((a) => (
                 <li key={a.id}>
                   <div><b>{a.name ?? t("someApp")}</b><span>{t("connected", { when: when(a.connectedAt) })}</span></div>

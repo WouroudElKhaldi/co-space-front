@@ -66,7 +66,7 @@ export function StudioSpace({ slug, name, access }: { slug: string; name: string
         ))}
       </div>
       {/* Both stay mounted, so unsaved floor edits survive a look at today's bookings. */}
-      {views.includes("today") && <div hidden={tab !== "today"}><DayView slug={slug} answers={may(access, "bookings.manage")} /></div>}
+      {views.includes("today") && <div hidden={tab !== "today"}><DayView slug={slug} answers={may(access, "bookings.manage")} numbers={may(access, "reports.view")} /></div>}
       {views.includes("plan") && <div hidden={tab !== "plan"} className="p-owners"><PlanEditor studio={{ slug }} /></div>}
       {views.length === 0 && <p className="none card">{t("noAccess")}</p>}
     </>
@@ -107,7 +107,7 @@ const get = async <T,>(url: string): Promise<{ status: number; body: T | null }>
   return { status: res?.status ?? 0, body: res?.ok ? ((await res.json()) as T) : null };
 };
 
-function DayView({ slug, answers }: { slug: string; answers: boolean }) {
+function DayView({ slug, answers, numbers }: { slug: string; answers: boolean; numbers: boolean }) {
   const t = useTranslations("studio.space");
   const locale = useLocale();
   const router = useRouter();
@@ -133,21 +133,21 @@ function DayView({ slug, answers }: { slug: string; answers: boolean }) {
     void Promise.all([
       get<{ timezone: string; items: Row[] }>(`${base}/bookings?date=${date}`),
       get<{ items: Row[] }>(`${base}/bookings?from=${today}&to=${addDays(today, 30)}&status=held`),
-      get<{ timezone: string; days: DayStat[] }>(`${base}/stats?from=${addDays(today, -13)}&to=${addDays(today, 15)}`),
+      numbers ? get<{ timezone: string; days: DayStat[] }>(`${base}/stats?from=${addDays(today, -13)}&to=${addDays(today, 15)}`) : null,
     ]).then(([day, held, stats]) => {
       if (!live || id !== latest.current) return;
-      if ([day, held, stats].some((r) => r.status === 401)) return router.replace(`/sign-in?next=${encodeURIComponent(`/studio/${slug}`)}`);
+      if ([day, held, stats].some((r) => r?.status === 401)) return router.replace(`/sign-in?next=${encodeURIComponent(`/studio/${slug}`)}`);
       if (!day.body) return setError(t("loadFailed"));
       setError("");
       setTz(day.body.timezone);
       setRows(day.body.items.filter((r) => r.status === "held" || r.status === "confirmed"));
       if (held.body) setQueue(held.body.items);
-      if (stats.body) setDays(stats.body.days);
+      if (stats?.body) setDays(stats.body.days);
     });
     return () => {
       live = false;
     };
-  }, [base, date, today, refresh, slug, router, t]);
+  }, [base, date, today, refresh, slug, router, t, numbers]);
 
   // The page stays live: it asks again every half minute and the moment the tab comes back into view.
   useEffect(() => {
@@ -182,14 +182,14 @@ function DayView({ slug, answers }: { slug: string; answers: boolean }) {
     { label: t("tileWaiting"), value: queue.length, hot: queue.length > 0 },
     { label: t("tileConfirmed"), value: confirmed.length },
     { label: t("tilePlaces"), value: confirmed.reduce((n, r) => n + r.seats, 0) },
-    { label: t("tileFull"), value: full ? `${Math.round(full.occupancy * 100)}%` : "–" },
+    ...(numbers ? [{ label: t("tileFull"), value: full ? `${Math.round(full.occupancy * 100)}%` : "–" }] : []),
     { label: t("tileNext"), value: next ? clockOf(next.startsAt, tz) : "–", note: next?.memberName.split(" ")[0] },
   ];
   const row = (b: Row, showDate?: boolean) => <BookingRow key={b.id} b={b} tz={tz} locale={locale} busy={busy === b.id} onAnswer={answers ? answer : undefined} showDate={showDate} />;
 
   return (
     <>
-      {rows ? <Tiles label={t("summary")} tiles={tiles} tour="studio-tiles" /> : <TilesLoading n={5} />}
+      {rows ? <Tiles label={t("summary")} tiles={tiles} tour="studio-tiles" /> : <TilesLoading n={numbers ? 5 : 4} />}
       {error && <p className="note bad" role="alert">{error}</p>}
       {queue.length > 0 && (
         <section className="block" aria-label={t("queueTitle")} data-tour="studio-queue">
@@ -213,18 +213,20 @@ function DayView({ slug, answers }: { slug: string; answers: boolean }) {
         <ul className="rows flat" data-tour="studio-day-list">{(rows ?? []).map((b) => row(b))}</ul>
       </Panel>
 
-      <Panel title={t("howFull")} note={t("scale", { n: top * 100 })}>
-        <div className="bars" role="img" aria-label={t("howFull")} data-tour="studio-howfull">
-          {days.map((d) => (
-            <div key={d.date} className={`bar ${d.date === today ? "today" : d.date > today ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
-              <em className="num">{d.occupancy > 0 ? Math.max(1, Math.round(d.occupancy * 100)) : ""}</em>
-              <i style={{ "--v": d.occupancy / top } as React.CSSProperties} />
-              <span className="num">{d.date.slice(8)}</span>
-            </div>
-          ))}
-        </div>
-        <p className="legend"><span><i style={{ background: "var(--hot)" }} />{t("past")}</span><span><i style={{ background: "color-mix(in srgb, var(--hot) 45%, var(--bg))" }} />{t("ahead")}</span></p>
-      </Panel>
+      {numbers && (
+        <Panel title={t("howFull")} note={t("scale", { n: top * 100 })}>
+          <div className="bars" role="img" aria-label={t("howFull")} data-tour="studio-howfull">
+            {days.map((d) => (
+              <div key={d.date} className={`bar ${d.date === today ? "today" : d.date > today ? "ahead" : ""}`} title={`${d.date}: ${Math.round(d.occupancy * 100)}%`}>
+                <em className="num">{d.occupancy > 0 ? Math.max(1, Math.round(d.occupancy * 100)) : ""}</em>
+                <i style={{ "--v": d.occupancy / top } as React.CSSProperties} />
+                <span className="num">{d.date.slice(8)}</span>
+              </div>
+            ))}
+          </div>
+          <p className="legend"><span><i style={{ background: "var(--hot)" }} />{t("past")}</span><span><i style={{ background: "color-mix(in srgb, var(--hot) 45%, var(--bg))" }} />{t("ahead")}</span></p>
+        </Panel>
+      )}
     </>
   );
 }

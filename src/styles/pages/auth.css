@@ -31,7 +31,7 @@
 .p-auth .alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1.5rem;margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);color:var(--muted)}
 .p-auth .alt a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;min-height:2.75rem;display:inline-flex;align-items:center}
 .p-auth .alt a:hover{text-decoration-color:var(--hot);text-decoration-thickness:2px}
-.p-auth .msg{display:grid;gap:1.1rem;justify-items:start}
+.p-auth .msg{display:grid;gap:1.1rem;justify-items:start}.p-auth .msg form{width:100%}
 .p-auth .msg p{color:var(--muted);max-width:30em}
 
 /* the picture side */
