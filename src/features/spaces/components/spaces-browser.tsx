@@ -39,7 +39,7 @@ export function SpacesBrowser({ spaces, initialCity, initialKind }: Props) {
   return (
     <>
       <div className="hd">
-        <h1 className="lg">{t("title")}</h1>
+        <h1 className="xl">{t("title")}</h1>
         <div className="chips">
           {(["", ...CITIES] as const).map((c) => (
             <button key={c} aria-pressed={c === city} onClick={() => setCity(c)}>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ROOM_KINDS, type RoomKind } from "@/components/floor-plan/room-kinds";
 import { SpacesBrowser } from "@/features/spaces/components/spaces-browser";
+import { spreadCovers } from "@/content/photos";
 import type { SpaceItem } from "@/features/spaces/components/types";
 import { listSpaces } from "@/features/spaces/service";
 import "@/styles/pages/spaces.css";
@@ -19,7 +20,7 @@ export default async function SpacesPage({ params, searchParams }: { params: Pro
   setRequestLocale(locale);
   const { city, room } = await searchParams;
   const { items } = await listSpaces({ limit: 50, locale: locale === "ar" ? "ar" : "en" });
-  const spaces = JSON.parse(JSON.stringify(items)) as SpaceItem[];
+  const spaces = spreadCovers(JSON.parse(JSON.stringify(items)) as SpaceItem[]);
 
   return (
     <main id="main" className="p-spaces">

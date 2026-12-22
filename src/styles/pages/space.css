@@ -1,9 +1,8 @@
 /* styles for the space page, all under .p-space so they never touch other pages */
-.p-space .hd{padding:clamp(1.25rem,3vw,3rem) var(--edge) clamp(1.25rem,2.2vw,2.2rem);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 3rem}
+.p-space .hd{padding:clamp(2.6rem,6vw,7rem) var(--edge) clamp(2rem,4vw,4.4rem);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.2rem 3rem}
 .p-space .hd .lead{max-width:25em}
 .p-space .facts{display:flex;flex-wrap:wrap;gap:.5rem;padding:1rem var(--edge) 0}
-.p-space .facts li{background:var(--soft);border-radius:.6rem;padding:.55rem 1.1rem;font-weight:650}
-.p-space .facts li:first-child{background:var(--p-green)}
+.p-space .facts li{padding:.4rem 0;margin-inline-end:1.8rem;font-weight:450;color:var(--muted)}
 .p-space .pics{display:grid;grid-template-columns:2.1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:.6rem;height:clamp(22rem,62vh,48rem)}
 .p-space .pics button{position:relative;overflow:hidden;border-radius:var(--r);min-width:0;min-height:0}
 .p-space .pics button:first-child{grid-row:1/3}
@@ -56,7 +55,7 @@
 .p-space .stp{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:.6rem;padding:.35rem;margin:.9rem 0;font-weight:700}
 .p-space .stp button{width:2.75rem;height:2.75rem;border-radius:.6rem;background:var(--panel);font-size:1.4rem}
 .p-space .tot{display:flex;justify-content:space-between;align-items:end;margin:1rem 0 .9rem;gap:1rem}
-.p-space .tot strong{font-size:2.3rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+.p-space .tot strong{font-family:var(--display);font-feature-settings:"lnum";font-size:2.5rem;font-weight:400;letter-spacing:-.03em;line-height:1}
 .p-space .side .btn{width:100%}
 .p-space .side .hand{background:var(--soft);padding:.9rem 1rem;border-radius:.6rem;margin:1rem 0}
 .p-space .sm{font-size:.92rem;color:var(--muted);margin-top:.8rem}
@@ -84,7 +83,8 @@
 .p-space .mt i b{display:block;height:100%;background:var(--hot)}
 .p-space .rv li{border-top:1.5px solid var(--line);padding:clamp(1.4rem,2.4vw,2.4rem) 0;display:grid;gap:1.3rem}
 .p-space .rv li:last-child{border-bottom:1.5px solid var(--line)}
-.p-space .rv .q{font-size:clamp(1.3rem,2vw,2.1rem);font-weight:600;letter-spacing:-.025em;line-height:1.28;text-wrap:pretty}
+.p-space .rv .q{font-family:var(--display);font-weight:400;text-align:start;font-size:clamp(1.5rem,2.4vw,2.6rem);letter-spacing:-.015em;line-height:1.24;text-wrap:pretty}
+.p-space .rv .q:lang(ar),[lang=ar] .p-space .rv .q{font-family:var(--sans-ar);font-weight:300}
 [lang=ar] .p-space .rv .q{letter-spacing:0;line-height:1.6}
 .p-space .rv .by{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;line-height:1.35}
 .p-space .rv button{margin-inline-start:auto;min-height:2.75rem;font-weight:650;text-decoration:underline;text-underline-offset:.3em}
@@ -96,7 +96,7 @@
 .p-space .gal .chips button{flex:none}
 .p-space .gal .xx{position:static;flex:none}
 .p-space .gg{columns:3 18rem;column-gap:.8rem;padding:.6rem var(--edge) 4rem}
-.p-space .gg button{display:block;width:100%;margin-bottom:.8rem;border-radius:1.4rem;overflow:hidden;position:relative;break-inside:avoid}
+.p-space .gg button{display:block;width:100%;margin-bottom:.8rem;border-radius:0;overflow:hidden;position:relative;break-inside:avoid}
 .p-space .gg button:nth-child(3n+1){aspect-ratio:4/5}
 .p-space .gg button:nth-child(3n+2){aspect-ratio:4/3}
 .p-space .gg button:nth-child(3n){aspect-ratio:1}
