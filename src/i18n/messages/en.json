@@ -925,7 +925,31 @@
       "unsaved": "This is only a preview. Nothing changed for visitors yet."
     },
     "lead": "Spaces to check, messages to answer, and how the platform is doing.",
-    "queue": "To deal with"
+    "queue": "To deal with",
+    "people": {
+      "title": "People",
+      "lead": "Everyone on CoSpace. Open an owner to see their dashboard.",
+      "owners": "Space owners",
+      "members": "Users",
+      "search": "Search by name, email or space",
+      "person": "Person",
+      "spaces": "Spaces",
+      "bookings": "Bookings made",
+      "joined": "Joined",
+      "open": "Open dashboard",
+      "more": "Show more",
+      "loading": "Loading…",
+      "failed": "We could not load the people.",
+      "empty": "Nobody here yet.",
+      "noMatch": "Nobody matches that search.",
+      "noSpaces": "No spaces yet",
+      "admin": "Admin",
+      "unverified": "Email not confirmed",
+      "viewing": "You are viewing the dashboard of {name}. What you change here is real.",
+      "theirs": "All their spaces",
+      "back": "Back to admin",
+      "gone": "This person does not exist."
+    }
   },
   "welcome": {
     "title": "Welcome",
@@ -973,7 +997,8 @@
     "notices": "Notifications",
     "cancel": "Cancel",
     "team": "Team",
-    "ai": "Connect your AI"
+    "ai": "Connect your AI",
+    "people": "People"
   },
   "team": {
     "title": "Team",

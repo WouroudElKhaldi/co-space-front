@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/account/components/use-me";
 import { ModeSwitch } from "@/features/account/components/mode-switch";
+import { ViewingSpace } from "@/features/admin/components/viewing";
 import { Bell } from "@/features/notifications/components/bell";
 import { type Access, may } from "@/features/team/types";
 import { signOut } from "@/lib/auth-client";
@@ -27,13 +28,17 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
   const other = me ? (me.mode === "hosting" ? "booking" : "hosting") : null;
   const drawer = useRef<HTMLDialogElement>(null);
   const [spaces, setSpaces] = useState<Mine[]>([]);
+  const [mine, setMine] = useState<string[] | null>(null);
+  // An admin inside a space that is not theirs gets a bar with the way back.
+  const slug = kind === "studio" ? path.match(/^\/studio\/([^/]+)/)?.[1] : undefined;
+  const visiting = me?.role === "admin" && mine && slug && slug !== "new" && !mine.includes(slug) ? slug : null;
 
   useEffect(() => {
     if (kind !== "studio") return;
     let live = true;
     fetch("/api/v1/me/spaces")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { items: Mine[] } | null) => live && d && setSpaces(d.items.filter((s) => s.status === "approved")))
+      .then((d: { items: Mine[] } | null) => live && d && (setSpaces(d.items.filter((s) => s.status === "approved")), setMine(d.items.map((s) => s.slug))))
       .catch(() => {});
     return () => {
       live = false;
@@ -60,6 +65,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
           title: t("manage"),
           items: [
             { href: "/admin", label: t("desk"), icon: "grid", match: (p) => p === "/admin" },
+            { href: "/admin/people", label: t("people"), icon: "user" },
             { href: "/admin/settings", label: t("settings"), icon: "sliders" },
             { href: "/admin/ai", label: t("ai"), icon: "chat" },
           ],
@@ -136,7 +142,7 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
               </>
             )}
           </p>
-          {other && kind === "studio" && <ModeSwitch to={other} className="ms" />}
+          {other && kind === "studio" && !visiting && <ModeSwitch to={other} className="ms" />}
           <Link className="vs" href="/">
             {t("viewSite")}
             <Icon name="external" />
@@ -156,7 +162,10 @@ export function DashShell({ kind, children }: { kind: "studio" | "admin"; childr
             <Icon name="out" />
           </button>
         </header>
-        <div className="dc">{children}</div>
+        <div className="dc">
+          {visiting && <ViewingSpace key={visiting} slug={visiting} />}
+          {children}
+        </div>
       </div>
       <nav className="tabbar" aria-label={t("menu")}>
         {tabs.map((i) => (

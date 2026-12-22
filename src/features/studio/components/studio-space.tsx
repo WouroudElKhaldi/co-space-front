@@ -27,7 +27,7 @@ type DayStat = { date: string; occupancy: number };
 const REFRESH_EVERY_MS = 30_000;
 
 /** One space's studio: the day's bookings with the requests to answer, how full it has been, and the floor plan. */
-export function StudioSpace({ slug, name, access }: { slug: string; name: string; access?: Access }) {
+export function StudioSpace({ slug, name, access, owner }: { slug: string; name: string; access?: Access; /** Set when an admin looks at someone else's space. */ owner?: { id: string; name: string } }) {
   const t = useTranslations("studio.space");
   const views = (["today", "plan"] as const).filter((k) => may(access, k === "plan" ? "plan.manage" : "bookings.view"));
   const [picked, setTab] = useState<"today" | "plan">("today");
@@ -44,7 +44,7 @@ export function StudioSpace({ slug, name, access }: { slug: string; name: string
       <PageHeader
         title={name}
         lead={t("lead")}
-        back={{ href: "/studio", label: t("back"), tour: "studio-back" }}
+        back={owner ? { href: `/admin/people/${owner.id}`, label: owner.name } : { href: "/studio", label: t("back"), tour: "studio-back" }}
         actions={
           <>
             <Link className="btn soft" href={`/studio/${slug}/team`}>

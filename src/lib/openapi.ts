@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { listPeopleQuery } from "@/features/admin/people";
 import { decisionBody as spaceDecisionBody, listSpacesAdminQuery } from "@/features/approvals/service";
 import { createBookingBody, decisionBody as bookingDecisionBody, listBookingsQuery, seatsQuery } from "@/features/bookings/schema";
 import { contactBody, listEnquiriesQuery, updateEnquiryBody } from "@/features/enquiries/schema";
@@ -119,6 +120,10 @@ export const operations: Op[] = [
   { method: "delete", path: "/studio/spaces/{slug}/floors/{floorId}", summary: "Delete a floor", who: "space owner or admin" },
 
   { method: "get", path: "/admin/spaces", summary: "Spaces by status, oldest first", who: "admin", query: listSpacesAdminQuery },
+  { method: "get", path: "/admin/spaces/{slug}", summary: "Whose space this is", who: "admin" },
+  { method: "get", path: "/admin/people", summary: "People who book, or people who own spaces, newest first", who: "admin", query: listPeopleQuery },
+  { method: "get", path: "/admin/people/{id}/overview", summary: "The start page of someone's studio", who: "admin", query: overviewQuery },
+  { method: "get", path: "/admin/people/{id}/spaces", summary: "Someone's spaces, without drafts", who: "admin" },
   { method: "post", path: "/admin/spaces/{slug}/decision", summary: "Approve, turn down or archive a space", who: "admin", body: spaceDecisionBody },
   { method: "get", path: "/admin/enquiries", summary: "General messages", who: "admin", query: listEnquiriesQuery },
 ];

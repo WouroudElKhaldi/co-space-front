@@ -2,13 +2,15 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Panel, Tiles, TilesLoading, type Tile } from "@/components/site/dash-parts";
+import { PageHeader, Panel, Tiles, TilesLoading, type Tile } from "@/components/site/dash-parts";
+import { ViewingBar } from "@/features/admin/components/viewing";
 import { Link } from "@/i18n/navigation";
 import { type Access, may } from "@/features/team/types";
 import { MySpaces, type SpaceNumbers } from "./my-spaces";
 import { money } from "@/features/spaces/components/types";
 
 type Overview = {
+  person?: { name: string; email: string };
   currency: string;
   totals: { todayBookings: number; todayPeople: number; weekBookings: number; weekRevenueCents: number | null; waitingForAnswer: number };
   spaces: SpaceNumbers[];
@@ -17,17 +19,22 @@ type Overview = {
 };
 
 /** Numbers and the next things to deal with, across all of an owner's spaces. The requests come first, because people are waiting on them. */
-export function StudioOverview() {
+export function StudioOverview({ person }: { /** Someone else's dashboard, for an admin. */ person?: string }) {
   const t = useTranslations("studio.overview");
   const ts = useTranslations("studio.space");
+  const tp = useTranslations("admin.people");
   const locale = useLocale();
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [access, setAccess] = useState<Record<string, Access | undefined>>({});
 
+  const url = `/api/v1/${person ? `admin/people/${encodeURIComponent(person)}` : "studio"}/overview?locale=${locale}`;
+  const spacesUrl = person ? `/api/v1/admin/people/${encodeURIComponent(person)}/spaces` : undefined;
+  const [gone, setGone] = useState(false);
+
   const reload = () =>
-    fetch(`/api/v1/studio/overview?locale=${locale}`)
+    fetch(url)
       .then((r) => (r.ok ? (r.json() as Promise<Overview>) : null))
       .then((d) => d && setData(d))
       .catch(() => {});
@@ -43,8 +50,11 @@ export function StudioOverview() {
   useEffect(() => {
     let live = true;
     const load = () =>
-      fetch(`/api/v1/studio/overview?locale=${locale}`)
-        .then((r) => (r.ok ? (r.json() as Promise<Overview>) : null))
+      fetch(url)
+        .then((r) => {
+          if (live && person && r.status === 404) setGone(true);
+          return r.ok ? (r.json() as Promise<Overview>) : null;
+        })
         .then((d) => live && d && setData(d))
         .catch(() => {});
     void load();
@@ -53,10 +63,11 @@ export function StudioOverview() {
       live = false;
       clearInterval(id);
     };
-  }, [locale]);
+  }, [url, person]);
 
-  // What I may do in each space: someone who only sees bookings gets no approve and decline buttons.
+  // What I may do in each space: someone who only sees bookings gets no approve and decline buttons. An admin may do everything.
   useEffect(() => {
+    if (person) return;
     let live = true;
     fetch("/api/v1/me/spaces")
       .then((r) => (r.ok ? (r.json() as Promise<{ items: { slug: string; access?: Access }[] }>) : null))
@@ -65,13 +76,14 @@ export function StudioOverview() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [person]);
 
+  if (gone) return <p className="none card">{tp("gone")}</p>;
   if (!data)
     return (
       <>
         <TilesLoading n={4} />
-        <MySpaces key="spaces" />
+        <MySpaces key="spaces" url={spacesUrl} />
       </>
     );
   const { totals: x } = data;
@@ -88,6 +100,12 @@ export function StudioOverview() {
 
   return (
     <>
+      {data.person && (
+        <>
+          <ViewingBar name={data.person.name} />
+          <PageHeader title={data.person.name} lead={data.person.email} back={{ href: "/admin/people", label: tp("title") }} />
+        </>
+      )}
       <Tiles label={t("title")} tiles={tiles} />
       <section className="block">
         <h2 className="hd2">
@@ -120,7 +138,7 @@ export function StudioOverview() {
           </ul>
         )}
       </section>
-      <MySpaces key="spaces" numbers={data.spaces} currency={data.currency} />
+      <MySpaces key="spaces" url={spacesUrl} numbers={data.spaces} currency={data.currency} />
       <div className="duo">
         <Panel title={t("coming")}>
           {coming.length === 0 && <p className="none">{t("nothing")}</p>}

@@ -13,7 +13,7 @@ type Mine = { slug: string; name: string; status: "draft" | "pending" | "approve
 export type SpaceNumbers = { slug: string; name: string; coverUrl: string | null; rating: number | null; reviewCount: number; weekBookings: number; weekRevenueCents: number | null };
 
 /** The spaces I listed, one line each: how the week looks, and where each one stands. The numbers fill in when they arrive. */
-export function MySpaces({ numbers = [], currency = "USD" }: { numbers?: SpaceNumbers[]; currency?: string }) {
+export function MySpaces({ numbers = [], currency = "USD", url = "/api/v1/me/spaces" }: { numbers?: SpaceNumbers[]; currency?: string; url?: string }) {
   const locale = useLocale();
   const t = useTranslations("studio.list");
   const router = useRouter();
@@ -22,7 +22,7 @@ export function MySpaces({ numbers = [], currency = "USD" }: { numbers?: SpaceNu
 
   useEffect(() => {
     let live = true;
-    fetch("/api/v1/me/spaces")
+    fetch(url)
       .then(async (r) => {
         if (!live) return;
         if (r.status === 401) return router.replace("/sign-in?next=/studio");
@@ -33,7 +33,7 @@ export function MySpaces({ numbers = [], currency = "USD" }: { numbers?: SpaceNu
     return () => {
       live = false;
     };
-  }, [router]);
+  }, [router, url]);
 
   const resubmit = async (slug: string) => {
     const res = await fetch(`/api/v1/studio/spaces/${slug}/submit`, { method: "POST" }).catch(() => null);

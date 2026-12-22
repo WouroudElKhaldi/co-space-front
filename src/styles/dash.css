@@ -1391,3 +1391,53 @@ body:has(.dash) > :is(.top, footer) {
     display: none;
   }
 }
+
+/* the admin's people page, and the bar above someone else's dashboard */
+.dash .find {
+  width: min(100%, 26rem);
+  min-height: 2.75rem;
+  margin: 0 0 1.2rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.dash .has {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash .has li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dash .has a:hover {
+  text-decoration: underline;
+}
+.dash .viewing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  margin: 0 0 1.6rem;
+  padding: 0.7rem 0.7rem 0.7rem 1.1rem;
+  border-radius: 0.625rem;
+  background: var(--soft);
+}
+[dir="rtl"] .dash .viewing {
+  padding: 0.7rem 1.1rem 0.7rem 0.7rem;
+}
+.dash .viewing p {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-weight: 600;
+}
+.dash .viewing > a:not(.btn) {
+  text-decoration: underline;
+}
