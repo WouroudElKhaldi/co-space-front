@@ -7,10 +7,11 @@
 .helpmenu{position:absolute;inset-block-end:calc(100% + .6rem);inset-inline-end:0;display:grid;min-width:14rem;padding:.4rem;border-radius:.5rem;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 40px -16px rgb(0 0 0 /.45);animation:w-in .25s var(--out) both}
 .helpmenu button,.helpmenu a{padding:.7rem .9rem;border:0;border-radius:.45rem;background:transparent;color:var(--ink);font:inherit;font-weight:650;text-align:start;text-decoration:none;cursor:pointer}.helpmenu button:hover,.helpmenu a:hover{background:var(--soft)}
 .tour{pointer-events:none}
-.tour .spot{position:fixed;z-index:29;border-radius:.5rem;box-shadow:0 0 0 200vmax rgb(12 4 8 /.6);animation:t-fade .45s var(--out) both}
+/* the veil covers the menu and the bars too, only the part being explained stays bright */
+.tour .spot{position:fixed;z-index:70;border-radius:.5rem;box-shadow:0 0 0 200vmax rgb(12 4 8 /.6);animation:t-fade .45s var(--out) both}
 .tour .ring{position:fixed;z-index:80;border-radius:.5rem;border:2px solid var(--hot);pointer-events:none;animation:t-fade .45s var(--out) both}
 @keyframes t-fade{from{opacity:0}}
-.tour .tourveil{position:fixed;z-index:29;inset:0;background:rgb(20 6 12 /.62)}
+.tour .tourveil{position:fixed;z-index:70;inset:0;background:rgb(20 6 12 /.62)}
 .tourcard{position:fixed;z-index:90;top:50%;left:50%;translate:-50% -50%;pointer-events:auto;width:min(22rem,calc(100vw - 1.5rem));padding:1.1rem 1.2rem;border-radius:.75rem;background:rgb(26 9 16 /.66);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);color:#fff1e6;border:1px solid rgb(255 255 255 /.16);box-shadow:0 1px 0 rgb(255 255 255 /.14) inset,0 24px 50px -18px rgb(0 0 0 /.7);animation:w-in .4s var(--out) both}
 .tourcard h3{margin:.3rem 0 .4rem;font-size:1.2rem}.tourcard p{margin:0 0 .8rem;line-height:1.5;font-size:.95rem;color:#fff1e6d9}
 .tourcard .btn{min-height:2.1rem;padding:.2rem .9rem;font-size:.9rem;border-radius:.45rem}.tourcard .btn.soft{background:rgb(255 255 255 /.14);color:#fff1e6}.tourcard .btn.soft:hover{background:rgb(255 255 255 /.22)}.tourcard .btn:disabled{opacity:.4;pointer-events:none}
@@ -18,6 +19,10 @@
 .tbar{height:.2rem;border-radius:.4rem;background:rgb(255 255 255 /.18);overflow:hidden}.tbar i{display:block;height:100%;background:var(--hot);transition:width .4s}
 .ttip{padding:.5rem .7rem;border-radius:.45rem;background:rgb(255 255 255 /.1);font-size:.92rem}
 .tbtns{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.tskip{margin-inline-start:auto;border:0;background:transparent;color:#fff1e6a8;font-size:.88rem;font:inherit;text-decoration:underline;cursor:pointer}
-@media(max-width:700px){.tourcard{inset-inline:.75rem;inset-block:auto .75rem;top:auto;left:.75rem;translate:none;width:auto}.help{inset-block-end:.8rem}body:has(.help){padding-bottom:4.2rem}}
+@media(max-width:700px){.tourcard{inset-inline:.75rem;inset-block:auto .75rem;top:auto;left:.75rem;translate:none;width:auto}.help{inset-block-end:.8rem}body:has(.help){padding-bottom:4.2rem}
+.tourcard[data-up]{inset-block:.75rem auto}
+.helpbtn{padding:.45rem}.helpbtn b{display:none}}
+/* room to scroll the last parts of a page clear of the card */
+body:has(.tour){padding-bottom:22rem}
 @media(prefers-reduced-motion:reduce){.tour .spot,.tour .ring,.tourcard,.tbar i,.wbar i{transition:none;animation:none}.p-welcome::before{animation:none}}
 .tourcard:focus,.tourcard:focus-visible{outline:none}

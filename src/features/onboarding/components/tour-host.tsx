@@ -10,6 +10,9 @@ import { pick, STEPS, tourAction, type Onboarding, type Step } from "../content"
 type Box = { top: number; left: number; width: number; height: number };
 const HIDDEN_ON = ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/welcome"];
 const PAD = 8;
+const GAP = 16;
+/** The sticky top bar, plus a little air. */
+const BAR = 80;
 
 /** Where a step lives, once the owner's first space is known. */
 function target(step: Step, slug: string | null) {
@@ -23,7 +26,7 @@ const whenFound = (anchor: string, wait = 4500) =>
   new Promise<Element | null>((resolve) => {
     const start = Date.now();
     const look = () => {
-      if (anchor.startsWith("plan-room")) dispatchEvent(new Event("tour:select-room"));
+      if (/^plan-(room|size)/.test(anchor)) dispatchEvent(new Event("tour:select-room"));
       const el = document.querySelector(`[data-tour="${anchor}"]`);
       if (el && (el as HTMLElement).getClientRects().length) return resolve(el);
       if (Date.now() - start > wait) return resolve(null);
@@ -48,6 +51,7 @@ export function TourHost() {
   const dir = useRef(1);
   const closed = useRef(false);
   const seen = useRef(new Set<string>());
+  const onPage = useRef<string | null>(null);
   const card = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -121,15 +125,20 @@ export function TourHost() {
         dispatchEvent(new Event("hashchange"));
       }
     }
-    void whenFound(step.anchor, dest && path !== dest.path ? 7000 : 3500).then((el) => {
+    void whenFound(step.anchor, dest && path !== dest.path ? 7000 : onPage.current === path ? 2000 : 3500).then((el) => {
       if (!live) return;
       if (!el) {
         skip();
         return;
       }
-      // The part goes high on a phone (the card takes the bottom) and a little above the middle on a desktop.
+      // This page has shown a part, so its data is in: a later part that is missing here is skipped sooner.
+      onPage.current = dest?.path ?? path;
+      // The part goes high on a phone (the card takes the bottom). On a desktop it goes a little above the middle,
+      // or right under the top bar when the card only fits below it that way.
       const r = el.getBoundingClientRect();
-      const lift = innerWidth < 700 ? 96 : Math.min(innerHeight * 0.3, Math.max(96, (innerHeight - r.height) / 2));
+      const room = (card.current?.offsetHeight ?? 260) + GAP * 2 + PAD;
+      const middle = Math.min(innerHeight * 0.3, Math.max(96, (innerHeight - r.height) / 2));
+      const lift = innerWidth < 700 ? BAR : Math.max(BAR, Math.min(middle, innerHeight - r.height - room));
       scrollTo({ top: Math.max(0, r.top + scrollY - lift), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       place(el);
       if (closed.current) return;
@@ -180,13 +189,16 @@ export function TourHost() {
     if (!c || !box) return;
     const vw = innerWidth;
     const vh = innerHeight;
+    const h = c.offsetHeight;
+    const w = c.offsetWidth;
     if (vw < 700) {
+      // The bottom of the screen, unless the part sits there and the top is free.
+      const covered = (top: number) => Math.max(0, Math.min(top + h, box.top + box.height) - Math.max(top, box.top));
+      c.toggleAttribute("data-up", covered(12) < covered(vh - h - 12));
       c.style.top = c.style.left = "";
       return;
     }
-    const h = c.offsetHeight;
-    const w = c.offsetWidth;
-    const gap = 16;
+    const gap = GAP;
     const clampX = (x: number) => Math.min(Math.max(12, x), vw - w - 12);
     const clampY = (y: number) => Math.min(Math.max(12, y), vh - h - 12);
     const tries = [
@@ -207,11 +219,11 @@ export function TourHost() {
   const step = at === null ? null : STEPS[at]!;
   return (
     <>
-      {at === null && (
+      {(step === null || step.anchor === "help-button") && (
       <div className="help">
-        <button type="button" data-tour="help-button" className="helpbtn" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+        <button type="button" data-tour="help-button" className="helpbtn" aria-label={t("help")} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
           <span aria-hidden="true">?</span>
-          {t("help")}
+          <b>{t("help")}</b>
         </button>
         {menu && (
           <div className="helpmenu" role="menu">
