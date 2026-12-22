@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { DB_ROOM_TYPE, ROOM_KINDS, type RoomKind } from "@/components/floor-plan/room-kinds";
+import { PageCover } from "@/components/site/page-cover";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
 import { ROOM_PHOTO } from "@/content/photos";
@@ -38,20 +39,14 @@ export function SpacesBrowser({ spaces, initialCity, initialKind }: Props) {
 
   return (
     <>
-      <div className="cover">
-        <div className="pic">
-          <Photo src={ROOM_PHOTO.open} sizes="100vw" priority />
-        </div>
-        <h1 className="xl">{t("title")}</h1>
-        <div className="chips">
-          {(["", ...CITIES] as const).map((c) => (
-            <button key={c} aria-pressed={c === city} onClick={() => setCity(c)}>
-              {c ? tc(c) : tc("all")}
-              <small className="num">{count(c)}</small>
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageCover photo={ROOM_PHOTO.open} title={t("title")} lead={t("lead")}>
+        {(["", ...CITIES] as const).map((c) => (
+          <button key={c} aria-pressed={c === city} onClick={() => setCity(c)}>
+            {c ? tc(c) : tc("all")}
+            <small className="num">{count(c)}</small>
+          </button>
+        ))}
+      </PageCover>
       <div className="kinds">
         {ROOM_KINDS.map((k) => (
           <button key={k} aria-pressed={k === kind} onClick={() => setKind(kind === k ? "" : k)}>

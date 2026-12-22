@@ -24,9 +24,20 @@ main{display:block}.wrap{padding-inline:var(--edge)}.sec{padding:clamp(3.4rem,6v
 @media(prefers-reduced-motion:reduce){::view-transition-old(.page-out),::view-transition-new(.page-in){animation:none}}
 
 /* the top of a page: its title sits on the photo, and the header is only words over it */
-.cover{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--cover);padding:8rem var(--edge) clamp(1.6rem,3vw,2.8rem);background:#2a0e19;color:#fff1e6;overflow:hidden;isolation:isolate}
+.cover{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--cover);gap:clamp(1.6rem,3vw,2.6rem);padding:8rem var(--edge) 0;background:#2a0e19;color:#fff1e6;overflow:hidden;isolation:isolate}
 .cover>.pic{position:absolute;inset:0;z-index:-1}.cover>.pic::after{content:"";position:absolute;inset:0;background:#2a0e19;opacity:.52}
 .cover .lead{margin-top:.9rem;max-width:34em}
+.cover .xl{max-width:14em}
+/* the line of tabs at its foot, the chosen or first one underlined */
+.cover .tabs{display:flex;gap:clamp(1.4rem,2.8vw,3rem);border-bottom:1px solid #fff1e640;overflow-x:auto;scrollbar-width:none}
+.cover .tabs>*{position:relative;display:inline-flex;flex:none;align-items:center;gap:.45rem;min-height:3.4rem;padding:0;background:none;color:#fff1e6c7;font-weight:500;font-size:1.05rem;text-decoration:none;transition:color .3s}
+.cover .tabs>:hover{color:#fff1e6}
+.cover .tabs>:focus-visible{outline-offset:-3px}
+.cover .tabs>::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--hot);scale:0 1;transition:scale .5s var(--out)}
+.cover .tabs small{font-weight:400;opacity:.75;font-size:.85em}
+.cover .tabs [aria-pressed=true],.cover .tabs a:first-child{color:#fff1e6}
+.cover .tabs>:hover::after,.cover .tabs [aria-pressed=true]::after,.cover .tabs a:first-child::after{scale:1}
+main [id]{scroll-margin-top:5.5rem}
 /* photos open from the bottom edge up */
 .rise.open{opacity:1;translate:0}.rise.open>*{clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.65,0,.15,1);transition-delay:calc(var(--i,0)*110ms)}.rise.open.in>*{clip-path:inset(0)}
 @media(prefers-reduced-motion:reduce){.rise.open>*{clip-path:none}}

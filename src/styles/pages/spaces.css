@@ -1,14 +1,4 @@
 /* styles for the spaces page, all under .p-spaces so they never touch other pages */
-.p-spaces .cover{--cover:clamp(23rem,56vh,34rem);padding-bottom:0;gap:clamp(1.6rem,3vw,2.6rem)}
-.p-spaces .cover .xl{max-width:12em}
-/* the cities read as a line of tabs, the chosen one underlined */
-.p-spaces .cover .chips{gap:.2rem clamp(1.4rem,2.8vw,3rem);border-bottom:1px solid #fff1e640}
-.p-spaces .cover .chips button{position:relative;gap:.45rem;min-height:3.4rem;padding:0;background:none;color:#fff1e6c7;font-weight:500;font-size:1.05rem;transition:color .3s}
-.p-spaces .cover .chips button:hover{background:none;color:#fff1e6}
-.p-spaces .cover .chips button::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:var(--hot);scale:0 1;transition:scale .5s var(--out)}
-.p-spaces .cover .chips small{font-weight:400;opacity:.75;font-size:.85em}
-.p-spaces .cover .chips [aria-pressed=true]{background:none!important;color:#fff1e6}
-.p-spaces .cover .chips [aria-pressed=true]::after{scale:1}
 .p-spaces .kinds{display:flex;gap:clamp(.8rem,1.4vw,1.6rem);overflow-x:auto;scrollbar-width:none;padding:clamp(1.6rem,2.6vw,2.8rem) var(--edge) .6rem;scroll-padding-inline:var(--edge)}
 .p-spaces .kinds button{flex:1 0 8.2rem;display:grid;align-content:start;gap:.6rem;text-align:start;font-weight:600;line-height:1.25;padding:0 0 .7rem;border-bottom:2px solid transparent;font-size:.97rem;transition:border-color .25s}
 .p-spaces .kinds .th img{transition:scale .7s var(--out)}
@@ -80,3 +70,6 @@
 .p-spaces .m-on #mapw{display:block}
 .p-spaces .m-on .ls{display:none}
 .p-spaces .sw{display:flex;position:fixed;z-index:20;bottom:1rem;left:50%;translate:-50%}}
+/* the way to search from an AI app */
+.p-spaces .askai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.4rem 3rem;margin:0 var(--edge) clamp(3.4rem,6vw,6.4rem);padding:clamp(1.6rem,3vw,3rem);border-radius:var(--r);background:var(--soft)}
+.p-spaces .askai .lead{margin-top:.7rem;max-width:34em}

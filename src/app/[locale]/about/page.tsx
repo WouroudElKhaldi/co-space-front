@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayTimeline } from "./day-timeline";
 import { FloorPlan } from "@/components/floor-plan/floor-plan";
 import { toPlanFloor } from "@/components/floor-plan/from-space";
+import { PageCover } from "@/components/site/page-cover";
 import { Photo } from "@/components/ui/photo";
 import { DAY_PHOTO, SITE_PHOTO } from "@/content/photos";
 import { getSpaceDetail } from "@/features/spaces/service";
@@ -10,8 +11,7 @@ import { Link } from "@/i18n/navigation";
 import "@/styles/pages/about.css";
 
 const HOURS = ["0800", "1000", "1300", "1600", "1900", "2200"] as const;
-const PICTURE = [SITE_PHOTO.aboutLaughing, SITE_PHOTO.aboutDesk, SITE_PHOTO.aboutCoffee, SITE_PHOTO.aboutCafe];
-const HERO_CLASS = ["a", "b", "c", "d2"];
+const WALL = [SITE_PHOTO.aboutDesk, SITE_PHOTO.aboutCoffee, SITE_PHOTO.aboutCafe];
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -31,16 +31,13 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   return (
     <main id="main" className="p-about">
-      <section className="hero">
-        {PICTURE.map((src, i) => (
-          <div key={src} className={`ph ${HERO_CLASS[i]}`}>
-            <Photo src={src} sizes={i ? "(max-width: 820px) 50vw, 33vw" : "(max-width: 820px) 100vw, 66vw"} priority={i === 0} />
-            {i === 0 && <h1 className="xl">{t("title")}</h1>}
-          </div>
-        ))}
-      </section>
+      <PageCover photo={SITE_PHOTO.aboutLaughing} title={t("title")} lead={t("lead")}>
+        <a href="#story">{t("tabs.story")}</a>
+        <a href="#day">{t("tabs.day")}</a>
+        <a href="#promise">{t("tabs.promise")}</a>
+      </PageCover>
 
-      <section className="sec st">
+      <section className="sec st" id="story">
         <h2 className="lg rise">{t("story.title")}</h2>
         <div className="rise">
           <p className="lead">{t("story.one")}</p>
@@ -60,9 +57,16 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </li>
           </ol>
         </div>
+        <div className="wall">
+          {WALL.map((src) => (
+            <div key={src}>
+              <Photo src={src} sizes="33vw" />
+            </div>
+          ))}
+        </div>
       </section>
 
-      <section className="sec dayz">
+      <section className="sec dayz" id="day">
         <div className="split">
           <h2 className="lg">{t("day.title")}</h2>
           <p className="lead" style={{ maxWidth: "22em" }}>
@@ -72,7 +76,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <DayTimeline label={t("day.title")} hours={HOURS.map((h, i) => ({ time: `${h.slice(0, 2)}:${h.slice(2)}`, text: t(`day.h${h}`), src: DAY_PHOTO[i]! }))} />
       </section>
 
-      <section className="sec prom">
+      <section className="sec prom" id="promise">
         <article className="rise">
           <div className="v">{floor && <FloorPlan floor={floor} floorKey="about" label={plan("kinds.open")} view={{ mini: true, full: taken }} />}</div>
           <div className="t">

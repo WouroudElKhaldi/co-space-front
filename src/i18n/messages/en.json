@@ -204,6 +204,10 @@
         "q": "How do I list my space?",
         "a": "Draw your floor plan on the owners page, then send it to us. We check every place before it goes live."
       }
+    },
+    "tabs": {
+      "write": "Write to us",
+      "map": "Where we are"
     }
   },
   "about": {
@@ -252,6 +256,12 @@
       "text": "If you are reading this from an uncomfortable chair, come over. We were making coffee anyway.",
       "find": "Find a desk",
       "hello": "Say hello"
+    },
+    "lead": "CoSpace shows you good places to work in Lebanon, the way they really look.",
+    "tabs": {
+      "story": "Our story",
+      "day": "A day here",
+      "promise": "What we promise"
     }
   },
   "events": {
@@ -317,7 +327,8 @@
     "anHour": "an hour",
     "lookInside": "Look inside",
     "list": "List",
-    "map": "Map"
+    "map": "Map",
+    "lead": "Rooms and desks across Lebanon, with live prices and free places."
   },
   "space": {
     "rules": "House rules",
@@ -545,6 +556,10 @@
     "cta": {
       "title": "Got empty desks?",
       "button": "List your space"
+    },
+    "tabs": {
+      "day": "Run the day",
+      "how": "How it works"
     }
   },
   "account": {
@@ -1140,7 +1155,6 @@
       "paste": "Name it CoSpace, paste the address and save."
     },
     "try": "Then try asking",
-    "example": "“Find me a quiet desk in Tripoli tomorrow from 10 to 2, under $20.”",
     "why": {
       "app": {
         "title": "In the app you already use",
@@ -1159,13 +1173,26 @@
     "limitsLead": "It only reads what anyone can see on CoSpace. You always book here yourself.",
     "browse": "See the spaces",
     "can": {
-      "search": "Search spaces by city, room and price",
-      "dates": "Check what is free and what it costs",
-      "events": "List the coming events"
+      "search": "Search the listed spaces by city, name and room",
+      "dates": "Check when a room is free and what it costs",
+      "events": "List the coming events",
+      "where": "Tell you where each one is, with a map link",
+      "info": "Read opening hours, amenities, house rules, offers and reviews"
     },
     "cannot": {
       "book": "It cannot book for you",
-      "account": "It cannot see your account or your bookings"
+      "account": "It cannot see your account or your bookings",
+      "orders": "It cannot change anything: it only reads"
+    },
+    "connectShort": "Connect your AI",
+    "tabs": {
+      "ask": "What to ask"
+    },
+    "ask": {
+      "find": "“Find me a quiet desk in Tripoli under $20.”",
+      "free": "“When is a meeting room free in Beirut tomorrow afternoon?”",
+      "where": "“Where exactly is it, and when does it open?”",
+      "compare": "“Which one has the best reviews for internet?”"
     }
   },
   "connect": {

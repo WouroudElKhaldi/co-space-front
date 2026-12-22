@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PageCover } from "@/components/site/page-cover";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
 import { eventPhoto, SITE_PHOTO } from "@/content/photos";
@@ -112,13 +113,21 @@ export function EventsBrowser({ featured, initial, initialCalendar, initialMonth
 
   return (
     <>
-      <section className="cover">
-        <div className="pic">
-          <Photo src={hero ? eventPhoto(hero) : SITE_PHOTO.eventsHall} sizes="100vw" priority />
-        </div>
-        <h1 className="xl">{t("title")}</h1>
-        <p className="lead">{t("lead")}</p>
-      </section>
+      <PageCover photo={hero ? eventPhoto(hero) : SITE_PHOTO.eventsHall} title={t("title")} lead={t("lead")}>
+        {(["", ...EVENT_KINDS] as const).map((k) => (
+          <button
+            key={k}
+            aria-pressed={k === kind}
+            onClick={() => {
+              setKind(k);
+              pick(null);
+              document.getElementById("agenda")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+            }}
+          >
+            {k ? t(`kinds.${k}`) : t("all")}
+          </button>
+        ))}
+      </PageCover>
       {hero && (
         <section className="hero">
           <p className="date">
@@ -141,7 +150,7 @@ export function EventsBrowser({ featured, initial, initialCalendar, initialMonth
         </section>
       )}
 
-      <section className="ag">
+      <section className="ag" id="agenda">
         <div className="pick">
           <div>
             <div className="mh">

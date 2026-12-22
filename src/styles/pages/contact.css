@@ -1,10 +1,7 @@
 /* styles for the contact page, all under .p-contact so they never touch other pages */
-/* a photo with the greeting and the facts on it, and the form in a card beside it */
-.p-contact .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(.8rem,1.2vw,1.2rem);padding:clamp(.5rem,.8vw,.8rem) var(--edge) 0}
-.p-contact .hi{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(30rem,78vh,46rem);overflow:hidden;border-radius:var(--r);background:#2a0e19;color:#fff1e6;isolation:isolate}
-.p-contact .hi>img{z-index:-2}.p-contact .hi::after{content:"";position:absolute;inset:0;z-index:-1;background:#2a0e19;opacity:.58}
-.p-contact .hi>div{padding:clamp(1.4rem,2.6vw,2.6rem)}
-.p-contact .hi .lead{margin-top:.9rem;max-width:26em}
+/* the map with the facts under it, and the form in a card beside it */
+.p-contact .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(.8rem,1.2vw,1.2rem);padding:clamp(2.4rem,5vw,5rem) var(--edge) 0}
+.p-contact .hi{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r);background:var(--deep);color:#fff1e6}
 .p-contact .hi dl{padding:.6rem clamp(1.4rem,2.6vw,2.6rem);background:var(--deep)}
 .p-contact .hi dl div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:baseline;gap:.1rem 1.2rem;padding:.8rem 0}
 .p-contact .hi dl div+div{border-top:1px solid #ffffff24}
@@ -35,7 +32,7 @@
 .p-contact .snd{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem}
 .p-contact .snd p{color:var(--muted);max-width:22em;line-height:1.45}
 .p-contact .snd .btn{min-width:11rem}
-.p-contact #mp{position:relative;height:clamp(16rem,24vw,24rem);margin-top:1.6rem;overflow:hidden;border-radius:var(--r);background:var(--soft)}
+.p-contact #mp{position:relative;flex:1;min-height:clamp(16rem,26vw,26rem);background:var(--soft)}
 .p-contact #map{position:absolute;inset:0}
 .p-contact .dot{background:#2a0e19;color:#fff1e6;font:700 1rem/1.3 var(--sans);border:2px solid #fff;border-radius:.6rem;padding:.5rem 1rem}
 .p-contact .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem clamp(1.6rem,4vw,4rem);align-items:start}
@@ -48,5 +45,5 @@
 .p-contact details[open] summary svg{rotate:45deg}
 .p-contact details p{padding:0 0 1.4rem;max-width:40em;color:var(--muted)}
 [lang=ar] .p-contact summary{font-family:var(--sans-ar);font-weight:500;letter-spacing:0;font-size:clamp(1.05rem,1.2vw,1.2rem);line-height:1.6}
-@media(max-width:900px){.p-contact .hd,.p-contact .faq{grid-template-columns:minmax(0,1fr)}.p-contact .hi{min-height:26rem}}
+@media(max-width:900px){.p-contact .hd,.p-contact .faq{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.p-contact .row{grid-template-columns:minmax(0,1fr)}}

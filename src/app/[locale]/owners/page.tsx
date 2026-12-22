@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageCover } from "@/components/site/page-cover";
 import { Photo } from "@/components/ui/photo";
 import { SITE_PHOTO } from "@/content/photos";
 import { DayPreview } from "@/features/owners/components/day-preview";
@@ -10,7 +11,7 @@ import "@/styles/pages/owners.css";
 const STEPS = [
   ["send", SITE_PHOTO.ownersKeyboard],
   ["check", SITE_PHOTO.ownersHighFive],
-  ["open", SITE_PHOTO.ownersLoft],
+  ["open", SITE_PHOTO.ownersCafe],
 ] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -26,19 +27,13 @@ export default async function OwnersPage({ params }: { params: Promise<{ locale:
 
   return (
     <main id="main" className="p-owners">
-      <section className="own">
-        <div className="tx">
-          <h1 className="xl">{t("hero.title")}</h1>
-          <p className="lead">{t("hero.lead")}</p>
-          <span className="chips">
-            <a className="btn" href="#draw">{t("hero.draw")}</a>
-            <Link className="btn soft" href="/contact?topic=listing">{t("hero.talk")}</Link>
-          </span>
-        </div>
-        <div className="ph">
-          <Photo src={SITE_PHOTO.ownersCafe} sizes="(max-width: 900px) 100vw, 50vw" priority />
-        </div>
-      </section>
+      <PageCover photo={SITE_PHOTO.ownersLoft} title={t("hero.title")} lead={t("hero.lead")}>
+        <a href="#draw">{t("hero.draw")}</a>
+        <a href="#day">{t("tabs.day")}</a>
+        <a href="#how">{t("tabs.how")}</a>
+        <Link href="/studio/new">{t("cta.button")}</Link>
+        <Link href="/contact?topic=listing">{t("hero.talk")}</Link>
+      </PageCover>
 
       <div className="hd" id="draw" style={{ paddingTop: "clamp(3.5rem,7vw,7rem)" }}>
         <h2 className="lg">{t("draw.title")}</h2>
@@ -46,7 +41,7 @@ export default async function OwnersPage({ params }: { params: Promise<{ locale:
       </div>
       <PlanEditor />
 
-      <section className="sec">
+      <section className="sec" id="day">
         <div className="split">
           <h2 className="lg">{t("day.title")}</h2>
           <p className="lead" style={{ maxWidth: "22em" }}>{t("day.lead")}</p>
@@ -54,7 +49,7 @@ export default async function OwnersPage({ params }: { params: Promise<{ locale:
         <DayPreview />
       </section>
 
-      <section className="sec" style={{ paddingTop: 0 }}>
+      <section className="sec" id="how" style={{ paddingTop: 0 }}>
         <div className="three">
           {STEPS.map(([k, src]) => (
             <article key={k}>

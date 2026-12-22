@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PlaceMap } from "@/components/map/place-map";
+import { PageCover } from "@/components/site/page-cover";
 import { Icon } from "@/components/ui/icon";
-import { Photo } from "@/components/ui/photo";
 import { SITE_PHOTO } from "@/content/photos";
 import { ContactForm } from "@/features/enquiries/components/contact-form";
 import { TOPICS, type Topic } from "@/features/enquiries/topics";
@@ -25,12 +25,16 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
 
   return (
     <main id="main" className="p-contact">
-      <section className="hd">
+      <PageCover photo={SITE_PHOTO.contact} title={t("title")} lead={t("lead")}>
+        <a href="#write">{t("tabs.write")}</a>
+        <a href="#mp">{t("tabs.map")}</a>
+        <a href="#faq">{t("faq.title")}</a>
+      </PageCover>
+
+      <section className="hd" id="write">
         <div className="hi">
-          <Photo src={SITE_PHOTO.contact} sizes="(max-width: 900px) 100vw, 45vw" priority />
-          <div>
-            <h1 className="xl">{t("title")}</h1>
-            <p className="lead">{t("lead")}</p>
+          <div id="mp">
+            <PlaceMap lng={35.8365} lat={34.4405} label={t("mapLabel")} />
           </div>
           <dl>
             <div>
@@ -55,12 +59,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
       </section>
 
       <section className="sec faq" id="faq">
-        <div>
-          <h2 className="lg">{t("faq.title")}</h2>
-          <div id="mp">
-            <PlaceMap lng={35.8365} lat={34.4405} label={t("mapLabel")} />
-          </div>
-        </div>
+        <h2 className="lg">{t("faq.title")}</h2>
         <div>
           {FAQ.map((k, i) => (
             <details key={k} open={i === 0}>

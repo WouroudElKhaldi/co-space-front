@@ -1,15 +1,8 @@
 /* styles for the about page, all under .p-about so they never touch other pages */
-/* a wall of photos with the title on the largest one */
-.p-about .hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(6,clamp(3.6rem,10.4vh,7rem));gap:clamp(.5rem,.8vw,.8rem);padding:clamp(.5rem,.8vw,.8rem) var(--edge) 0}
-.p-about .hero .ph{position:relative;overflow:hidden;min-width:0;border-radius:var(--r);background:#2a0e19}
-.p-about .hero .a{grid-area:1/1/7/9;display:flex;align-items:flex-end;padding:clamp(1.4rem,3vw,3rem);color:#fff1e6;isolation:isolate}
-.p-about .hero .a img{z-index:-2}.p-about .hero .a::after{content:"";position:absolute;inset:0;z-index:-1;background:#2a0e19;opacity:.45}
-.p-about .hero h1{max-width:11em}
-.p-about .hero .b{grid-area:1/9/4/13}
-.p-about .hero .c{grid-area:4/9/7/11}
-.p-about .hero .d2{grid-area:4/11/7/13}
 .p-about .st{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem clamp(2rem,6vw,7rem)}
 .p-about .st .lead+.lead{margin-top:1.1rem}
+.p-about .wall{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:clamp(.5rem,.8vw,.8rem);margin-top:clamp(1rem,2vw,2rem)}
+.p-about .wall div{position:relative;height:clamp(9rem,24vw,24rem);border-radius:var(--r);overflow:hidden;background:#2a0e19}
 .p-about .tl{margin-top:2.4rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 .p-about .tl li{padding-bottom:1.1rem}
 .p-about .tl span{color:var(--muted);display:block;max-width:15em}
@@ -34,9 +27,7 @@
 .p-about .end .md{font-family:var(--display);font-size:clamp(1.5rem,2.4vw,2.4rem);font-weight:500;letter-spacing:-.02em;line-height:1.2;max-width:22em;text-wrap:balance}
 [lang=ar] .p-about .end .md{font-family:var(--sans-ar);font-weight:500;letter-spacing:0;line-height:1.6;font-size:clamp(1.3rem,2vw,2rem)}
 .p-about .end .hand{font-size:clamp(1.4rem,2.6vw,2.6rem);max-width:20em}
-@media(max-width:820px){.p-about .hero{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:auto}
-.p-about .hero .ph{grid-area:auto;aspect-ratio:4/3}.p-about .hero .a{grid-column:1/-1;aspect-ratio:auto;min-height:clamp(20rem,58vh,30rem)}.p-about .hero .b{display:none}
-.p-about .st,.p-about .prom,.p-about .tl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.p-about .st,.p-about .prom,.p-about .tl{grid-template-columns:minmax(0,1fr)}}
 
 .p-about .tips{display:grid;gap:.7rem;font-weight:600;max-width:17rem}
 .p-about .tips li{padding-bottom:.7rem;border-bottom:1.5px solid #2a0e1920}

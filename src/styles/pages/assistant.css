@@ -18,3 +18,4 @@
 .p-ai .lim svg{color:var(--hot)}.p-ai .lim .no{color:var(--muted)}.p-ai .lim .no svg{rotate:45deg;color:inherit}
 @media(max-width:900px){.p-ai .con,.p-ai .lim{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.p-ai .apps{grid-template-columns:minmax(0,1fr)}}
+.p-ai blockquote li{padding:.55rem 0}.p-ai blockquote li+li{border-top:1px solid #ffffff24}
