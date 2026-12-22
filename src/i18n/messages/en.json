@@ -694,6 +694,18 @@
       "ahead": "Booked ahead",
       "answerGone": "Someone already answered this one, or it ran out. The list is updated.",
       "scale": "Full height means 100% of the day."
+    },
+    "overview": {
+      "title": "Overview",
+      "today": "Bookings today",
+      "people": "People today",
+      "week": "Next 7 days",
+      "waiting": "Waiting for you",
+      "coming": "Coming up",
+      "nothing": "No bookings yet. They show here as soon as people book.",
+      "held": "Waiting",
+      "reviews": "Latest reviews",
+      "noReviews": "No reviews yet."
     }
   },
   "admin": {
@@ -799,5 +811,23 @@
     "next": "Next",
     "finish": "Finish",
     "skip": "Skip the tour"
+  },
+  "dash": {
+    "studio": "Studio",
+    "admin": "Admin",
+    "overview": "Overview",
+    "newSpace": "List a space",
+    "desk": "Desk",
+    "settings": "Settings",
+    "yourSpaces": "Your spaces",
+    "you": "You",
+    "bookings": "My bookings",
+    "account": "Account",
+    "viewSite": "View site",
+    "menu": "Menu",
+    "close": "Close",
+    "theme": "Switch between light and dark",
+    "otherLanguage": "عربي",
+    "signOut": "Sign out"
   }
 }

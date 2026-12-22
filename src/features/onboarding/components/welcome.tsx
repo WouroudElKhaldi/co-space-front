@@ -21,6 +21,8 @@ export function Welcome() {
 
   useEffect(() => {
     let live = true;
+    // The welcome is for the first sign-in only, so it counts as seen as soon as it opens. "Welcome again" in the Help menu brings it back.
+    void saveAnswers({}, true);
     void fetch("/api/v1/me/onboarding")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: Onboarding | null) => live && d && setAnswers(d.answers ?? {}));

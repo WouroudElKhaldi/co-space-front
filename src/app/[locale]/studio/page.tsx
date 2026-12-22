@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { guard } from "@/components/site/guard";
+import { StudioOverview } from "@/features/studio/components/studio-overview";
 import { MySpaces } from "@/features/studio/components/my-spaces";
 import "@/styles/pages/account.css";
 
@@ -19,6 +20,7 @@ export default async function StudioPage({ params }: { params: Promise<{ locale:
     <main id="main" className="p-account">
       <h1 className="xl">{t("title")}</h1>
       <p className="lead">{t("lead")}</p>
+      <StudioOverview />
       <MySpaces />
     </main>
   );

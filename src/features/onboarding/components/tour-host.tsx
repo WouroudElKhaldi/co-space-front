@@ -94,6 +94,7 @@ export function TourHost() {
   const go = useCallback((n: number) => {
     if (n >= STEPS.length) return close("finish");
     if (n < 0) return;
+    setBox(null);
     setAt(n);
   }, [close]);
 
@@ -224,8 +225,8 @@ export function TourHost() {
         <div className="tour" role="dialog" aria-modal="false" aria-label={t("tour")}>
           {box && (
             <>
-              <div className="spot" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
-              <div className="ring" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
+              <div className="spot" key={`s${step.id}`} style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
+              <div className="ring" key={`r${step.id}`} style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
             </>
           )}
           {!box && <div className="tourveil" />}

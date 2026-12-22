@@ -1,0 +1,60 @@
+/* The frame of the owner studio and the admin desk: side menu, top bar, page */
+.dash{display:grid;grid-template-columns:16.5rem minmax(0,1fr);min-height:100dvh;background:var(--bg)}
+.dash aside{position:sticky;top:0;height:100dvh;overflow-y:auto;border-inline-end:1px solid var(--line);background:var(--panel);padding:0 .9rem 1.2rem}
+.dash aside .logo{display:flex;align-items:center;height:4rem;padding-inline:.5rem;margin-bottom:.6rem;font-size:1.6rem}
+.dash nav .g+.g{margin-top:1.2rem}
+.dash .dh{margin:0 .6rem .4rem;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dash nav a{display:flex;align-items:center;gap:.7rem;min-height:2.7rem;padding:0 .7rem;border-radius:.5rem;font-weight:650;text-decoration:none;color:var(--ink);transition:background .2s}
+.dash nav a svg{width:1.25rem;height:1.25rem;flex:none;color:var(--muted)}
+.dash nav a span{min-width:0;overflow-wrap:anywhere}
+.dash nav a:hover{background:var(--soft)}
+.dash nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.dash nav a[aria-current] svg{color:var(--hot)}
+.dash .dm{min-width:0}
+.dash .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.3rem;height:4rem;padding-inline:clamp(1rem,2.5vw,2.5rem);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.dash .crumb{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0;margin:0;font-size:.95rem}
+.dash .crumb span{color:var(--muted);font-weight:650}.dash .crumb i{color:var(--muted);font-style:normal}.dash .crumb b{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash .bar .vs{display:flex;align-items:center;gap:.4rem;min-height:2.6rem;padding:0 .8rem;border-radius:.5rem;font-weight:650;text-decoration:none;white-space:nowrap}
+.dash .bar .vs:hover,.dash .bar .ic:hover{background:var(--soft)}
+.dash .bar .vs svg{width:1rem;height:1rem}
+.dash .bar .ic,.dash .bar .bg{display:grid;place-items:center;min-width:2.6rem;height:2.6rem;border:0;border-radius:.5rem;background:none;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.dash .bar .ic.txt{padding-inline:.5rem}
+.dash .bar .ic svg,.dash .bar .bg svg{width:1.3rem;height:1.3rem}
+.dash .bar .bg{display:none}
+[data-theme=dark] .dash .t-moon,[data-theme=light] .dash .t-sun{display:none}
+.dash .avatar{display:grid;place-items:center;width:2.5rem;height:2.5rem;margin-inline:.3rem;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none}
+.dash .dc{padding:clamp(1.2rem,2.6vw,2.4rem) clamp(1rem,2.5vw,2.5rem) 4rem;max-width:84rem}
+.dash .p-account{padding:0;max-width:none;margin:0}
+.dash .p-account>.xl{position:relative;font-size:clamp(1.9rem,2.8vw,2.8rem);margin-bottom:.3rem;padding-top:1rem}
+.dash .p-account>.xl::before{content:"";position:absolute;top:0;inset-inline-start:0;width:2.5rem;height:.25rem;border-radius:.2rem;background:var(--hot)}
+.dash .p-account .lead{margin:.3rem 0 1.4rem}
+.dash .drawer{display:none}
+@media(max-width:1000px){.dash{grid-template-columns:minmax(0,1fr)}
+.dash aside{display:none}
+.dash .bar .bg{display:grid}
+.dash .bar .vs{display:none}
+.dash .drawer{margin:0;inset:0 auto 0 0;height:100dvh;max-height:none;width:min(20rem,86vw);padding:0 .9rem 1.2rem;border:0;background:var(--panel);color:var(--ink);overflow:auto}
+.dash .drawer[open]{display:block}
+[dir=rtl] .dash .drawer{inset:0 0 0 auto}
+.dash .drawer::backdrop{background:rgb(12 4 8 /.55)}
+.dash .drawer .top{display:flex;align-items:center;justify-content:space-between;height:4rem;font-size:1.4rem}
+.dash .drawer .ic{border:0;background:none;font-size:1.8rem;color:var(--ink);cursor:pointer}}
+@media(max-width:560px){.dash .bar .txt{display:none}}
+/* the overview on the studio home */
+.ov{display:grid;gap:clamp(.8rem,1.4vw,1.2rem);margin-bottom:2rem}
+.ov .ovt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.6rem,1.2vw,1rem)}
+.ov .tile{display:grid;gap:.2rem;padding:1.1rem 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.ov .tile b{font-size:clamp(1.8rem,3vw,2.8rem);font-weight:850;letter-spacing:-.05em;line-height:1.1}
+.ov .tile span{color:var(--muted);font-weight:600}
+.ov .tile.hot{border-color:var(--hot);border-top-width:3px}
+.ov .duo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.8rem,1.4vw,1.2rem)}
+.ov .box{padding:1.2rem 1.3rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.ov .box h2{font-size:1.15rem;margin-bottom:.4rem}
+.ov .box ul{list-style:none;margin:0;padding:0}
+.ov .box li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.ov .box li>div{display:grid;gap:.15rem;min-width:0}
+.ov .box li>div>span{color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
+.ov .box li .r{justify-items:end;text-align:end;white-space:nowrap}
+.ov .box a{font-weight:650;align-self:start}
+.ov .star{color:var(--hot);letter-spacing:.1em}
+@media(max-width:900px){.ov .ovt{grid-template-columns:repeat(2,minmax(0,1fr))}.ov .duo{grid-template-columns:minmax(0,1fr)}}
