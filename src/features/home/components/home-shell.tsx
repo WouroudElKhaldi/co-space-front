@@ -65,9 +65,9 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
   const talk = useRef<HTMLDivElement>(null);
   const talkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [tall, setTall] = useState(false);
-  const [hour, setHour] = useState(10);
+  const [hour, setHour] = useState(20.5);
   const [step, setStep] = useState(0);
-  const [late, setLate] = useState(false);
+  const [over, setOver] = useState(true);
   const [on, setOn] = useState(false);
   const [city, setCity] = useState("");
   const [what, setWhat] = useState("");
@@ -94,22 +94,26 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
       const dark = theme === "dark";
       const a = smooth((p - 0.14) / 0.26);
       const b = smooth((p - 0.6) / 0.26);
-      const h = dark ? lerp(19.4, 22, p * 1.15) : p < 0.5 ? lerp(10, 14.5, p * 2) : lerp(14.5, 21.5, (p - 0.5) * 2.5);
+      // It is always evening here: the lamps are on, and it gets later as you scroll.
+      const h = lerp(20.6, 22, p * 1.15);
+      const crowd = lerp(17, 21.6, p);
       const n = p < 0.13 ? 0 : p < 0.6 ? 1 : 2;
       setTall(portrait);
       setHour(Math.round(h * 2) / 2);
       setStep(n);
-      setLate(h > 18.5);
+      setOver(scrollY < el.offsetHeight - 80);
       tags.current.forEach((tag, i) => tag.node.style.setProperty("--o", n < 2 && (!portrait || !i) ? "1" : "0"));
 
       const r = room.current;
       if (!r) return;
       r.dark(dark);
       r.hour(h);
-      r.occupy((id) => Boolean(BUSY[id]) && h >= BUSY[id]![0] && h < BUSY[id]![1]);
-      const A = portrait ? { az: 0.66, pol: 0.97, r: 25, x: 0, y: 0.4, z: 0, sx: 0, sy: 0.42 } : { az: 0.66, pol: 0.98, r: 31 * far, x: 0, y: 0.6, z: 0, sx: 0.56 * rtl, sy: 0 };
+      r.occupy((id) => Boolean(BUSY[id]) && crowd >= BUSY[id]![0] && crowd < BUSY[id]![1]);
+      // A squarer portrait screen (a tablet) needs the room further away, so it stays under the words.
+      const back = 1 + Math.max(0, innerWidth / innerHeight - 0.6) * 1.1;
+      const A = portrait ? { az: 0.66, pol: 0.97, r: 25 * back, x: 0, y: 0.4, z: 0, sx: 0, sy: 0.42 } : { az: 0.66, pol: 0.98, r: 31 * far, x: 0, y: 0.6, z: 0, sx: 0.6 * rtl, sy: 0 };
       const B = portrait ? { az: 0.4, pol: 1.06, r: 14, x: -0.6, y: 0.8, z: -1.4, sx: 0, sy: -0.3 } : { az: 0.36, pol: 1.12, r: 13.5, x: -0.8, y: 0.9, z: -1.2, sx: 0.36 * rtl, sy: -0.04 };
-      const D = portrait ? { az: 0.95, pol: 1.08, r: 21, x: -1, y: 0.8, z: 0.5, sx: 0, sy: 0.42 } : { az: 0.98, pol: 1.12, r: 21, x: -1, y: 0.9, z: 0.3, sx: 0.48 * rtl, sy: 0 };
+      const D = portrait ? { az: 0.95, pol: 1.08, r: 21 * back, x: -1, y: 0.8, z: 0.5, sx: 0, sy: 0.42 } : { az: 0.98, pol: 1.12, r: 21, x: -1, y: 0.9, z: 0.3, sx: 0.48 * rtl, sy: 0 };
       const v = {} as Record<keyof typeof A, number>;
       for (const k of Object.keys(A) as (keyof typeof A)[]) v[k] = lerp(lerp(A[k], B[k], a), D[k], b);
       r.view(v);
@@ -190,17 +194,17 @@ export function HomeShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const poster = (kind: "d" | "n") => `/posters/${tall ? "p" : "w"}-${kind === "n" || theme === "dark" ? "night" : "day"}.webp`;
 
   return (
-    <div className={tall ? "tall" : "wide"}>
+    <div className={`${tall ? "tall" : "wide"} ${over ? "over" : ""}`}>
       <section className="story" id="story" ref={story}>
-        <div className={`stage ${late ? "late" : ""} ${on ? "on" : ""}`} ref={stage}>
-          {/* The pictures only show while the real room is not drawn. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="still d" alt="" src={poster("d")} fetchPriority="high" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="still n" alt="" src={poster("n")} loading="lazy" />
+        <div className={`stage ${on ? "on" : ""}`} ref={stage}>
+          {/* The picture only shows while the real room is not drawn. */}
+          <picture>
+            <source media="(max-aspect-ratio: 6/10)" srcSet="/posters/p-night.webp" />
+            { }
+            <img className="still" alt="" src="/posters/w-night.webp" fetchPriority="high" />
+          </picture>
 
           <div className={`say s1 ${step === 0 ? "on" : "past"}`} inert={step !== 0}>
             <h1 className="xl">{t("hero.title")}</h1>

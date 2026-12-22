@@ -36,3 +36,29 @@ export const DAY_PHOTO = [
   unsplash("1507842217343-583bb7270b66"),
   unsplash("1554118811-1e0d58224f24"),
 ] as const;
+
+/** Pictures for events that have none of their own, by what kind of event it is. */
+const EVENT_PHOTOS: Record<string, string[]> = {
+  social: [SITE_PHOTO.aboutLaughing, DAY_PHOTO[0], SITE_PHOTO.aboutCafe],
+  learn: [ROOM_PHOTO.workshop, DAY_PHOTO[3]],
+  talk: [SITE_PHOTO.eventsHall, ROOM_PHOTO.event],
+  quiet: [DAY_PHOTO[4], SITE_PHOTO.aboutLights],
+};
+
+/** The event's own photo, or one that suits it. The same event always gets the same one. */
+export function eventPhoto(e: { coverUrl: string | null; kind: string | null; title: string }) {
+  const pool = EVENT_PHOTOS[e.kind ?? ""] ?? [ROOM_PHOTO.event];
+  return e.coverUrl ?? pool[[...e.title].reduce((n, c) => n + c.charCodeAt(0), 0) % pool.length]!;
+}
+
+/** Puts a different photo first on each space, as long as it has one that no space before it leads with. */
+export function spreadCovers<P extends { url: string }, S extends { photos: P[]; cover: P | null }>(spaces: S[]): S[] {
+  const used = new Set<string>();
+  return spaces.map((s) => {
+    const own = [...new Map(s.photos.map((p) => [p.url, p])).values()];
+    const first = own.find((p) => !used.has(p.url)) ?? own[0] ?? s.cover;
+    if (!first) return s;
+    used.add(first.url);
+    return { ...s, cover: first, photos: [first, ...own.filter((p) => p !== first)] };
+  });
+}
