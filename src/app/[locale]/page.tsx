@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Icon } from "@/components/ui/icon";
 import { Photo } from "@/components/ui/photo";
-import { eventPhoto, SITE_PHOTO, spreadCovers } from "@/content/photos";
+import { eventPhoto, spreadCovers } from "@/content/photos";
 import { HomeShell } from "@/features/home/components/home-shell";
 import { InsidePlan } from "@/features/home/components/inside-plan";
 import { RoomIndex } from "@/features/home/components/room-index";
-import { SpacesGallery } from "@/features/home/components/spaces-gallery";
+import { SpacesFan } from "@/features/home/components/spaces-fan";
 import { listEvents } from "@/features/events/service";
 import { cityOf, dayNumber, monthName, timeOf, titleOf, weekday } from "@/features/events/components/format";
 import type { EventItem } from "@/features/events/components/types";
@@ -31,11 +31,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations("home");
 
   const [{ items }, shubbak, events] = await Promise.all([
-    listSpaces({ limit: 8, locale: lang }),
+    listSpaces({ limit: 6, locale: lang }),
     getSpaceDetail("shubbak", null).catch(() => null),
     listEvents({ limit: 6, locale: lang }),
   ]);
   const spaces = spreadCovers(JSON.parse(JSON.stringify(items)) as SpaceItem[]);
+  const shubbakPhoto = spaces.find((s) => s.slug === "shubbak")?.cover?.url;
   const floors = shubbak ? (JSON.parse(JSON.stringify(shubbak.floors)) as DetailFloor[]) : [];
   const rules = shubbak?.houseRules.filter((r) => r.locale === lang).sort((a, b) => a.position - b.position) ?? [];
   // One event for each day, so the three shown are not from the same evening.
@@ -46,7 +47,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <main id="main" data-page="home" className="p-home">
       <HomeShell>
         <section className="sec today">
-          <SpacesGallery spaces={spaces} title={t("today.title")} />
+          <div className="split rise">
+            <h2 className="lg">{t("today.title")}</h2>
+            <Link className="more" href="/spaces">
+              <span>{t("today.all")}</span>
+              <Icon name="arrow" flip />
+            </Link>
+          </div>
+          <SpacesFan spaces={spaces} />
         </section>
 
         <section className="sec rooms">
@@ -66,21 +74,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </section>
         )}
 
-        <div className="vista">
-          <Photo src={SITE_PHOTO.aboutLights} sizes="100vw" />
-        </div>
-
         {rules.length > 0 && (
           <section className="sec tipsec">
-            <div className="split rise">
-              <h2 className="lg">{t("tips.title")}</h2>
-              <p className="lead" style={{ maxWidth: "24em" }}>
-                {t("tips.lead")}
-              </p>
+            <div className="pic rise">
+              {shubbakPhoto && <Photo src={shubbakPhoto} sizes="(max-width: 900px) 100vw, 40vw" />}
+              <div>
+                <h2 className="lg">{t("tips.title")}</h2>
+                <p>{t("tips.lead")}</p>
+              </div>
             </div>
             <ul className="tipl rise">
               {rules.slice(0, 4).map((r) => (
-                <li key={r.position}>{r.text}</li>
+                <li key={r.position}>
+                  <Icon name="check" />
+                  <p>{r.text}</p>
+                </li>
               ))}
             </ul>
           </section>
@@ -96,22 +104,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
             </div>
             <ul className="nights">
-              {soon.map((e) => (
-                <li key={e.id} className="rise">
+              {soon.map((e, i) => (
+                <li key={e.id} className="rise" style={{ "--i": i } as React.CSSProperties}>
                   <Link href="/events">
-                    <span className="day">
-                      <b className="num">{dayNumber(e.startsAt)}</b>
-                      {monthName(e.startsAt, lang)}
-                    </span>
-                    <h3 className="md">{titleOf(e, lang)}</h3>
-                    <p>
-                      {weekday(e.startsAt, lang)}, <span className="num">{timeOf(e.startsAt, lang)}</span>
-                      <br />
-                      {e.spaceName}, {cityOf(e, lang)}
-                    </p>
                     <span className="ph">
-                      <Photo src={eventPhoto(e)} sizes="(max-width: 900px) 100vw, 22vw" />
+                      <Photo src={eventPhoto(e)} sizes="(max-width: 900px) 84vw, 32vw" />
+                      <span className="day">
+                        <b className="num">{dayNumber(e.startsAt)}</b>
+                        {monthName(e.startsAt, lang)}
+                      </span>
                     </span>
+                    <h3>{titleOf(e, lang)}</h3>
+                    <p>
+                      {weekday(e.startsAt, lang)}, <span className="num">{timeOf(e.startsAt, lang)}</span> · {e.spaceName}, {cityOf(e, lang)}
+                    </p>
                   </Link>
                 </li>
               ))}

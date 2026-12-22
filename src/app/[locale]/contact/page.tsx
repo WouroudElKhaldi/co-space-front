@@ -26,42 +26,41 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   return (
     <main id="main" className="p-contact">
       <section className="hd">
-        <div>
-          <h1 className="xl">{t("title")}</h1>
-          <p className="lead">{t("lead")}</p>
-        <dl>
+        <div className="hi">
+          <Photo src={SITE_PHOTO.contact} sizes="(max-width: 900px) 100vw, 45vw" priority />
           <div>
-            <dt>{t("email")}</dt>
-            <dd>
-              <a href="mailto:hello@cospace.example">hello@cospace.example</a>
-            </dd>
+            <h1 className="xl">{t("title")}</h1>
+            <p className="lead">{t("lead")}</p>
           </div>
-          <div>
-            <dt>{t("answer")}</dt>
-            <dd>
-              {t("days")}, <bdi className="num">09:00 – 18:00</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt>{t("today")}</dt>
-            <dd>{t("todayText")}</dd>
-          </div>
+          <dl>
+            <div>
+              <dt>{t("email")}</dt>
+              <dd>
+                <a href="mailto:hello@cospace.example">hello@cospace.example</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{t("answer")}</dt>
+              <dd>
+                {t("days")}, <bdi className="num">09:00 – 18:00</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{t("today")}</dt>
+              <dd>{t("todayText")}</dd>
+            </div>
           </dl>
         </div>
         <ContactForm initialTopic={initial} />
       </section>
 
-      <section className="mpw">
-        <div className="ph">
-          <Photo src={SITE_PHOTO.contact} sizes="(max-width: 900px) 100vw, 34vw" />
-        </div>
-        <div id="mp">
-          <PlaceMap lng={35.8365} lat={34.4405} label={t("mapLabel")} />
-        </div>
-      </section>
-
       <section className="sec faq" id="faq">
-        <h2 className="lg">{t("faq.title")}</h2>
+        <div>
+          <h2 className="lg">{t("faq.title")}</h2>
+          <div id="mp">
+            <PlaceMap lng={35.8365} lat={34.4405} label={t("mapLabel")} />
+          </div>
+        </div>
         <div>
           {FAQ.map((k, i) => (
             <details key={k} open={i === 0}>

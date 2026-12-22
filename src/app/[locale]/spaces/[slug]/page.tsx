@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SpaceView } from "@/features/spaces/components/space-view";
 import type { SpaceDetail } from "@/features/spaces/components/detail-types";
@@ -79,20 +80,24 @@ export default async function SpacePage({ params }: Params) {
 
       {reviews && reviews.summary.count > 0 && (
         <section className="sec said">
+          <h2 className="lg">{t("reviews.title")}</h2>
           <div className="sc">
-            <h2>{t("reviews.title")}</h2>
-            <p className="lead">
-              <span className="num">{reviews.summary.average.toFixed(1)}</span> / 5 · {t("reviews.count", { count: reviews.summary.count })}
+            <p>
+              <b className="num">{reviews.summary.average.toFixed(1)}</b>
+              <span>
+                <Stars value={reviews.summary.average} />
+                {t("reviews.count", { count: reviews.summary.count })}
+              </span>
             </p>
-            <ul className="mt">
+            <ul>
               {(["internet", "quiet", "daylight", "coffee"] as const).map((k) => {
                 const v = reviews.summary.scores[k];
                 return v == null ? null : (
                   <li key={k}>
                     <span>{t(`reviews.${k}`)}</span>
-                    <span className="num">{v.toFixed(1)} / 5</span>
+                    <b className="num">{v.toFixed(1)}</b>
                     <i>
-                      <b style={{ width: `${v * 20}%` }} />
+                      <em style={{ width: `${v * 20}%` }} />
                     </i>
                   </li>
                 );
@@ -100,15 +105,17 @@ export default async function SpacePage({ params }: Params) {
             </ul>
           </div>
           <ul className="rv">
-            {reviews.items.map((r) => (
+            {reviews.items.filter((r) => r.body).slice(0, 6).map((r) => (
               <li key={r.id}>
-                {r.body && <p className="q" dir="auto">{r.body}</p>}
+                <Stars value={r.rating} />
+                <p dir="auto">{r.body}</p>
                 <div className="by">
+                  <span className="avatar" aria-hidden="true">
+                    {r.author.trim().charAt(0).toUpperCase()}
+                  </span>
                   <span>
                     <b>{r.author}</b>
-                    <br />
-                    <span className="num">{r.rating} / 5</span>
-                    {r.room ? `, ${(locale === "ar" && r.room.nameAr) || r.room.nameEn}` : ""}
+                    {r.room && <small>{(locale === "ar" && r.room.nameAr) || r.room.nameEn}</small>}
                   </span>
                 </div>
               </li>
@@ -117,5 +124,16 @@ export default async function SpacePage({ params }: Params) {
         </section>
       )}
     </main>
+  );
+}
+
+/** A rating as five stars, with the number read out for screen readers. */
+function Stars({ value }: { value: number }) {
+  return (
+    <span className="stars" role="img" aria-label={`${value.toFixed(1)} / 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Icon key={n} name="star" className={n <= Math.round(value) ? "on" : ""} />
+      ))}
+    </span>
   );
 }

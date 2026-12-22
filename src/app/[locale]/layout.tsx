@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Alexandria, Bricolage_Grotesque, Onest, Playfair } from "next/font/google";
+import { Alexandria, Bricolage_Grotesque, Onest, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -14,9 +14,10 @@ import { env } from "@/lib/env";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap", adjustFontFallback: false });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap", axes: ["opsz"] });
-const playfair = Playfair({ subsets: ["latin"], variable: "--font-playfair", display: "swap", adjustFontFallback: false, axes: ["opsz"] });
+// Outfit has the same round letters as the logo. No fallback metrics, so Arabic goes straight to Alexandria.
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap", adjustFontFallback: false });
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
 
 // Runs before the first paint, so the page never flashes the wrong colours.
@@ -54,8 +55,9 @@ export default async function LocaleLayout({
   await connection();
   const { theme } = await getSiteSettings();
   return (
-    <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable} ${playfair.variable}`} suppressHydrationWarning>
-      <body>
+    <html lang={locale} data-palette={theme} dir={locale === "ar" ? "rtl" : "ltr"} className={`${onest.variable} ${alexandria.variable} ${bricolage.variable} ${outfit.variable}`} suppressHydrationWarning>
+      {/* Browser extensions add their own attributes to the body before React starts. */}
+      <body suppressHydrationWarning>
         {/* The browser runs it once from the server's page; the copy React builds later is inert. */}
         <script suppressHydrationWarning type={typeof window === "undefined" ? undefined : "application/json"} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <noscript>

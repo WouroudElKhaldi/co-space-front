@@ -32,10 +32,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <main id="main" className="p-about">
       <section className="hero">
-        <h1>{t("title")}</h1>
         {PICTURE.map((src, i) => (
           <div key={src} className={`ph ${HERO_CLASS[i]}`}>
-            <Photo src={src} sizes={i ? "(max-width: 820px) 60vw, 40vw" : "100vw"} priority={i === 0} />
+            <Photo src={src} sizes={i ? "(max-width: 820px) 50vw, 33vw" : "(max-width: 820px) 100vw, 66vw"} priority={i === 0} />
+            {i === 0 && <h1 className="xl">{t("title")}</h1>}
           </div>
         ))}
       </section>

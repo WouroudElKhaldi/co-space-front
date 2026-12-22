@@ -184,8 +184,8 @@
     {
       "id": "new-intro", "page": "/studio/new", "anchor": "new-basics", "section": "studio-new",
       "titleEn": "Tell us about your place", "titleAr": "حدّثنا عن مكانك",
-      "bodyEn": "This form is what members see on your page. It takes about five minutes. Nothing goes live until we have checked it.",
-      "bodyAr": "هذا النموذج هو ما سيراه الأعضاء في صفحة مكانك. يستغرق نحو خمس دقائق، ولا يظهر شيء قبل أن نراجعه."
+      "bodyEn": "Start with a name and a city. Then we ask one thing at a time, and you can stop and come back whenever you like.",
+      "bodyAr": "ابدأ بالاسم والمدينة. بعدها نسألك سؤالاً واحداً في كل مرة، ويمكنك التوقف والعودة متى شئت."
     },
     {
       "id": "new-name", "page": "/studio/new", "anchor": "new-name", "section": "studio-new",
@@ -220,8 +220,8 @@
     {
       "id": "new-contact", "page": "/studio/new", "anchor": "new-contact", "section": "studio-new",
       "titleEn": "How guests reach you", "titleAr": "كيف يتواصل معك الضيوف",
-      "bodyEn": "A phone number and an email are both optional. Add what you actually answer.",
-      "bodyAr": "رقم الهاتف والبريد الإلكتروني اختياريان. أضف ما تردّ عليه فعلاً."
+      "bodyEn": "Add a phone number or an email, whichever you actually answer.",
+      "bodyAr": "أضف رقم هاتف أو بريداً إلكترونياً، أيّهما تردّ عليه فعلاً."
     },
     {
       "id": "new-hours", "page": "/studio/new", "anchor": "new-hours", "section": "studio-new",

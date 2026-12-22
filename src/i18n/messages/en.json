@@ -23,7 +23,15 @@
     "bellUnread": "Notifications, {n} new",
     "studio": "Studio",
     "admin": "Admin",
-    "account": "Account"
+    "account": "Account",
+    "themeShort": "Light or dark",
+    "blurb": {
+      "spaces": "Every space, with its floor plan and prices",
+      "events": "Talks, workshops and quiet evenings",
+      "owners": "List your space and manage bookings",
+      "about": "Who we are and what we promise",
+      "contact": "Write to us, a person answers"
+    }
   },
   "cities": {
     "all": "All of Lebanon",
@@ -77,9 +85,7 @@
     ],
     "today": {
       "title": "Where are you working today?",
-      "all": "All spaces",
-      "prev": "Previous spaces",
-      "next": "More spaces"
+      "all": "All spaces"
     },
     "fromPrice": "From {price} an hour",
     "kinds": {
@@ -634,18 +640,21 @@
         "pending": "Being checked",
         "approved": "Live",
         "rejected": "Needs changes",
-        "archived": "Archived"
+        "archived": "Archived",
+        "draft": "Draft"
       },
       "space": "Space",
       "week": "Bookings this week",
       "revenue": "Earned this week",
       "rating": "Rating",
       "statusTitle": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "finish": "Finish listing",
+      "edit": "Edit"
     },
     "new": {
       "title": "List your space",
-      "lead": "Tell us about the place. We check every space before it goes live, and you can draw your floor plan while you wait.",
+      "lead": "A name and a city to begin with. After that, one question at a time.",
       "basics": "The basics",
       "name": "Name",
       "nameAr": "Name in Arabic (optional)",
@@ -671,7 +680,10 @@
       "submit": "Send for review",
       "sending": "Sending…",
       "failed": "Could not send your space. Check the fields and try again.",
-      "tooMany": "You have sent a lot of spaces. Try again later."
+      "tooMany": "You have sent a lot of spaces. Try again later.",
+      "noDays": "Choose at least one day.",
+      "closeAfterOpen": "Closing has to be after opening.",
+      "oneContact": "Give at least one of the two."
     },
     "space": {
       "title": "Studio",
@@ -705,7 +717,8 @@
       "lead": "Answer requests, see who is coming, and keep the floor plan up to date.",
       "dayTitle": "Bookings for the day",
       "weekNote": "{n, plural, =0 {No bookings} one {# booking} other {# bookings}}",
-      "stars": "{n} out of 5 stars"
+      "stars": "{n} out of 5 stars",
+      "edit": "Edit details"
     },
     "overview": {
       "title": "Overview",
@@ -723,6 +736,97 @@
       "yes": "Approve",
       "no": "Decline",
       "lead": "What needs you today, across all of your spaces."
+    },
+    "setup": {
+      "step": "Step {n} of {total}",
+      "progress": "Your progress",
+      "exit": "Save and exit",
+      "continue": "Save and continue",
+      "skip": "Skip for now",
+      "next": "Next",
+      "back": "Back",
+      "saving": "Saving…",
+      "loading": "Loading…",
+      "loadFailed": "We could not load your space. Reload the page.",
+      "failed": "That did not save. Try again.",
+      "tooMany": "You have started a lot of spaces. Try again later.",
+      "name": "What is your space called?",
+      "nameHint": "For example Shubbak",
+      "city": "City",
+      "start": "Start",
+      "starting": "Starting…",
+      "startHint": "Only you see it until you send it for review.",
+      "aheadTitle": "What comes next",
+      "descriptionHint": "The light, the noise, who works there, what makes it yours.",
+      "phone": "Phone",
+      "email": "Email",
+      "addPhotos": "Add photos",
+      "sendingPhotos": "Uploading, {n} left",
+      "photoHint": "Choose several at once, or drop them here. Five good ones are a great start.",
+      "photoFailed": "A photo could not be uploaded. Use a JPG, PNG or WebP picture.",
+      "photoN": "Photo {n}",
+      "cover": "Cover photo",
+      "makeCover": "Make it the cover",
+      "removePhoto": "Remove photo {n}",
+      "count": "{done} of {total} done. Each step ticks itself once it is saved.",
+      "do": "Do it",
+      "change": "Change",
+      "notReady": "Finish the open steps, then you can send it.",
+      "remove": "Delete draft",
+      "removeTitle": "Delete {name}?",
+      "removeBody": "The draft and its photos are deleted for good.",
+      "sentTitle": "{name} is on its way",
+      "sentText": "We will look at it within a few days and email you. Until then you can still change anything.",
+      "toDashboard": "Go to your dashboard",
+      "where": {
+        "short": "Where it is",
+        "ask": "The street, and a pin on your door",
+        "title": "Where is your space?",
+        "intro": "Members filter by city, then use the pin to find your door."
+      },
+      "describe": {
+        "short": "Name and description",
+        "ask": "What it is like to work there",
+        "title": "Describe your space",
+        "intro": "Two or three honest sentences are enough. Arabic is optional, but many people read it first."
+      },
+      "photos": {
+        "short": "Photos",
+        "ask": "The rooms, the light, the coffee corner",
+        "title": "Add some photos",
+        "intro": "The first photo is the cover people see in the list."
+      },
+      "rooms": {
+        "short": "Rooms and prices",
+        "ask": "Draw your floor plan and price each room",
+        "title": "What can people book?",
+        "intro": "Draw your floors, add your rooms and give each one a price. Press save on the plan before you move on."
+      },
+      "hours": {
+        "short": "Opening hours",
+        "ask": "The days and times you are open",
+        "title": "When are you open?",
+        "intro": "People can only book inside these hours."
+      },
+      "booking": {
+        "short": "How bookings work",
+        "ask": "Instant, or only when you say yes",
+        "title": "How do people book?",
+        "intro": "You can change this any time."
+      },
+      "contact": {
+        "short": "Contact",
+        "ask": "A phone number or an email",
+        "title": "How do guests reach you?",
+        "intro": "Guests see this on your page and on their booking."
+      },
+      "publish": {
+        "short": "Send it for review",
+        "ask": "We check it and email you",
+        "title": "Ready to send?",
+        "intro": "We check every space before it goes live.",
+        "button": "Send for review"
+      }
     }
   },
   "admin": {
@@ -848,6 +952,7 @@
     "signOut": "Sign out",
     "manage": "Manage",
     "more": "More",
-    "notices": "Notifications"
+    "notices": "Notifications",
+    "cancel": "Cancel"
   }
 }

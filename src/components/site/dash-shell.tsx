@@ -9,6 +9,7 @@ import { Bell } from "@/features/notifications/components/bell";
 import { signOut } from "@/lib/auth-client";
 import { Wordmark } from "./wordmark";
 import "@/styles/dash.css";
+import "@/styles/studio.css";
 
 type Mine = { slug: string; name: string; status: string };
 type Item = { href: string; label: string; icon: IconName; match?: (p: string) => boolean };

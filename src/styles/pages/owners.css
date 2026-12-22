@@ -22,8 +22,8 @@
 .p-owners .rw b{flex:1;text-align:center}
 .p-owners .msg{min-height:1.6em;margin-top:.6rem;font-weight:600;font-size:.95rem}
 .p-owners .sum{display:flex;flex-wrap:wrap;gap:.4rem 2.4rem;align-items:baseline}
-.p-owners .sum b{font-family:var(--display);font-feature-settings:"lnum";font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.03em;font-weight:400;line-height:1.1;margin-inline-end:.4rem}
-.p-owners .own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--deep);color:var(--on-deep);min-height:min(48rem,84vh)}
+.p-owners .sum b{font-family:var(--display);font-feature-settings:"lnum";font-size:clamp(1.6rem,2.4vw,2.4rem);letter-spacing:-.03em;font-weight:500;line-height:1.1;margin-inline-end:.4rem}
+.p-owners .own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--deep);color:var(--on-deep);min-height:min(38rem,72vh)}
 .p-owners .own .tx{padding:clamp(3rem,6vw,7rem) clamp(1.5rem,4vw,5rem) clamp(3rem,6vw,7rem) var(--edge);display:grid;gap:1.8rem;align-content:center;justify-items:start}
 [dir=rtl] .p-owners .own .tx{padding-inline:var(--edge) clamp(1.5rem,4vw,5rem)}
 .p-owners .own .ph{position:relative;min-height:24rem}
@@ -48,10 +48,10 @@
 .p-owners .earn label{display:grid;grid-template-columns:1fr auto;font-weight:650;margin-top:.6rem}
 .p-owners .earn input{grid-column:1/-1;width:100%;accent-color:#2a0e19;height:2.2rem}
 [data-theme=dark] .p-owners .earn input{accent-color:var(--hot)}
-.p-owners .earn strong{display:block;font-family:var(--display);font-feature-settings:"lnum";font-size:clamp(3.4rem,8vw,8.4rem);font-weight:400;letter-spacing:-.045em;line-height:1}
+.p-owners .earn strong{display:block;font-family:var(--display);font-feature-settings:"lnum";font-size:clamp(2.6rem,4.6vw,4.6rem);font-weight:500;letter-spacing:-.045em;line-height:1}
 .p-owners .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,1.4vw,1.5rem)}
 .p-owners .three article{min-width:0}
-.p-owners .three .im{position:relative;aspect-ratio:4/5;overflow:hidden}
+.p-owners .three .im{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r)}
 .p-owners .three .t{padding:1.4rem 0 0;display:grid;gap:.6rem}
 .p-owners .three .t p{color:var(--muted)}
 .p-owners .cta{background:var(--soft);display:grid;justify-items:center;text-align:center;gap:2.2rem}

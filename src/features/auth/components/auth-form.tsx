@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { signIn, signUp, requestPasswordReset, resetPassword } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
+import { afterSignIn, safePath } from "../after-sign-in";
 
 const ICONS = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
@@ -16,9 +17,6 @@ const Icon = ({ name }: { name: keyof typeof ICONS }) => (
 
 export type AuthMode = "sign-in" | "sign-up" | "forgot" | "reset";
 type Props = { mode: AuthMode; next?: string; token?: string; tokenError?: boolean; google: boolean };
-
-/** Only a path on this site: no other host, no backslash tricks, no control characters. */
-const safe = (next?: string) => (next && /^\/(?![/\\])[^\u0000-\u001f\\]*$/.test(next) ? next : "/");
 
 export function AuthForm({ mode, next, token, tokenError, google }: Props) {
   const t = useTranslations("auth");
@@ -66,9 +64,8 @@ export function AuthForm({ mode, next, token, tokenError, google }: Props) {
     }
     if (!error) {
       if (mode === "sign-in") {
-        // A new owner meets the welcome screen first.
-        const me = (await fetch("/api/v1/me").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { onboarding?: { show?: boolean } } | null;
-        return router.push(me?.onboarding?.show ? "/welcome" : safe(next));
+        const me = (await fetch("/api/v1/me").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as Parameters<typeof afterSignIn>[0];
+        return router.push(afterSignIn(me, next));
       }
       return setState("done");
     }
@@ -98,7 +95,7 @@ export function AuthForm({ mode, next, token, tokenError, google }: Props) {
       <p className="lead">{t(`${key}.lead`)}</p>
       {google && (mode === "sign-in" || mode === "sign-up") && (
         <>
-          <button type="button" className="btn soft wide" onClick={() => signIn.social({ provider: "google", callbackURL: `/${locale}${safe(next) === "/" ? "" : safe(next)}` })}>
+          <button type="button" className="btn soft wide" onClick={() => signIn.social({ provider: "google", callbackURL: `/${locale}/sign-in?next=${encodeURIComponent(safePath(next))}` })}>
             {t("google")}
           </button>
           <p className="or">
