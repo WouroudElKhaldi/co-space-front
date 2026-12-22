@@ -5,12 +5,10 @@
 .btn:hover{transform:translateY(-1px)}
 
 /* About */
-main.p-about .hero h1{background:var(--deep)}
 main.p-about .tl{position:relative}
 main.p-about .tl li{position:relative;border-top:0;padding-top:1.8rem}
 main.p-about .tl li::before{content:"";position:absolute;inset-block-start:.35rem;inset-inline:0;height:2px;background:var(--line)}
 main.p-about .tl li::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--hot)}
-main.p-about .dayz{background:var(--deep)}
 
 
 

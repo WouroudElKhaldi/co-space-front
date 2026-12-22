@@ -28,7 +28,7 @@ export function DayTimeline({ hours, label }: { hours: Hour[]; label: string }) 
       <div className="pic" aria-hidden="true">
         {hours.map((h, i) => (
           <div key={h.time} className={i === on ? "on" : undefined}>
-            <Photo src={h.src} sizes="(max-width: 820px) 100vw, 40vw" />
+            <Photo src={h.src} sizes="(max-width: 820px) 100vw, 55vw" />
           </div>
         ))}
         <b className="num">{hours[on]!.time}</b>
